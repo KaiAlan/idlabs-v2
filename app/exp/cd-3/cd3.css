@@ -249,6 +249,17 @@
 .cd3-scene-video .cd-scrub { margin: 0; }
 .cd.cd3 .cd3-scene-video.cd-scrub { height: 320vh; }
 .cd3-scene-video .cd-frame { --w0: calc(100cqw - 2 * var(--m)); }
+/* /exp/cd-5, desktop: the film starts small, about half the screen wide, and grows to the whole screen
+   once it is at the middle (2026-12-09, the user) */
+@media (min-width: 761px) { .cd3-c5 .cd3-scene-video .cd-frame { --w0: min(56cqw, 960px); } }
+/* /exp/cd-5: "Our Creative Process" held at the middle while Scene 1 rises over it (2026-12-09, the user).
+   The scene pulled 85vh up into the line's 160vh box, above it: the moment the line reaches the middle
+   (its box's top at the screen's top) the film's top is at the screen's foot (the frame sits a quarter
+   screen down its stage), and rises at once; the line goes as it comes up (Cd3Beats) and is gone before
+   its box ends. A little closer to the gallery than the other lines (15vh; much closer was tried and
+   reverted, 2026-12-09); no pointer events, as its box now reaches over the gallery's foot. */
+.cd3-c5 .cd3-step.cd3-under { margin-top: -15vh; margin-top: -15svh; pointer-events: none; }
+.cd3-c5 .cd3-under + .cd3-scene-video { position: relative; z-index: 1; margin-top: -85vh; margin-top: -85svh; }
 /* placeholders: the doc's note in mono on the fill, a counter and a bar for the scroll's place */
 .cd3-ph {
   position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center;
@@ -283,6 +294,11 @@
    its edges wobble, the four displacement filters (CdClients' svg) swapped every 120ms (cd.css cd-boil).
    Not for reduced motion. */
 .cd-js .cd3 .cd3-hl, .cd-js .cd3 .cd3-ink { animation: cd-boil 480ms steps(1, end) infinite; }
+/* not on the claim over the gallery (.cd3-reel-head; 2026-12-09): with its boil's SVG filter running, Chrome
+   drew nothing for anything far down a long page (on /exp/cd-5, some 40000px tall, every line from about
+   19000px on: a long white stretch before the footer, the user). Without it the whole page draws; the
+   process's lines keep theirs. */
+.cd-js .cd3 .cd3-reel-head .cd3-ink { animation: none; }
 
 /* the falling things (Cd3Props): over the headline, placed by their bodies; hidden until dropped */
 .cd3-props { position: absolute; inset: 0; z-index: 2; pointer-events: none; }

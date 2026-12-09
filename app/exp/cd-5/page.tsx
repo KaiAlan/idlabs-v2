@@ -12,5 +12,8 @@ import './cd5.css';
 export const metadata: Metadata = { title: 'Creative Director, on tape — Identity Labs', robots: NOINDEX };
 
 export default function CreativeDirectorTapePage() {
-  return <Cd5Page />;
+  // Scene 1, the office: the team's final walkthrough (2026-12-09; 1920x1080 60fps, 29.5s), audio dropped,
+  // as WebP frames (ScrubVideo blends between them): desktop 1280 wide at 20fps (589 frames, 28MB), phones
+  // 960 wide at 15fps (442, 15MB); quality 75.
+  return <Cd5Page footer office={{ dir: '/assets/cd5/office-seq/d', count: 589, poster: '/assets/cd5/office-seq/poster.webp', small: { dir: '/assets/cd5/office-seq/m', count: 442 } }} />;
 }

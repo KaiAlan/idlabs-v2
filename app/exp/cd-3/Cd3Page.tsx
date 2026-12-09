@@ -56,9 +56,12 @@ function T({ text, from = 0, tone, breakAt, pics }: { text: string; from?: numbe
 /* The process's beats (section 4). Step: an opening line, ink as it arrives and grey again as the scene
    under it rises. Beat: a line in grey with its point (`ink`, or the whole line when none) filling in.
    Still: a placeholder for an image the doc asks for. */
-function Step({ text }: { text: string }) {
+const SCENE1_LINE = 'Every launch begins with you and the founder going deep into the product';
+
+// under: the line held at the middle while the scene after it rises over it (/exp/cd-5's Scene 1; cd3.css .cd3-under)
+function Step({ text, under = false }: { text: string; under?: boolean }) {
   return (
-    <p className="cd3-lead cd3-span cd3-step" data-reveal="" style={d0(0, 22)} data-p="0.95 0.7" data-r="0.55 0.3">
+    <p className={`cd3-lead cd3-span cd3-step${under ? ' cd3-under' : ''}`} data-reveal="" style={d0(0, 22)} data-p="0.95 0.7" data-r="0.55 0.3">
       <span><span className="cd3-in"><span className="cd3-line"><T text={text} tone="ink" /></span></span></span>
     </p>
   );
@@ -102,7 +105,8 @@ const NOTE_INK = 'to forge the story of a product they’ve bet the entire compa
 // process's lines centred, each on a screen of its own (cd3.css .cd3-c5)
 // names: the clients' setting with noteApart (centred on /exp/cd-5; left on /exp/cd-6, which has cd-5's layout)
 // pics: little pictures in the note and the claim (Cd3Icons; /exp/cd-5)
-export default function Cd3Page({ script = true, noteApart = false, names = 'center', pics = false }: { script?: boolean; noteApart?: boolean; names?: 'left' | 'center'; pics?: boolean }) {
+// office: Scene 1's frames, the team's office walkthrough (/exp/cd-5 only; public/assets/cd5/office-seq)
+export default function Cd3Page({ script = true, noteApart = false, names = 'center', pics = false, office }: { script?: boolean; noteApart?: boolean; names?: 'left' | 'center'; pics?: boolean; office?: { dir: string; count: number; poster: string; small?: { dir: string; count: number } } }) {
   const np = pics ? NOTE_PICS : undefined, cp = pics ? CLAIM_PICS : undefined;
   return (
     <main className={`cd cd3${noteApart ? ' cd3-c5' : ''}`}>
@@ -205,8 +209,12 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
             words as written. Each opening line inks in as it arrives and goes back to grey as what
             follows rises under it (.cd3-step). The three 3D scenes are the team's videos, scrubbed by
             the scroll (Cd3Scene, placeholders until they land); the stills are placeholders too. */}
-        <Step text="Every launch begins with you and the founder going deep into the product" />
-        <Cd3Scene name="Scene 1" label="An office: the creative director and the founder in conversation" />
+        {/* /exp/cd-5 (with the film): "Our Creative Process" held at the middle, the film rising over it
+            and growing to the whole screen; the step's own line on the film instead, as the camera pushes
+            into the room with the two of them (the film's last third, from about 18s of its 29.5s;
+            2026-12-09, the user) */}
+        {office ? <Step text="Our Creative Process" under /> : <Step text={SCENE1_LINE} />}
+        <Cd3Scene name="Scene 1" label="An office: the creative director and the founder in conversation" frames={office} over={office && { text: SCENE1_LINE, from: 0.6, to: 0.98 }} />
 
         <Step text="Then it’s back to the drawing board to find the product’s ‘aha’ moments™" />
         <Cd3Scene name="Scene 2" label="A WeWork-like room, the creative directors in front of a whiteboard; as you scroll it zooms into the whiteboard until it takes the whole screen" />

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import ScrubVideo from '../cd/ScrubVideo';
+import ScrubVideo, { type Over } from '../cd/ScrubVideo';
 
 /* A 3D scene of the creative process (the office, the whiteboard room, the film set): made by the team as
    a video, played on the page by the scroll, never on its own (2026-12-02). With the video's frames
@@ -17,11 +17,12 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 type Props = {
   label: string; // what the scene shows (the copy doc's note), for the placeholder and screen readers
   name: string; // "Scene 1" …
-  frames?: { dir: string; count: number; poster: string };
+  frames?: { dir: string; count: number; poster: string; small?: { dir: string; count: number } };
+  over?: Over; // a line laid on the film (ScrubVideo)
 };
 
-export default function Cd3Scene({ label, name, frames }: Props) {
-  if (frames) return <div className="cd3-scene-video"><ScrubVideo dir={frames.dir} count={frames.count} poster={frames.poster} label={label} /></div>;
+export default function Cd3Scene({ label, name, frames, over }: Props) {
+  if (frames) return <div className="cd3-scene-video"><ScrubVideo dir={frames.dir} count={frames.count} poster={frames.poster} small={frames.small} over={over} label={label} /></div>;
   return <Placeholder label={label} name={name} />;
 }
 

@@ -1,5 +1,6 @@
 'use client';
 
+import SiteFooter from '../../../components/flow/SiteFooter';
 import { useEffect, useRef, useState } from 'react';
 import Cd3Page, { BEFORE_PAINT } from '../cd-3/Cd3Page';
 import Cd5Tv from './Cd5Tv';
@@ -26,7 +27,8 @@ const UP = 850; // ms from load: the streak drawn out (cd5.css)
 // film: the set showing old film in place of the tube's own texture (/exp/cd-7: cd-6's grain, dust, hairs
 // and scratches, under the bulge so they bend with the picture)
 // plainGallery: the set switched off through its glitch for the gallery, on again after it (/exp/cd-8)
-export default function Cd5Page({ film = false, plainGallery = false }: { film?: boolean; plainGallery?: boolean }) {
+// footer: the site's footer (as /) after the page, in the picture (/exp/cd-5, 2026-12-09, the user)
+export default function Cd5Page({ film = false, plainGallery = false, office, footer = false }: { film?: boolean; plainGallery?: boolean; footer?: boolean; office?: { dir: string; count: number; poster: string; small?: { dir: string; count: number } } }) {
   const [on, setOn] = useState(false);
   const pic = useRef<HTMLDivElement>(null);
 
@@ -77,7 +79,8 @@ export default function Cd5Page({ film = false, plainGallery = false }: { film?:
       <div className="tv-dark" aria-hidden="true" />
       <div className="tv-pic">
         <div ref={pic} className="tv-pic-in">
-          {on && <Cd3Page script={false} noteApart pics />}
+          {on && <Cd3Page script={false} noteApart pics office={office} />}
+          {on && footer && <SiteFooter layout="fib" />}
         </div>
       </div>
       <Cd5Tv tube={!film} roll={!film} glitch={film} />

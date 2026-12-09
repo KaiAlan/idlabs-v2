@@ -8,19 +8,34 @@ import { useEffect, useRef } from 'react';
    from its place in the column to the whole screen, and the
    whole scroll moves the clip from its first frame to its last.
 
-   Not a <video>: seeking one can't keep up with a scroll. The clip is a run of images drawn to a canvas
-   (public/assets/cd/akai-seq: 636 WebPs, the 30fps source taken to 60fps with ffmpeg's minterpolate),
-   and between two frames it draws the next one over the last at the in-between fraction, so the
-   picture moves continuously. The scroll is
-   eased (a lerp each animation frame) so wheel steps glide. Frames load coarse to fine — every 16th,
-   then 8th, 4th, 2nd, all — so the scrub works at once and fills in. Reduced motion: the still frame. */
+   Not a <video>: seeking one can't keep up with a scroll. The clip is a run of WebPs drawn to a canvas,
+   and between two frames it draws the next one over the last at the in-between fraction, so the picture
+   moves continuously. The scroll is eased (a lerp each animation frame) so wheel steps glide, on top of
+   Lenis's own smoothing: following the scroll exactly felt too abrupt (tried and reverted 2026-12-09).
+
+   Memory (2026-12-09): a decoded frame is width x height x 4 bytes (1280x720: 3.7MB), so holding every
+   one decoded ran to gigabytes and could take a phone's tab down. The frames are fetched once, coarse to
+   fine (every 16th, then 8th, 4th, 2nd, all) and kept compressed (Blobs); only those near the scroll's
+   place (WIN either side) and the every-16th ones are held decoded, as ImageBitmaps made off the main
+   thread (createImageBitmap), nearest first, ahead in the scroll's direction first. Off screen, only the
+   coarse ones are kept. A fast scrub draws from the nearest decoded frames and fills in.
+   `small`: a lighter set (fewer, narrower frames) for screens up to 760px wide. Reduced motion: the still.
+   `over`: a line laid on the film for a stretch of it (from → to, fractions of the clip), as a subtitle
+   (--q, cd.css .cd-over); aria-hidden: the canvas's label and the page carry the words. */
 
 const ZOOM = 0.3; // share of the pinned scroll spent growing to full screen
 const EASE = 0.14; // how far the drawn position moves toward the scroll's each frame
+const COARSE = 16; // every COARSEth frame stays decoded once decoded
+const FETCHES = 6; // frames fetched at once
+const DECODES = 3; // frames decoded at once
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
-export default function ScrubVideo({ dir, count, poster, label, caption }: { dir: string; count: number; poster: string; label: string; caption?: React.ReactNode }) {
+type Seq = { dir: string; count: number };
+
+export type Over = { text: string; from: number; to: number };
+
+export default function ScrubVideo({ dir, count, poster, label, caption, small, over }: { dir: string; count: number; poster: string; label: string; caption?: React.ReactNode; small?: Seq; over?: Over }) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -35,41 +50,84 @@ export default function ScrubVideo({ dir, count, poster, label, caption }: { dir
     const ctx = cv.getContext('2d');
     if (!ctx) return;
 
-    // the frames, loaded coarse to fine
-    const frames: (HTMLImageElement | null)[] = new Array(count).fill(null);
-    const order: number[] = [];
-    for (let step = 16; step >= 1; step /= 2) for (let i = 0; i < count; i += step) if (!order.includes(i)) order.push(i);
-    if (!order.includes(count - 1)) order.splice(1, 0, count - 1);
+    // the set for this screen, picked once
+    const phone = !!small && window.matchMedia('(max-width: 760px)').matches;
+    const seq = phone && small ? small : { dir, count };
+    const n = seq.count;
+    const WIN = phone ? 24 : 30; // frames held decoded either side of the scroll's place
+    const keep = (i: number) => i % COARSE === 0 || i === n - 1;
+
+    const blobs: (Blob | null)[] = new Array(n).fill(null);
+    const bmps: (ImageBitmap | null)[] = new Array(n).fill(null);
+    const busy = new Uint8Array(n); // being decoded
     let alive = true;
+
+    // fetching, coarse to fine
+    const order: number[] = [];
+    const seen = new Uint8Array(n);
+    const push = (i: number) => { if (!seen[i]) { seen[i] = 1; order.push(i); } };
+    push(0); push(n - 1);
+    for (let step = COARSE; step >= 1; step /= 2) for (let i = 0; i < n; i += step) push(i);
     let next = 0;
-    const loadOne = () => {
+    const fetchOne = () => {
       if (!alive || next >= order.length) return;
       const i = order[next++];
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = `${dir}/${String(i).padStart(3, '0')}.webp`;
-      img.decode().then(() => { if (alive) frames[i] = img; }, () => {}).finally(loadOne);
+      fetch(`${seq.dir}/${String(i).padStart(3, '0')}.webp`)
+        .then((r) => (r.ok ? r.blob() : null))
+        .then((b) => { if (alive && b) { blobs[i] = b; pump(); } }, () => {})
+        .finally(fetchOne);
     };
     let started = false;
-    const start = () => { if (started) return; started = true; for (let k = 0; k < 6; k++) loadOne(); };
+    const start = () => { if (started) return; started = true; for (let k = 0; k < FETCHES; k++) fetchOne(); };
     // start loading when the section is a screen or two away
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { start(); io.disconnect(); } }, { rootMargin: '200% 0px' });
     io.observe(w);
 
-    // the nearest loaded frame at or before / after i
-    const before = (i: number) => { for (let k = i; k >= 0; k--) if (frames[k]) return k; return -1; };
-    const after = (i: number) => { for (let k = i; k < count; k++) if (frames[k]) return k; return -1; };
+    // decoding: what should be held decoded right now
+    let centre = 0; // the frame the scroll is at
+    let dirn = 1; // the scroll's direction, +1 / -1
+    let near = false; // on or near the screen
+    const wanted = (i: number) => keep(i) || (near && Math.abs(i - centre) <= WIN);
+    let decoding = 0;
+    let dirty = true;
+    // the next frame to decode: nearest the centre first, ahead of the scroll before behind; then coarse
+    const pick = () => {
+      if (near) for (let d = 0; d <= WIN; d++) {
+        for (const i of [centre + d * dirn, centre - d * dirn]) {
+          if (i >= 0 && i < n && blobs[i] && !bmps[i] && !busy[i]) return i;
+        }
+      }
+      for (let i = 0; i < n; i += COARSE) if (blobs[i] && !bmps[i] && !busy[i]) return i;
+      if (blobs[n - 1] && !bmps[n - 1] && !busy[n - 1]) return n - 1;
+      return -1;
+    };
+    function pump() {
+      while (alive && decoding < DECODES) {
+        const i = pick();
+        if (i < 0) return;
+        busy[i] = 1; decoding++;
+        createImageBitmap(blobs[i]!).then((b) => {
+          if (alive && wanted(i)) { bmps[i] = b; dirty = true; } else b.close();
+        }, () => {}).finally(() => { busy[i] = 0; decoding--; pump(); });
+      }
+    }
+    // let go of the decoded frames no longer wanted
+    const evict = () => { for (let i = 0; i < n; i++) if (bmps[i] && !wanted(i)) { bmps[i]!.close(); bmps[i] = null; } };
 
-    // size the canvas's pixels to its box (device pixels, capped at the frames' own 1440 wide × 2)
+    // the nearest decoded frame at or before / after i
+    const before = (i: number) => { for (let k = Math.min(i, n - 1); k >= 0; k--) if (bmps[k]) return k; return -1; };
+    const after = (i: number) => { for (let k = Math.max(i, 0); k < n; k++) if (bmps[k]) return k; return -1; };
+
+    // size the canvas's pixels to its box (device pixels, capped at 2x)
     const size = () => {
       const r = cv.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
-      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; drawn = -1; }
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; dirty = true; }
     };
-    // draw an image to cover the canvas (as object-fit: cover)
-    const cover = (img: HTMLImageElement, alpha: number) => {
-      const cw = cv.width, ch = cv.height, iw = img.naturalWidth, ih = img.naturalHeight;
+    // draw a frame to cover the canvas (as object-fit: cover)
+    const cover = (img: ImageBitmap, alpha: number) => {
+      const cw = cv.width, ch = cv.height, iw = img.width, ih = img.height;
       const s = Math.max(cw / iw, ch / ih);
       const dw = iw * s, dh = ih * s;
       ctx.globalAlpha = alpha;
@@ -79,35 +137,57 @@ export default function ScrubVideo({ dir, count, poster, label, caption }: { dir
     let raf = 0;
     let pos = -1; // the eased position, in frames
     let drawn = -1; // the position last drawn
+    let lastQ = '';
     const frame = () => {
       raf = requestAnimationFrame(frame);
       const r = w.getBoundingClientRect();
       const vh = window.innerHeight;
-      if (r.bottom < -vh || r.top > vh * 2) return; // far off screen
+      const isNear = !(r.bottom < -vh || r.top > vh * 2);
+      if (isNear !== near) { near = isNear; if (near) pump(); else evict(); }
+      if (!near) return; // far off screen
       const p = clamp(-r.top / (r.height - vh));
       w.style.setProperty('--z', ease(clamp(p / ZOOM)).toFixed(4));
       size();
-      const target = p * (count - 1);
+      const target = p * (n - 1);
       pos = pos < 0 ? target : pos + (target - pos) * EASE;
       if (Math.abs(target - pos) < 0.002) pos = target;
-      if (Math.abs(pos - drawn) < 0.004) return;
+      if (over) {
+        const q = clamp((pos / (n - 1) - over.from) / (over.to - over.from)).toFixed(4);
+        if (q !== lastQ) { lastQ = q; w.style.setProperty('--q', q); }
+      }
+      // the window follows the target (where the scroll is headed), not the eased position
+      const c = Math.round(target);
+      if (c !== centre) {
+        dirn = c > centre ? 1 : -1;
+        centre = c;
+        // every move, however small: a slow scroll (a trackpad, the smoothed wheel) moves a frame or two
+        // at a time, and letting go only on big jumps kept every frame decoded by the clip's end (~2GB),
+        // which left Chrome painting the rest of the page as blurred low-res tiles (2026-12-09)
+        evict();
+        pump();
+      }
+      if (!dirty && Math.abs(pos - drawn) < 0.004) return;
       const a = before(Math.floor(pos));
       if (a < 0) return;
       const b = after(Math.floor(pos) + 1);
       ctx.clearRect(0, 0, cv.width, cv.height);
-      cover(frames[a]!, 1);
+      cover(bmps[a]!, 1);
       if (b > a) {
         const t = (pos - a) / (b - a);
-        if (t > 0.001) cover(frames[b]!, t);
+        if (t > 0.001) cover(bmps[b]!, t);
       }
       ctx.globalAlpha = 1;
       drawn = pos;
+      dirty = false;
     };
     raf = requestAnimationFrame(frame);
-    const onResize = () => { drawn = -1; };
+    const onResize = () => { dirty = true; };
     window.addEventListener('resize', onResize);
-    return () => { alive = false; cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('resize', onResize); };
-  }, [dir, count]);
+    return () => {
+      alive = false; cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('resize', onResize);
+      for (const b of bmps) b?.close();
+    };
+  }, [dir, count, small?.dir, small?.count, over?.from, over?.to]);
 
   return (
     <div className="cd-scrub" ref={wrap}>
@@ -116,6 +196,11 @@ export default function ScrubVideo({ dir, count, poster, label, caption }: { dir
         {caption && <div className="cd-stage-cap">{caption}</div>}
         <div className="cd-frame" style={{ backgroundImage: `url('${poster}')` }}>
           <canvas ref={canvas} className="cd-canvas" role="img" aria-label={label} />
+          {over && (
+            <div className="cd-over" aria-hidden="true">
+              <p>{over.text}</p>
+            </div>
+          )}
         </div>
       </div>
     </div>
