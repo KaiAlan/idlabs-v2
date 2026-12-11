@@ -293,7 +293,9 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
       const busy = crack > 0.15;
       if (tube && frame % (busy ? 2 : 5) === 0) drawGrain();
       if (frame % (busy ? 2 : 4) === 0) drawBand(now);
-      const op = (0.1 + 0.1 * crack).toFixed(2);
+      // the grain's layer: 0.17 at its usual, up to 0.25 on a crackle (/exp/cd-9, 2026-12-12, the user: more
+      // grain; it was 0.1 to 0.2)
+      const op = (0.17 + 0.08 * crack).toFixed(2);
       if (gc.style.opacity !== op) gc.style.opacity = op;
       const H = window.innerHeight;
       const away = -0.4 * H; // the band's centre, above the window

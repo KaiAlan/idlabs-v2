@@ -11,8 +11,10 @@ export const ENV = [1,1,1,1,1,1,1,1.1,1,1,1,1.1,2,2.1,1.7,1.5,1.2,0.9,0.8,0.9,0.
 
 export const hiss: { read: (() => number) | null } = { read: null };
 
+/* /exp/cd-9 (2026-12-12, the user: the set's texture had got calmer): the picture always on ENV, the
+   crackly hiss's rhythm. Read from the sound, it followed the default bed since 2026-12-05, bed-blue-smooth,
+   its crackles held down for the ear, and the grain and the tracking band went calm with it whenever the
+   sound was on. The sound stays smooth; the picture crackles as it did. (hiss.read is kept, unused.) */
 export function level(now: number) {
-  const r = hiss.read?.();
-  if (r !== undefined && Number.isFinite(r)) return r;
   return ENV[Math.floor(now / STEP) % ENV.length];
 }

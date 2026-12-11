@@ -74,20 +74,23 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auto]);
 
-  const flip = (target?: boolean) => {
-    if (busy.current) return;
+  // apply: in place of switching the set, what happens at the glitch's turn (/exp/cd-9's 'aha' x-ray,
+  // Cd9Aha), the set staying as it is; false if the glitch can't play now
+  const flip = (target?: boolean, apply?: () => void) => {
+    if (busy.current) return false;
     const root = document.documentElement;
-    if (!('tvDone' in root.dataset)) return;
-    const to = target ?? !tvRef.current;
-    if (target === undefined) want.current = null; // by hand: the auto switch waits for its next edge
-    const set = () => {
+    if (!('tvDone' in root.dataset)) return false;
+    const to = apply ? tvRef.current : target ?? !tvRef.current;
+    if (target === undefined && !apply) want.current = null; // by hand: the auto switch waits for its next edge
+    const set = apply ?? (() => {
       if (to) delete root.dataset.tvOff;
       else root.dataset.tvOff = '';
       tvRef.current = to;
       setTv(to);
-    };
-    window.dispatchEvent(new CustomEvent('cd5-switch', { detail: { tv: to, ms: DUR } }));
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return set();
+    });
+    // its sound: the set's hiss drops and comes back after, as switching on (it stays on)
+    window.dispatchEvent(new CustomEvent('cd5-switch', { detail: { tv: apply ? true : to, ms: DUR } }));
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { set(); return true; }
 
     busy.current = true;
     const c = cv.current!;
@@ -182,7 +185,21 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
       x.putImageData(img, 0, 0);
     };
     requestAnimationFrame(tick);
+    return true;
   };
+
+  // the glitch for something else (/exp/cd-9: Cd9Aha's ahaGlitch): detail.apply at its turn; detail.played
+  // set when it will play, so the caller can do it at once otherwise
+  useEffect(() => {
+    const on = (ev: Event) => {
+      const d = (ev as CustomEvent<{ apply: () => void; played: boolean }>).detail;
+      d.played = flip(undefined, d.apply);
+    };
+    window.addEventListener('cd9-glitch', on);
+    return () => window.removeEventListener('cd9-glitch', on);
+    // flip works through refs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <>
