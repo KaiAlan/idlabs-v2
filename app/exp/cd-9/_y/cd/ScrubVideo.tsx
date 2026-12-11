@@ -182,7 +182,7 @@ export default function ScrubVideo({ dir, count, poster, label, caption, glitch,
       const vh = window.innerHeight;
       if (r.bottom < -vh || r.top > vh * 2) return; // far off screen
       if (fine && (Math.abs(mx - sx) > 0.0005 || Math.abs(my - sy) > 0.0005)) {
-        sx += (mx - sx) * 0.06; sy += (my - sy) * 0.06;
+        sx += (mx - sx) * 0.08; sy += (my - sy) * 0.08;
         w.style.setProperty('--mx', sx.toFixed(4)); w.style.setProperty('--my', sy.toFixed(4));
       }
       const p = clamp(-r.top / (r.height - vh));

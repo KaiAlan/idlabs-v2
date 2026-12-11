@@ -7,8 +7,9 @@ import { stage } from './Cd3Stage';
 import { finish, play } from './intro';
 
 /* A creative director's things — a camera, a clapperboard, a director's viewfinder, a fashion tag, a
-   proportional compass, a stack of books, a colour swatch fan, helping hands, a mixtape (cd-9, 2026-12-11,
-   the user: the dice out, four in; public/assets/cd9/props, cut from black and greyed to match) — dropped as rigid bodies (Matter.js) onto the headline, each to its own place along the first
+   proportional compass, a stack of books, helping hands, a mixtape (cd-9, 2026-12-11, the user: the dice
+   out, four in, then the colour swatch fan out again and the eight spaced evenly, 22px at the ends and
+   64px between them at 1280 wide; public/assets/cd9/props, cut from black and greyed to match) — dropped as rigid bodies (Matter.js) onto the headline, each to its own place along the first
    line, with room between them (the cd-38 frame).
    The fall is part of the headline's entrance: its words rise into their lines left to right (cd.css
    [data-reveal], 300ms + 34ms a word), and each thing drops straight down from just above the screen so
@@ -22,21 +23,22 @@ import { finish, play } from './intro';
    thrown (and the words take those landings too). Reduced motion: the fall is run ahead in one go and
    they appear at rest. On a resize (width) they are re-dropped the same way, already at rest. */
 
-type Prop = { id: keyof typeof HULLS; src: string; w: number; at: number };
+type Prop = { id: keyof typeof HULLS; src: string; w: number };
 
 /* Widths in the frame's pixels at 1280 wide, scaled with the window, true to each other (the real
-   things' sizes compressed so the small ones still read). at: the centre of its place along the
-   headline (a fraction of its width), left to right as they fall. */
+   things' sizes compressed so the small ones still read). Left to right as they fall, spread along the
+   headline's first line, its words' ends, with equal room between them and at either end (make, below;
+   /exp/cd-9, 2026-12-11, the user: the spacing even; it was a place each along the whole box, wider
+   than the line, so the last one landed past "marketer" and tipped off). */
 const PROPS: Prop[] = [
-  { id: 'camera', src: '/assets/cd/props/camera.png', w: 92, at: 0.06 },
-  { id: 'clapper', src: '/assets/cd/props/clapper.png', w: 124, at: 0.194 },
-  { id: 'finder', src: '/assets/cd9/props/finder.png', w: 76, at: 0.32 },
-  { id: 'tag', src: '/assets/cd/props/tag.png', w: 58, at: 0.417 },
-  { id: 'compass', src: '/assets/cd9/props/compass.png', w: 46, at: 0.501 },
-  { id: 'books', src: '/assets/cd/props/books.png', w: 100, at: 0.603 },
-  { id: 'swatch', src: '/assets/cd9/props/swatch.png', w: 84, at: 0.723 },
-  { id: 'hands', src: '/assets/cd9/props/hands.png', w: 84, at: 0.835 },
-  { id: 'mixtape', src: '/assets/cd/props/mixtape.png', w: 80, at: 0.946 },
+  { id: 'camera', src: '/assets/cd/props/camera.png', w: 92 },
+  { id: 'clapper', src: '/assets/cd/props/clapper.png', w: 124 },
+  { id: 'finder', src: '/assets/cd9/props/finder.png', w: 76 },
+  { id: 'tag', src: '/assets/cd/props/tag.png', w: 58 },
+  { id: 'compass', src: '/assets/cd9/props/compass.png', w: 46 },
+  { id: 'books', src: '/assets/cd/props/books.png', w: 100 },
+  { id: 'hands', src: '/assets/cd9/props/hands.png', w: 84 },
+  { id: 'mixtape', src: '/assets/cd/props/mixtape.png', w: 80 },
 ];
 
 // for Cd3Intro's tabs: the entrance again, words and things
@@ -169,6 +171,11 @@ export default function Cd3Props() {
       const rest = words.filter((_, j) => !line1.some((l) => l.j === j));
       Composite.add(engine.world, [...walls, shelf, ...rest]);
       // which word of the first line a landing at x is on
+      // where each lands: along the first line, equal room between them and at its ends
+      const ws = PROPS.map((p) => p.w * k);
+      const room = Math.max(0, (x1s - x0s - ws.reduce((a, b) => a + b, 0)) / (PROPS.length + 1));
+      let cx = x0s + room;
+      const spot = ws.map((w) => { const c = cx + w / 2; cx += w + room; return c; });
       const wordAt = (x: number) => line1.reduce((a, c) => (Math.abs(c.b.position.x - x) < Math.abs(a.b.position.x - x) ? c : a));
 
       const make = (i: number) => {
@@ -179,7 +186,7 @@ export default function Cd3Props() {
         const verts = hull.hull.map(([x, y]) => ({ x: x * w, y: y * h }));
         const centre = Vertices.centre(verts);
         const off = { x: w / 2 - centre.x, y: h / 2 - centre.y };
-        const tx = Math.min(right - w / 2, Math.max(left + w / 2, wr.width * p.at + (random() - 0.5) * 12 * k));
+        const tx = Math.min(right - w / 2, Math.max(left + w / 2, spot[i] + (random() - 0.5) * 6 * k));
         // the word under it (nearest along the first line)
         const under = wordAt(tx);
         const y0 = top - h - 10;

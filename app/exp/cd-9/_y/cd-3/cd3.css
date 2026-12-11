@@ -246,6 +246,11 @@
 .cd-js .cd3-c5 :is(.cd3-step, .cd3-beat)[data-reveal] .cd-wi { transform: none; opacity: 1; transition: color 0s; }
 .cd3-c5 .cd3-still { grid-column: 3 / span 8; margin: 0; }
 .cd3-c5 .cd3-scene-video { margin-top: 0; }
+/* /exp/cd-9 (2026-12-11, the user: too much white between "Our Creative Process" and the film): the film's
+   section pulled up under the line's, so the film (starting small, centred in its own screen: a quarter
+   screen of white above it) rises right behind the line, its top about an eighth of a screen under it
+   as the line lets go */
+.cd3-c5 .cd3-step + .cd3-scene-video { margin-top: -58vh; margin-top: -58svh; position: relative; z-index: 1; }
 .cd3-scene-video .cd-scrub { margin: 0; }
 .cd.cd3 .cd3-scene-video.cd-scrub { height: 320vh; }
 .cd3-scene-video .cd-frame { --w0: calc(100cqw - 2 * var(--m)); }
@@ -271,11 +276,12 @@
 @media (max-width: 760px) { .cd3-scene-video .cd-frame { --px: 24px; --py: 80px; } }
 /* the caption lower in the film, nearer its foot (cd.css: max(28px, 4.5%); the user, 2026-12-11) */
 .cd3-scene-video .cd-over { padding-bottom: max(20px, 2.6%); }
-/* the mouse's drift (ScrubVideo --mx/--my): the film 6% bigger than its frame, so 3% to spare on each side,
-   moved at most 2.4% toward the pointer: its edges never come into the frame */
+/* the mouse's drift (ScrubVideo --mx/--my): the film 12% bigger than its frame, so 6% to spare on each side,
+   moved at most 5% toward the pointer: its edges never come into the frame (stronger, the user, 2026-12-11;
+   was 6% and 2.4%) */
 @media (hover: hover) and (pointer: fine) {
   .cd3-scene-video .cd-scrub:not([data-static]) .cd-canvas, .cd3-scene-video.cd-scrub:not([data-static]) .cd-canvas {
-    transform: translate(calc(var(--mx, 0) * 2.4%), calc(var(--my, 0) * 2.4%)) scale(1.06);
+    transform: translate(calc(var(--mx, 0) * 5%), calc(var(--my, 0) * 5%)) scale(1.12);
     will-change: transform;
   }
 }
@@ -292,6 +298,8 @@
   position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--ink);
   transform-origin: 0 0; transform: scaleX(var(--s, 0));
 }
+/* /exp/cd-9 (2026-12-11, the user): no bar */
+.cd3-ph-bar { display: none; }
 .cd-scrub[data-static].cd3-scene-video .cd-frame { width: 100%; }
 
 /* phones: 20px margins, the type by the screen's width */
@@ -384,6 +392,18 @@ html.cd3-staged .cd3-flat.cd3-mid .cd3-reel-head::after { content: none; }
 html.cd3-staged .cd3-flat.cd3-mid .cd3-reel-head > .cd3-lead { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; padding-top: 0; align-content: center; }
 html.cd3-staged .cd3-flat.cd3-mid .cd3-reel-flat { padding-top: 0; opacity: 1; }
 @media (min-width: 761px) { .cd-js .cd3-strip.cd3-reel:not([data-off]) .cd3-reel-head { padding-top: max(84px, 11svh); } }
+/* /exp/cd-9 (2026-12-11, the user): the claim and the gallery one screen. The claim smaller, a third of
+   the way down, the gallery's first row showing under it. It comes in held still there (sticky, its
+   words rising in one after another as before), and is let go just as it reaches its stop (Cd3Stage: the
+   section's top LEAD screens up): the spacer after it is LEAD screens plus its own top, so its sticking
+   ends there. Past the stop it scrolls as the page does, the clips with it. The clips fade in with --gl
+   as it arrives, not over the clients going. */
+html.cd3-staged .cd.cd3 .cd3-flat.cd3-mid { --cd9-at: max(160px, 33svh); }
+html.cd3-staged .cd.cd3 .cd3-flat.cd3-mid .cd3-reel-head { height: auto; }
+html.cd3-staged .cd3-flat.cd3-mid .cd3-reel-head::after { content: ''; display: block; height: calc(var(--cd3-lead) * 100svh + var(--cd9-at)); }
+html.cd3-staged .cd3-flat.cd3-mid .cd3-reel-head > .cd3-lead { position: sticky; top: var(--cd9-at); min-height: 0; padding-top: 0; }
+html.cd3-staged .cd3-flat.cd3-mid .cd3-reel-flat { padding-top: 22svh; opacity: var(--gl, 0); }
+.cd3-mid .cd3-lead { font-size: clamp(24px, 3.3svh, 36px); }
 
 html[data-cd3-names='center'] .cd3-clients { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 0; }
 html:not(.cd3-staged)[data-cd3-names='center'] .cd3-clients { position: relative; }

@@ -79,7 +79,10 @@ export default function CdGallery({ clips }: { clips: Clip[] }) {
           return;
         }
         if (e.isIntersecting) { io.disconnect(); c.style.setProperty('--card-delay', '0s'); play(c); }
-      }, { threshold: 0 });
+      // a card goes once its slot is a fifth of the screen up from the foot (/exp/cd-9, 2026-12-11): the
+      // first row sits there at the claim's stop, so it flies in from its corner in view, not while the
+      // clips are still faded out under the claim coming in (the user: all three only rising)
+      }, { threshold: 0, rootMargin: '0px 0px -20% 0px' });
       io.observe(c.parentElement ?? c);
       offs.push(() => io.disconnect());
     }
