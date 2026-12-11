@@ -56,16 +56,28 @@ export default function ScrubVideo({ dir, count, poster, label, caption, glitch,
     const ctx = cv.getContext('2d');
     if (!ctx) return;
 
-    // the frames, loaded coarse to fine
+    /* the frames: every 16th first, so the scrub works at once; then (/exp/cd-9, 2026-12-09) the ones
+       nearest where the scroll is, ahead of it first, so what is on screen fills in before the rest (on
+       the live site, loading coarse to fine all the way, the scrub showed frames 16 apart blended into
+       each other while the near ones were still coming: double pictures, the user) */
     const frames: (HTMLImageElement | null)[] = new Array(count).fill(null);
-    const order: number[] = [];
-    for (let step = 16; step >= 1; step /= 2) for (let i = 0; i < count; i += step) if (!order.includes(i)) order.push(i);
-    if (!order.includes(count - 1)) order.splice(1, 0, count - 1);
+    const asked = new Uint8Array(count);
+    const coarse: number[] = [0, count - 1];
+    for (let i = 16; i < count - 1; i += 16) coarse.push(i);
+    let at = 0, dirn = 1; // the frame the scroll is at, and its direction (set in frame())
+    const pick = () => {
+      for (const i of coarse) if (!asked[i]) return i;
+      for (let d = 0; d < count; d++) {
+        for (const i of [at + d * dirn, at - d * dirn]) if (i >= 0 && i < count && !asked[i]) return i;
+      }
+      return -1;
+    };
     let alive = true;
-    let next = 0;
     const loadOne = () => {
-      if (!alive || next >= order.length) return;
-      const i = order[next++];
+      if (!alive) return;
+      const i = pick();
+      if (i < 0) return;
+      asked[i] = 1;
       const img = new Image();
       img.decoding = 'async';
       img.src = `${dir}/${String(i).padStart(3, '0')}.webp`;
@@ -157,11 +169,22 @@ export default function ScrubVideo({ dir, count, poster, label, caption, glitch,
       tag.style.cssText = 'position:fixed;left:12px;top:12px;z-index:99999;padding:6px 10px;background:#000;color:#fff;font:13px/1.2 ui-monospace,monospace;pointer-events:none';
       document.body.appendChild(tag);
     }
+    /* the mouse (/exp/cd-9, 2026-12-11, the user): the film, a little zoomed in its frame (cd3.css), drifts
+       toward the pointer, eased, for depth. --mx/--my -1 → 1, the pointer's place on the screen. Only with
+       a mouse; not for reduced motion (the still frame, no loop). */
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    let mx = 0, my = 0, sx = 0, sy = 0;
+    const onMove = (e: PointerEvent) => { mx = (e.clientX / window.innerWidth) * 2 - 1; my = (e.clientY / window.innerHeight) * 2 - 1; };
+    if (fine) window.addEventListener('pointermove', onMove, { passive: true });
     const frame = () => {
       raf = requestAnimationFrame(frame);
       const r = w.getBoundingClientRect();
       const vh = window.innerHeight;
       if (r.bottom < -vh || r.top > vh * 2) return; // far off screen
+      if (fine && (Math.abs(mx - sx) > 0.0005 || Math.abs(my - sy) > 0.0005)) {
+        sx += (mx - sx) * 0.06; sy += (my - sy) * 0.06;
+        w.style.setProperty('--mx', sx.toFixed(4)); w.style.setProperty('--my', sy.toFixed(4));
+      }
       const p = clamp(-r.top / (r.height - vh));
       w.style.setProperty('--z', ease(clamp(p / ZOOM)).toFixed(4));
       size();
@@ -174,14 +197,21 @@ export default function ScrubVideo({ dir, count, poster, label, caption, glitch,
       }
       const L = level(glitch, pos);
       if (Math.abs(pos - drawn) < 0.004 && L <= 0) return;
-      const a = before(Math.floor(pos));
+      const fi = Math.floor(pos);
+      if (fi !== at) { dirn = fi > at ? 1 : -1; at = fi; }
+      const a = before(fi);
       if (a < 0) return;
-      const b = after(Math.floor(pos) + 1);
+      const b = after(fi + 1);
       ctx.clearRect(0, 0, cv.width, cv.height);
-      cover(frames[a]!, 1);
-      if (b > a) {
-        const t = (pos - a) / (b - a);
+      /* two neighbouring frames blended at the in-between fraction; frames further apart (the ones
+         between not loaded yet) never blended, the nearer one shown alone: blended, they were two
+         pictures at once (/exp/cd-9, 2026-12-09) */
+      if (b === a + 1) {
+        cover(frames[a]!, 1);
+        const t = pos - a;
         if (t > 0.001) cover(frames[b]!, t);
+      } else {
+        cover(frames[b > a && b - pos < pos - a ? b : a]!, 1);
       }
       ctx.globalAlpha = 1;
       drawn = pos;
@@ -192,7 +222,7 @@ export default function ScrubVideo({ dir, count, poster, label, caption, glitch,
     raf = requestAnimationFrame(frame);
     const onResize = () => { drawn = -1; };
     window.addEventListener('resize', onResize);
-    return () => { tag?.remove(); alive = false; cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('resize', onResize); };
+    return () => { tag?.remove(); alive = false; cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('resize', onResize); window.removeEventListener('pointermove', onMove); };
   }, [dir, count, glitch, over?.from, over?.to]);
 
   return (

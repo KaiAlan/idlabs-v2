@@ -106,6 +106,9 @@ html[data-tv-up] .tv-dark { animation: tv-off 0s linear 0.6s both; }
 /* overflow-x: the picture is stretched 3% wider than the window as it comes up, and that made the page
    scroll sideways for a moment: a scrollbar's grey line along the foot of the dark (the user's
    recording, 2026-12-03). Clipped, not hidden, so nothing inside becomes a scroller (sticky still works). */
+/* Only while it comes up (as cd-5, 2026-12-09): on the whole page the clip made Chrome give up painting it
+   past about 20000px down, the set's grey static showing through to the foot (the user, 2026-12-11). */
+html[data-tv-done] .tv-pic { overflow-x: visible; }
 /* the white and the wash on the inner wrapper, squashed with the picture */
 .tv-pic-in { position: relative; background: #fff; min-height: 100vh; }
 /* the stretch (on the inner wrapper; the outer only unclips) */

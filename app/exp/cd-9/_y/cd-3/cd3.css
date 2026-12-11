@@ -249,6 +249,36 @@
 .cd3-scene-video .cd-scrub { margin: 0; }
 .cd.cd3 .cd3-scene-video.cd-scrub { height: 320vh; }
 .cd3-scene-video .cd-frame { --w0: calc(100cqw - 2 * var(--m)); }
+/* /exp/cd-9 (2026-12-11, the user): the film grows to the page's margins, not the whole screen, so the
+   logo, Sound and TV (22px from the top and the foot) stay on the white around it, clear of the set's
+   curved edges. --ew/--eh: the box it ends in. It starts as the column's 16:9 frame, but never bigger than
+   that box (on a wide screen the column's frame was taller than it: the film grew past it and shrank
+   back, the user), so it only ever grows. */
+.cd3-scene-video .cd-frame {
+  /* the white above the film as much as above the logo (cd.css .cd-mark: its top and its size), the same
+     at the sides (the user, 2026-12-11) */
+  --py: calc(2 * max(20px, 1.39vw) + 1.37 * max(21px, 1.4583vw)); --px: var(--py); /* 1.37: its line's height */
+  --ew: calc(100cqw - 2 * var(--px)); --eh: calc(100cqh - 2 * var(--py));
+  --w0: min(100cqw - 2 * var(--m), var(--ew), var(--eh) * 16 / 9);
+  width: calc(var(--w0) + (var(--ew) - var(--w0)) * var(--z, 0));
+  height: calc(var(--h0) + (var(--eh) - var(--h0)) * var(--z, 0));
+  /* the caption (.cd-over, inset 0) placed in the film, not the whole screen: with the film inset it sat
+     on the film's foot, half cut off (the user, 2026-12-11) */
+  position: relative;
+}
+/* desktop: it starts small, as cd-5's, about half the screen wide (the user, 2026-12-11) */
+@media (min-width: 761px) { .cd3-scene-video .cd-frame { --w0: min(56cqw, 960px, var(--eh) * 16 / 9); } }
+@media (max-width: 760px) { .cd3-scene-video .cd-frame { --px: 24px; --py: 80px; } }
+/* the caption lower in the film, nearer its foot (cd.css: max(28px, 4.5%); the user, 2026-12-11) */
+.cd3-scene-video .cd-over { padding-bottom: max(20px, 2.6%); }
+/* the mouse's drift (ScrubVideo --mx/--my): the film 6% bigger than its frame, so 3% to spare on each side,
+   moved at most 2.4% toward the pointer: its edges never come into the frame */
+@media (hover: hover) and (pointer: fine) {
+  .cd3-scene-video .cd-scrub:not([data-static]) .cd-canvas, .cd3-scene-video.cd-scrub:not([data-static]) .cd-canvas {
+    transform: translate(calc(var(--mx, 0) * 2.4%), calc(var(--my, 0) * 2.4%)) scale(1.06);
+    will-change: transform;
+  }
+}
 /* placeholders: the doc's note in mono on the fill, a counter and a bar for the scroll's place */
 .cd3-ph {
   position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center;
@@ -283,6 +313,9 @@
    its edges wobble, the four displacement filters (CdClients' svg) swapped every 120ms (cd.css cd-boil).
    Not for reduced motion. */
 .cd-js .cd3 .cd3-hl, .cd-js .cd3 .cd3-ink { animation: cd-boil 480ms steps(1, end) infinite; }
+/* not on the claim over the gallery (as cd-5, 2026-12-09): its boil's SVG filter made Chrome draw nothing
+   far down the long page, a long white stretch before the footer. */
+.cd-js .cd3 .cd3-reel-head .cd3-ink { animation: none; }
 
 /* the falling things (Cd3Props): over the headline, placed by their bodies; hidden until dropped */
 .cd3-props { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
