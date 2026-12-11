@@ -6,8 +6,9 @@ import HULLS from './props.json';
 import { stage } from './Cd3Stage';
 import { finish, play } from './intro';
 
-/* A creative director's things — a camera, a clapperboard, a fashion tag, a stack of books, dice, a
-   mixtape — dropped as rigid bodies (Matter.js) onto the headline, each to its own place along the first
+/* A creative director's things — a camera, a clapperboard, a director's viewfinder, a fashion tag, a
+   proportional compass, a stack of books, a colour swatch fan, helping hands, a mixtape (cd-9, 2026-12-11,
+   the user: the dice out, four in; public/assets/cd9/props, cut from black and greyed to match) — dropped as rigid bodies (Matter.js) onto the headline, each to its own place along the first
    line, with room between them (the cd-38 frame).
    The fall is part of the headline's entrance: its words rise into their lines left to right (cd.css
    [data-reveal], 300ms + 34ms a word), and each thing drops straight down from just above the screen so
@@ -27,12 +28,15 @@ type Prop = { id: keyof typeof HULLS; src: string; w: number; at: number };
    things' sizes compressed so the small ones still read). at: the centre of its place along the
    headline (a fraction of its width), left to right as they fall. */
 const PROPS: Prop[] = [
-  { id: 'camera', src: '/assets/cd/props/camera.png', w: 100, at: 0.07 },
-  { id: 'clapper', src: '/assets/cd/props/clapper.png', w: 140, at: 0.24 },
-  { id: 'tag', src: '/assets/cd/props/tag.png', w: 64, at: 0.42 },
-  { id: 'books', src: '/assets/cd/props/books.png', w: 112, at: 0.57 },
-  { id: 'dice', src: '/assets/cd/props/dice.png', w: 46, at: 0.73 },
-  { id: 'mixtape', src: '/assets/cd/props/mixtape.png', w: 86, at: 0.88 },
+  { id: 'camera', src: '/assets/cd/props/camera.png', w: 92, at: 0.06 },
+  { id: 'clapper', src: '/assets/cd/props/clapper.png', w: 124, at: 0.194 },
+  { id: 'finder', src: '/assets/cd9/props/finder.png', w: 76, at: 0.32 },
+  { id: 'tag', src: '/assets/cd/props/tag.png', w: 58, at: 0.417 },
+  { id: 'compass', src: '/assets/cd9/props/compass.png', w: 46, at: 0.501 },
+  { id: 'books', src: '/assets/cd/props/books.png', w: 100, at: 0.603 },
+  { id: 'swatch', src: '/assets/cd9/props/swatch.png', w: 84, at: 0.723 },
+  { id: 'hands', src: '/assets/cd9/props/hands.png', w: 84, at: 0.835 },
+  { id: 'mixtape', src: '/assets/cd/props/mixtape.png', w: 80, at: 0.946 },
 ];
 
 // for Cd3Intro's tabs: the entrance again, words and things
