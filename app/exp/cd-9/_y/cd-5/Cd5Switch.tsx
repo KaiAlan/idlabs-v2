@@ -166,6 +166,8 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
     const tick = (now: number) => {
       const t = (now - t0) / DUR;
       if (t >= 1) {
+        // a slow frame can step right over the turn: the change still happens (2026-12-12)
+        if (!flipped) { flipped = true; set(); }
         c.style.display = 'none';
         busy.current = false;
         settle(); // a change the auto switch asked for meanwhile
@@ -204,8 +206,11 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
   return (
     <>
       <canvas ref={cv} className="tv-glitch" aria-hidden="true" />
-      <button type="button" className="tv-switch" aria-pressed={tv} onClick={() => flip()}>
-        {tv ? 'TV on' : 'TV off'}
+      <button type="button" className="tv-switch" aria-label="TV" title={tv ? 'TV on' : 'TV off'} aria-pressed={tv} onClick={() => flip()}>
+        {/* the set's power button (/exp/cd-9, 2026-12-12, the user's picture): in while the set is on (cd5.css) */}
+        <span className="tv-switch-cap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2v7.2M7.6 7.1a6.6 6.6 0 1 0 8.8 0" /></svg>
+        </span>
       </button>
     </>
   );

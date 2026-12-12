@@ -1,7 +1,7 @@
 /* /exp/cd-9: the videos at the page's end (Cd9Voices), after the home page's launches: one big 16:9 card
    mid-screen, the others either side of it, running on past the window */
 .cd9-v { grid-column: 1 / -1; margin-inline: calc(-1 * var(--m)); height: calc((1 + var(--run)) * 100vh); height: calc((1 + var(--run)) * 100svh); position: relative; }
-/* the page ends on the last card, no blank after it */
+/* no blank after the last card */
 .cd.cd3 .cd3-process:has(> .cd9-v) { padding-bottom: 0; }
 .cd9-v-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
 .cd9-v-row {

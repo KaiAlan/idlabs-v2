@@ -1,0 +1,207 @@
+'use client';
+
+// @refresh reset (in development: start over on an edit, or an open tab keeps the old motion on the new markup)
+
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import './cd9-mac.css';
+
+/* /exp/cd-9 (2026-12-12, the user: a MacBook in place of the thumbnail-and-tweet pair, their Figma on its
+   screen, a Slack message popping out of the notch; then: playing by itself on a loop, not by the scroll,
+   with the real MrBeast video and a board after theirs). The story beside it (STORY, Cd3Page), played out:
+   six ideas on the wall, five crossed out and the sixth close; at 2:14 AM Ruchir sends a video on Slack;
+   it opens; it's pasted on the board, joined to the sixth idea, and the launch comes out of the two: the
+   six people, a Porsche behind them.
+   The screen is the user's own screenshot (public/assets/cd9/mac/figma.webp, 2380x1548, its clock set to
+   the story's hour). The board is a big canvas under it (cards and all in board units, one of them one of
+   the screenshot's pixels at zoom 1), moved by a camera; the panels are cut from the same picture and laid
+   back over it, so the board slides under them.
+   Each piece comes in at its second (data-at, gone again at data-to). The clock runs only while the laptop
+   is on the screen and the tab is showing. Reduced motion: the whole board, still. */
+
+type Rect = [number, number, number, number];
+// what the camera frames, from each second on (board units)
+const WALL: Rect = [0, -120, 1860, 1440], FINAL: Rect = [2900, 80, 1400, 1170];
+const SHOTS: [number, Rect][] = [
+  [0, WALL], [3, [10, 90, 1230, 620]], [6, [630, 90, 1230, 620]], [8, [10, 700, 1230, 620]],
+  [11, [1230, 620, 840, 700]], [21.6, [2000, 560, 800, 740]], [25, [1230, 560, 1600, 760]], [26.6, FINAL], [36, [0, -120, 4320, 1450]],
+];
+const SPEED = 1.7; // how fast the seconds here run: the loop is about 23 real ones (2026-12-12, the user: faster)
+const END = 39.5; // seconds round, the last half going to white
+const STILL = 38; // the moment shown for reduced motion
+
+// the pointer, in the screenshot's pixels
+const POINTER: [number, number, number][] = [
+  [0, 1500, 1180], [2.6, 760, 900], [3.7, 560, 760], [4.9, 1320, 760], [6.6, 1300, 800], [8.7, 560, 720], [9.9, 1330, 740],
+  [11.6, 1690, 1290], [15.4, 1290, 205], [17.4, 1480, 1080], [21.2, 1120, 900], [23.4, 1770, 1190], [26.6, 1640, 1240], [29, 1780, 1330],
+];
+const CLICKS = [16.4, 20.9];
+
+const at = (x: number, y: number, w: number, h: number) => ({ '--x': x, '--y': y, '--w': w, '--h': h }) as CSSProperties;
+
+function Idea({ n, title, x, y, on, cut, note, children }: { n: number; title: string; x: number; y: number; on: number; cut?: number; note: ReactNode; children: ReactNode }) {
+  return (
+    <div className="cd9-m-card cd9-m-in" data-at={on} style={at(x, y, 590, 590)}>
+      <p className="cd9-m-head"><span>{n}</span>{title}</p>
+      <div className="cd9-m-media">
+        {children}
+        {cut && <svg className="cd9-m-x" viewBox="0 0 160 90"><path data-at={cut} pathLength={1} d="M22 9C52 28 98 58 139 83" /><path data-at={cut + 0.25} pathLength={1} d="M137 7C102 31 62 57 20 84" /></svg>}
+      </div>
+      <p className="cd9-m-note">{note}</p>
+      {cut ? <p className="cd9-m-pill cd9-m-in" data-at={cut + 0.4}>Cut</p> : <p className="cd9-m-pill is-close cd9-m-in" data-at={12}>Close</p>}
+    </div>
+  );
+}
+
+/* eslint-disable @next/next/no-img-element */
+const Pic = ({ src }: { src: string }) => <img src={`/assets/cd9/mac/${src}.webp`} alt="" loading="lazy" draggable={false} />;
+
+function Slack() {
+  return (
+    <svg viewBox="0 0 54 54" className="cd9-m-slack">
+      <rect x="0" y="14" width="24" height="10" rx="5" fill="#36c5f0" /><path d="M19 0a5 5 0 0 1 5 5v5h-5a5 5 0 0 1 0-10z" fill="#36c5f0" />
+      <rect x="30" y="0" width="10" height="24" rx="5" fill="#2eb67d" /><path d="M54 19a5 5 0 0 1-5 5h-5v-5a5 5 0 0 1 10 0z" fill="#2eb67d" />
+      <rect x="30" y="30" width="24" height="10" rx="5" fill="#ecb22e" /><path d="M35 54a5 5 0 0 1-5-5v-5h5a5 5 0 0 1 0 10z" fill="#ecb22e" />
+      <rect x="14" y="30" width="10" height="24" rx="5" fill="#e01e5a" /><path d="M0 35a5 5 0 0 1 5-5h5v5a5 5 0 0 1-10 0z" fill="#e01e5a" />
+    </svg>
+  );
+}
+
+export default function Cd9Mac({ label }: { label: string }) {
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const world = el.querySelector<HTMLElement>('.cd9-m-world')!;
+    const pointer = el.querySelector<HTMLElement>('.cd9-m-pointer')!;
+    const parts = [...el.querySelectorAll<HTMLElement | SVGElement>('[data-at]')].map((node) => ({
+      node, from: Number(node.dataset.at), to: Number(node.dataset.to ?? Infinity),
+    }));
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let t = 0;
+    const draw = () => {
+      for (const { node, from, to } of parts) node.toggleAttribute('data-on', t >= from && t < to);
+      const [x, y, w, h] = SHOTS.findLast(([s]) => t >= s)![1];
+      // the rectangle fitted to the canvas clear of the panels (1860 x 1260 round 1030, 800 of the screenshot)
+      const z = Math.min(1800 / w, 1230 / h);
+      world.style.setProperty('--z', z.toFixed(4));
+      world.style.setProperty('--tx', (1030 - 83 - (x + w / 2) * z).toFixed(1));
+      world.style.setProperty('--ty', (800 - 123 - (y + h / 2) * z).toFixed(1));
+      const [, px, py] = POINTER.findLast(([s]) => t >= s)!;
+      pointer.style.setProperty('--x', String(px)); pointer.style.setProperty('--y', String(py));
+      pointer.toggleAttribute('data-click', CLICKS.some((c) => t >= c && t < c + 0.25));
+      el.toggleAttribute('data-out', !still && t > END - 0.7);
+    };
+    if (still) { t = STILL; draw(); return; }
+
+    let last = 0, timer = 0, seen = false;
+    const tick = () => {
+      const now = performance.now();
+      t += SPEED * Math.min(0.25, (now - last) / 1000); // a throttled timer doesn't skip the story on
+      last = now;
+      if (t >= END) {
+        // back to the start behind the white, with nothing easing back
+        t = 0;
+        el.dataset.cut = '';
+        draw();
+        void el.offsetWidth;
+        delete el.dataset.cut;
+        return;
+      }
+      draw();
+    };
+    const set = () => {
+      const run = seen && !document.hidden;
+      if (run && !timer) { last = performance.now(); timer = window.setInterval(tick, 50); }
+      if (!run && timer) { clearInterval(timer); timer = 0; }
+    };
+    draw();
+    const io = new IntersectionObserver(([e]) => { seen = e.intersectionRatio >= 0.3; set(); }, { threshold: [0, 0.3, 0.31] });
+    io.observe(el);
+    document.addEventListener('visibilitychange', set);
+    return () => { clearInterval(timer); io.disconnect(); document.removeEventListener('visibilitychange', set); };
+  }, []);
+
+  return (
+    <div className="cd9-h-item cd9-m" ref={root} role="img" aria-label={label}>
+      <div className="cd9-m-lid">
+        <div className="cd9-m-screen" aria-hidden="true">
+          <img className="cd9-m-shot" src="/assets/cd9/mac/figma.webp" alt="" width={2380} height={1548} loading="lazy" draggable={false} />
+
+          <div className="cd9-m-view">
+            <div className="cd9-m-world">
+              {/* 1. the wall */}
+              <p className="cd9-m-title" style={at(20, 8, 1200, 70)}>Wispr Flow. Six ideas on the wall</p>
+              <Idea n={1} title="Recreate this video" x={20} y={100} on={0.4} cut={4} note="Recreate this video.">
+                <div className="cd9-m-dark"><svg viewBox="0 0 60 60" className="cd9-m-play"><circle cx="30" cy="30" r="28" /><path d="m25 20 16 10-16 10z" /></svg><small>YouTube reference</small></div>
+              </Idea>
+              <Idea n={2} title="Work at the speed of thought" x={635} y={100} on={0.65} cut={5.2} note="They take away the “think” before doing anything legendary.">
+                <div className="cd9-m-dark cd9-m-wpm"><p><b>140</b> wpm, speaking</p><i style={{ '--v': 1 } as CSSProperties} /><p><b>40</b> wpm, typing</p><i style={{ '--v': 0.286 } as CSSProperties} /></div>
+              </Idea>
+              <Idea n={3} title="Open challenge to Google, Apple" x={1250} y={100} on={0.9} cut={7} note="This could be the opening line.">
+                <div className="cd9-m-dark"><q>We did what Apple and Google couldn’t do in 15 years.</q></div>
+              </Idea>
+              <Idea n={4} title="The history of expression" x={20} y={710} on={1.15} cut={9} note="Cavemen, a scroll, a message on Teams. End with: “Say to slay.”"><Pic src="idea-history" /></Idea>
+              <Idea n={5} title="Keyboard sounds" x={635} y={710} on={1.4} cut={10.2} note="iPhone keyboard clicks, building into chaos. Then a serene, quiet shot."><Pic src="idea-keyboard" /></Idea>
+              <Idea n={6} title="Live uncut demo" x={1250} y={710} on={1.65} note="Jubilee-style. One by one they come up and speak in their own way."><Pic src="idea-lineup" /></Idea>
+              <p className="cd9-m-sticky is-blue cd9-m-in" data-at={12.6} style={at(1796, 1020, 244, 226)}>That could work… but it’s still missing something.</p>
+
+              {/* 2. the video, pasted */}
+              <div className="cd9-m-card is-ref cd9-m-in" data-at={22} style={at(2080, 640, 680, 572)}>
+                <p className="cd9-m-head">Ruchir’s link, 2:14 AM</p>
+                <div className="cd9-m-media"><Pic src="mrbeast" /></div>
+                <p className="cd9-m-link">Last To Take Hand Off Lamborghini, Keeps It</p>
+                <p className="cd9-m-by">MrBeast · 204M views</p>
+              </div>
+              <p className="cd9-m-sticky cd9-m-in" data-at={23.6} style={at(2530, 1140, 290, 190)}>What if we park a Porsche in the middle?</p>
+
+              {/* 3. the two joined */}
+              <svg className="cd9-m-wires" viewBox="0 0 4320 1330">
+                <path data-at={25.4} pathLength={1} d="M1840 860C2060 560 2500 420 2880 520" /><path data-at={25.9} pathLength={1} d="m2850 494 32 27-38 18" />
+                <path data-at={25.4} pathLength={1} d="M2760 860C2830 850 2810 760 2880 740" /><path data-at={25.9} pathLength={1} d="m2848 728 34 11-22 28" />
+              </svg>
+              <div className="cd9-m-final cd9-m-in" data-at={27} style={at(2920, 190, 1360, 1040)}>
+                <p className="cd9-m-title">Wait. What if we put them together?</p>
+                <div className="cd9-m-sum">
+                  <figure className="cd9-m-in" data-at={27.7}><Pic src="idea-lineup" /><figcaption>The people</figcaption></figure>
+                  <span className="cd9-m-in" data-at={28.1}>+</span>
+                  <figure className="cd9-m-in" data-at={28.3}><Pic src="mrbeast" /><figcaption>The stakes</figcaption></figure>
+                </div>
+                <div className="cd9-m-film cd9-m-in" data-at={29.4}>
+                  <Pic src="idea-final" />
+                </div>
+                <p className="cd9-m-launch cd9-m-in" data-at={30.6}>Find six people who think they can beat Wispr Flow. Beat it, and take home a brand new Porsche 911.</p>
+                <i /><i /><i /><i />
+              </div>
+            </div>
+          </div>
+
+          {/* Figma's panels, back over the board */}
+          <i className="cd9-m-panel" style={at(102, 142, 318, 78)} />
+          <i className="cd9-m-panel" style={at(1970, 142, 391, 1387)} />
+          <i className="cd9-m-panel" style={at(770, 1451, 922, 78)} />
+
+          {/* the link, opened */}
+          <div className="cd9-m-yt" data-at={16.8} data-to={21.2}>
+            <p className="cd9-m-bar"><i /><i /><i /><span>youtube.com/watch?v=qIsgdOVGA04</span></p>
+            <div className="cd9-m-player"><Pic src="mrbeast" /><span>15:08</span></div>
+            <p className="cd9-m-video">Last To Take Hand Off Lamborghini, Keeps It<span>MrBeast · 204M views · 5 years ago</span></p>
+          </div>
+
+          <span className="cd9-m-pointer" style={at(1500, 1180, 0, 0)}><svg viewBox="0 0 20 20"><path d="M2 2l6 16 2.5-7L18 8z" /></svg><b>You</b></span>
+
+          {/* the notch, opening into the message */}
+          <div className="cd9-m-island" data-at={13.8} data-to={16.8}>
+            <div className="cd9-m-msg">
+              <Slack />
+              <p className="cd9-m-said"><span className="cd9-m-from">Ruchir in #launch-wispr<time>2:14 AM</time></span>Do check this out on YouTube<u>youtu.be/qIsgdOVGA04</u></p>
+              <Pic src="mrbeast" />
+            </div>
+          </div>
+          <div className="cd9-m-white" />
+        </div>
+      </div>
+      <div className="cd9-m-base" aria-hidden="true" />
+    </div>
+  );
+}

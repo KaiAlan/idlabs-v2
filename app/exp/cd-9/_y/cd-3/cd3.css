@@ -530,6 +530,20 @@ html[data-cd3-names='left'] .cd.cd3.cd3-c5 .cd-names.cd3-names { max-width: 19em
 }
 @media (max-width: 760px) { .cd9-h-film { --px: 24px; --py: 80px; } }
 
+/* the pull back at the strip's end (Cd9Strip): what came before the strip, as tiles, and the words in the
+   middle; both only on the board. The inked words don't boil there: a dozen at once, too small to see */
+.cd9-z-tile { position: absolute; left: 50%; top: 50%; width: 62vw; translate: -50% -50%; visibility: hidden; pointer-events: none; }
+.cd9-h[data-zoom] .cd9-z-tile { visibility: visible; }
+.cd9-z-tile img { display: block; width: 100%; height: auto; }
+.cd9-z-tile .cd3-ph { aspect-ratio: 16 / 9; }
+.cd9-z-tile .cd9-z-line { margin: 0; text-align: center; font: 400 4.6vw/1.24 var(--cd-serif); letter-spacing: -0.015em; color: var(--soft); }
+.cd9-z-tile .cd9-z-line span { color: var(--ink); }
+.cd9-z-say { position: absolute; left: 50%; top: 50%; z-index: 2; width: min(46vw, 24em); margin: 0; transform: translate(-50%, -50%); opacity: 0; text-align: center; text-wrap: balance; font: 400 clamp(21px, calc(26 * var(--u)), 40px)/1.28 var(--cd-serif); letter-spacing: -0.01em; color: var(--ink); }
+.cd-js .cd3 .cd9-h[data-zoom] .cd3-ink { animation: none; }
+/* the storyboard without its words there (2026-12-12, the user) */
+.cd9-h[data-zoom] :is(.cd9-b-say, .cd9-b-cap) { visibility: hidden; }
+@media (max-width: 760px) { .cd9-z-say { width: 84vw; } }
+
 /* /exp/cd-9 (2026-12-12, the user): the 'aha' line a size down from the lead's (40px at 1280) */
 .cd.cd3 .cd3-c5 .cd3-step.cd9-step-s, .cd3-c5 .cd3-step.cd9-step-s { font-size: clamp(24px, calc(30 * var(--u)), 40px); }
 /* its 'aha' moments in ink, held (the steps' scroll fill goes back to grey before it shows on the centred
@@ -607,32 +621,3 @@ html[data-cd9-aha] .tv-roll { background: linear-gradient(to bottom, transparent
 .cd.cd3 .cd3-c5 .cd3-beat, .cd3-c5 .cd3-beat { font-size: clamp(24px, calc(30 * var(--u)), 40px); }
 .cd3-c5 :is(.cd3-beat, .cd3-step.cd9-step-s) .cd3-line { max-width: 22em; }
 
-/* /exp/cd-9 (2026-12-12, the user): the timeline closing like a zipper (Cd9Timeline). The whole width, a
-   pinned screen; the words at the top in the lead's face; the line thin and ink; the stops' notes in
-   small mono caps, centred on their dots, above and below the line by turns; the ends marked in a warm
-   accent */
-.cd9-t { grid-column: 1 / -1; margin-inline: calc(-1 * var(--m)); height: 560vh; height: 560svh; position: relative; }
-.cd9-t-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.cd9-t-head { position: absolute; left: 50%; top: 22%; width: min(640px, 100% - 48px); translate: -50% 0; text-align: center; }
-.cd9-t-say { position: absolute; inset: 0 0 auto; margin: 0; opacity: 0; font: 400 clamp(20px, calc(24 * var(--u)), 30px)/1.35 var(--cd-serif); letter-spacing: 0; color: var(--ink); text-wrap: balance; }
-.cd9-t-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.cd9-t-line { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
-.cd9-t-stops { list-style: none; margin: 0; padding: 0; }
-.cd9-t-stop { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
-.cd9-t-dot {
-  position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink);
-  scale: 0; transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-.cd9-t-stop[data-on] .cd9-t-dot { scale: 1; }
-.cd9-t-note {
-  position: absolute; left: 0; width: 170px; translate: -50% 0; text-align: center;
-  display: flex; flex-direction: column; gap: 3px;
-  font: 400 11px/1.45 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--soft);
-  opacity: 0; /* set by Cd9Timeline as it comes in and gives way */
-}
-.cd9-t-stop[data-side='up'] .cd9-t-note { bottom: 14px; }
-.cd9-t-stop[data-side='down'] .cd9-t-note { top: 14px; }
-.cd9-t-label { color: var(--ink); }
-.cd9-t-stop[data-kind] .cd9-t-dot { background: #b07a35; }
-.cd9-t-stop[data-kind] .cd9-t-label { color: #b07a35; }
-.cd9-t-stop[data-kind='end'] .cd9-t-dot { width: 8px; height: 8px; left: -4px; top: -4px; }

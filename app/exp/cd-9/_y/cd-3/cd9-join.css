@@ -1,0 +1,66 @@
+/* /exp/cd-9: the Join key above the footer (Cd9Join), a TV/VCR's tape door (2026-12-12, the user's
+   picture): the set's dark moulded face, the slot cut in it, the flap in the slot with its two end seams,
+   the mark and its line lit, a deck display's green. Pressed, it swings in from its foot, the dark of the slot showing. */
+.cd9-j { display: grid; place-content: center; justify-items: center; gap: 56px; min-height: 72vh; min-height: 72svh; padding: 80px 24px; }
+.cd9-j-deck {
+  --w: min(clamp(360px, calc(470 * var(--u)), 640px), 100vw - 48px); --mark: #2dff74;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 -.16'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+  width: var(--w); box-sizing: border-box; padding: calc(var(--w) * 0.036) calc(var(--w) * 0.03); border-radius: 4px;
+  background: var(--grain), linear-gradient(#2b2b2b, #1f1f1f);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 #000;
+}
+/* the slot: its upper edge in shade, a thin light along its lower lip */
+.cd9-j-well { padding: 3px; border-radius: 2px; background: #050505; box-shadow: 0 -1px 0 #0a0a0a, 0 1px 0 rgb(255 255 255 / 0.2); perspective: calc(var(--w) * 0.9); }
+.cd9-j-key { display: block; text-decoration: none; -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation; }
+.cd9-j-cap {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--w) * 0.015);
+  height: calc(var(--w) * 0.172); transform-origin: 50% 0; color: var(--mark);
+  background: var(--grain), linear-gradient(#323232, #262626 12%, #222 80%, #1a1a1a);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.26), inset 0 -1px 0 rgb(255 255 255 / 0.07);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), filter 0.15s;
+}
+/* the seams by its ends */
+.cd9-j-cap::before, .cd9-j-cap::after { content: ''; position: absolute; top: 8%; bottom: 8%; width: 1px; background: #0a0a0a; box-shadow: 1px 0 0 rgb(255 255 255 / 0.16); }
+.cd9-j-cap::before { left: 2.4%; } .cd9-j-cap::after { right: 2.4%; }
+.cd9-j-mark {
+  padding: 0.16em 0.3em 0.14em 0.42em; border-radius: 2px; background: radial-gradient(120% 160% at 50% 45%, #7dffab, var(--mark) 55%, #17e45c); color: #06210f;
+  box-shadow: 0 0 calc(var(--w) * 0.012) rgb(45 255 116 / 0.75), 0 0 calc(var(--w) * 0.05) rgb(45 255 116 / 0.4); text-shadow: none;
+  font: 400 calc(var(--w) * 0.06)/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase;
+}
+.cd9-j-sub { font: 400 max(10px, calc(var(--w) * 0.023))/1 var(--sans); letter-spacing: 0.14em; text-indent: 0.14em; text-transform: uppercase; text-shadow: 0 0 calc(var(--w) * 0.014) rgb(45 255 116 / 0.65); }
+.cd9-j-key:is(:hover, :focus-visible) .cd9-j-cap { filter: brightness(1.18); }
+.cd9-j-key:is(:active, [data-in]) .cd9-j-cap { transform: rotateX(-24deg); filter: brightness(0.82); transition-duration: 0.07s; }
+.cd9-j-key:focus-visible { outline: 1px solid var(--mark); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .cd9-j-cap { transition: none; } }
+
+/* brushed aluminium: the grain drawn out along the panel, light falling across it, a bevel round its edge */
+.cd9-j-deck[data-finish='silver'] {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='140'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .85' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .12 0 0 0 0 .13 0 0 0 1.5 -.56'/%3E%3C/filter%3E%3Crect width='1000' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  background: var(--grain), linear-gradient(100deg, #b4b6b8, #e4e5e6 22%, #c3c5c7 44%, #eceded 63%, #bcbec0 84%, #d3d4d5);
+  box-shadow: inset 0 0 0 1px #85878a, inset 0 2px 0 rgb(255 255 255 / 0.85), inset 0 -2px 0 rgb(0 0 0 / 0.22);
+}
+.cd9-j-deck[data-finish='silver'] .cd9-j-well { background: #17181a; box-shadow: 0 -1px 0 rgb(0 0 0 / 0.35), 0 1px 0 rgb(255 255 255 / 0.9); }
+.cd9-j-deck[data-finish='silver'] .cd9-j-cap {
+  gap: calc(var(--w) * 0.017); background: var(--grain) 0 60px, linear-gradient(to bottom, rgb(255 255 255 / 0.35), transparent 30%, rgb(0 0 0 / 0.1)), linear-gradient(96deg, #c6c8ca, #eeefef 30%, #cdcfd1 52%, #e9eaeb 74%, #bfc1c3);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(0 0 0 / 0.28);
+}
+.cd9-j-deck[data-finish='silver'] .cd9-j-cap::before, .cd9-j-deck[data-finish='silver'] .cd9-j-cap::after { background: rgb(0 0 0 / 0.42); box-shadow: 1px 0 0 rgb(255 255 255 / 0.85); }
+/* the smoked window, the mark lit behind it */
+.cd9-j-deck[data-finish='silver'] .cd9-j-mark {
+  padding-inline: 0.62em 0.54em; background: linear-gradient(168deg, #2a312d 0 34%, #111713 35%); color: var(--mark);
+  box-shadow: inset 0 1px 3px #000, 0 0 0 1px #5d6062, 0 1px 0 1px rgb(255 255 255 / 0.85);
+  text-shadow: 0 0 calc(var(--w) * 0.008) rgb(45 255 116 / 0.85), 0 0 calc(var(--w) * 0.03) rgb(45 255 116 / 0.55);
+}
+/* the line cut into the metal */
+.cd9-j-deck[data-finish='silver'] .cd9-j-sub { color: #35383a; text-shadow: 0 1px 0 rgb(255 255 255 / 0.8); }
+.cd9-j-deck[data-finish='silver'] .cd9-j-key:is(:hover, :focus-visible) .cd9-j-cap { filter: brightness(1.05); }
+.cd9-j-deck[data-finish='silver'] .cd9-j-key:is(:active, [data-in]) .cd9-j-cap { filter: brightness(0.84); }
+
+/* the footer under it (Cd5Page): the site's, plain (2026-12-12, the user: the drawing looked odd here). No
+   Fibonacci drawing or its read-out, no upright rules or corner squares; the links and the closing bar, as
+   tall as they need */
+.cd9-foot :is(.fff-art, .fff-top, .ftf-sqs) { display: none; }
+.cd9-foot .ft-frame::before, .cd9-foot .ft-frame::after { display: none; }
+.cd9-foot .fff { aspect-ratio: auto; }
+.cd9-foot .ftf.ftf-low { padding-top: calc(40 * var(--px)); }
+.cd9-foot .ftf-box { border-inline: 0; border-top: 0; }

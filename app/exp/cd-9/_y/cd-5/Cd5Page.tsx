@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Cd3Page, { BEFORE_PAINT } from '../cd-3/Cd3Page';
 import Cd5Tv from './Cd5Tv';
+import SiteFooter from '../../../../../components/flow/SiteFooter';
 import Cd6Film from '../../../cd-6/Cd6Film';
 import Cd5Sound from './Cd5Sound';
 import Cd5Switch from './Cd5Switch';
@@ -78,6 +79,9 @@ export default function Cd5Page({ film = false, plainGallery = false, office }: 
       <div className="tv-pic">
         <div ref={pic} className="tv-pic-in">
           {on && <Cd3Page script={false} noteApart pics office={office} />}
+          {/* the site's footer, in the picture, without its Fibonacci drawing: the links and the closing bar
+              only (2026-12-12, the user; cd9-join.css .cd9-foot) */}
+          {on && <div className="cd9-foot"><SiteFooter layout="fib" /></div>}
         </div>
       </div>
       <Cd5Tv tube={!film} roll={!film} glitch={film} />

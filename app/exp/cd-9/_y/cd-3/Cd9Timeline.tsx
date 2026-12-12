@@ -1,160 +1,166 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import './cd9-timeline.css';
 
-/* /exp/cd-9 (2026-12-12, the user): the process seen from further back, as a timeline. After the last
-   line, a pinned screen: "This is what the first 2 months as a Creative Director at Identity Labs looks
-   like" over a thin line across the screen, a little wavering (after the user's reference, a day's
-   timeline drawn as a hand-ruled line with dots and small caps notes either side), its stops the process's
-   stages, from DAY 1 to 2 MONTHS. It closes like a zipper: a front runs left to right, the line drawn
-   behind it, and each stage's note, waiting out toward the top or the foot of the screen, comes in and
-   locks onto the line as the front reaches it. Then the two months close up to the left, the line runs on
-   to 2 YEARS, the next words come ("In 2 years…"), and the launches zip in along the rest.
-   Only the ends are dated: the stages are in order, not on a schedule. Scroll-driven, eased as the
-   sideways strip (Cd9Strip). Reduced motion: the strip of scroll still moves it, no easing. */
+/* /exp/cd-9 (2026-12-12, the user): "In 2 years…" over a graph from 2 MONTHS to 2 YEARS, the launches along it.
+   After two references: a day drawn as one wandering line (a straight lead in, the stops on its bends, a straight
+   tail, the turning point in orange), here across; and a spec sheet's micro type (small mono labels, the values
+   in the sans). Each launch is at its place in order, the bend as deep as its views (on a log scale), up
+   and down by turns; a hairline drops from it to a ruler of the months. The ruler is the two years, not
+   the launches' dates.
+   Small and flat, in a lot of white, the whole of it one screen (the user). It plays by itself, once, when it comes into
+   view, not by the scroll (the user): the words rise in, then the line draws itself and each launch is set
+   down as the line reaches it. On phones the line runs down, as the reference's. Reduced motion: all there. */
 
-export type Stop = { label: string; note?: string; kind?: 'end' | 'mark' };
+export type Launch = { name: string; what: string; views: string; m: number /* its views, millions */ };
 
-const EASE = 0.09;
+const RUN = 3200; // ms the line takes
+const MONTHS = [2, 24];
+const LABELLED = [2, 6, 12, 18, 24];
+// along the line, 0 to 1: where the wandering starts and ends (the turning point, 2 YEARS); before and after, straight
+const LEAD = 0.07, TURN = 0.93;
+const NS = 'http://www.w3.org/2000/svg';
+
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
-const smooth = (t: number) => t * t * (3 - 2 * t);
+// between two stops: along (share), across (share of the way from one's height to the next's), and a nudge
+// (of the depth): shoulders and small kinks, as a pen's; a few hands, by turns
+const HANDS: [number, number, number][][] = [
+  [[0.1, 0.03, 0.05], [0.3, 0.3, 0.02], [0.44, 0.42, -0.06], [0.62, 0.78, 0.03], [0.88, 1, 0.08]],
+  [[0.14, 0.1, -0.03], [0.26, 0.4, 0.03], [0.5, 0.52, 0.05], [0.68, 0.6, -0.04], [0.86, 0.94, 0.02]],
+  [[0.08, -0.05, 0.02], [0.34, 0.22, -0.05], [0.48, 0.6, 0], [0.72, 0.84, 0.05], [0.9, 1.04, 0]],
+];
 
-// the scroll's share for each part
-const INTRO = [0, 0.06], ZIP = [0.06, 0.46], CLOSE = [0.55, 0.67], ZIP2 = [0.69, 0.95];
-const part = (p: number, [a, b]: number[]) => clamp((p - a) / (b - a));
+// a smooth line through the points (Catmull-Rom as cubic Béziers)
+const curve = (p: [number, number][]) => p.slice(0, -1).reduce((d, p1, i) => {
+  const p0 = p[i - 1] ?? p1, p2 = p[i + 1], p3 = p[i + 2] ?? p2, f = (v: number) => v.toFixed(1);
+  return `${d} C${f(p1[0] + (p2[0] - p0[0]) / 6)},${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)},${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])},${f(p2[1])}`;
+}, `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`);
 
-export default function Cd9Timeline({ say, then, stages, launches, start, mid, end }: {
-  say: ReactNode; then: ReactNode; stages: Stop[]; launches: Stop[]; start: Stop; mid: Stop; end: Stop;
-}) {
+export default function Cd9Timeline({ say, launches }: { say: ReactNode; launches: Launch[] }) {
   const root = useRef<HTMLElement>(null);
-  // every stop in order: the start, the stages, the two months, the launches, the two years
-  const stops: Stop[] = [start, ...stages, mid, ...launches, end];
-  const nA = stages.length + 2; // the stops through 2 MONTHS
 
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const pin = el.querySelector<HTMLElement>('.cd9-t-pin')!;
-    const path = el.querySelector<SVGPathElement>('.cd9-t-line')!;
+    const fig = el.querySelector<HTMLElement>('.cd9-t-fig')!;
     const svg = el.querySelector<SVGSVGElement>('.cd9-t-svg')!;
-    const nodes = [...el.querySelectorAll<HTMLElement>('.cd9-t-stop')];
-    const notes = nodes.map((n) => n.querySelector<HTMLElement>('.cd9-t-note')!);
-    const says = [...el.querySelectorAll<HTMLElement>('.cd9-t-say')];
+    const path = el.querySelector<SVGPathElement>('.cd9-t-line')!;
+    const rule = el.querySelector<SVGGElement>('.cd9-t-rule')!;
+    const drops = [...el.querySelectorAll<SVGLineElement>('.cd9-t-drop')];
+    const words = el.querySelector<HTMLElement>('[data-reveal]');
+    const stops = [...el.querySelectorAll<HTMLElement>('.cd9-t-stop')]; // the start, the launches, the turn, the end
+    const months = [...el.querySelectorAll<HTMLElement>('.cd9-t-month')];
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // a fixed waver for each stop, so the line is the same every time
-    const wob = nodes.map((_, i) => (i === 0 || i === nA - 1 || i === nodes.length - 1 ? 0 : ((i % 2 ? 1 : -1) * (8 + ((i * 37) % 15)))));
-    let W = 0, H = 0, lineY = 0, xA: number[] = [], xB: number[] = [];
+    const N = launches.length;
+    // a launch's depth, 0.4 to 1 by its views
+    const logs = launches.map((l) => Math.log(l.m)), lo = Math.min(...logs), hi = Math.max(...logs);
+    const deep = logs.map((v) => 0.4 + (0.6 * (v - lo)) / (hi - lo || 1));
+    let len = 0, ats: number[] = [], raf = 0, t0 = 0, cur = still ? 1 : 0;
+
     const layout = () => {
-      W = pin.clientWidth; H = pin.clientHeight; lineY = H * 0.6;
+      const W = fig.clientWidth, H = fig.clientHeight, down = window.innerWidth <= 760;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      const mx = Math.max(56, W * 0.07), span = W - 2 * mx;
-      // the two months spread over the whole width; then closed up into the first third, the launches and
-      // the two years over the rest
-      xA = nodes.map((_, i) => (i < nA ? mx + (i * span) / (nA - 1) : W + 80 + (i - nA) * 60));
-      const cut = mx + span * 0.32, nB = nodes.length - nA;
-      xB = nodes.map((_, i) => (i < nA ? mx + (i * (cut - mx)) / (nA - 1) : cut + ((i - nA + 1) * (W - mx - cut)) / nB));
-      cur = -1; kick();
-    };
-    let raf = 0, cur = -1, last = 0;
-    const target = () => {
-      const r = el.getBoundingClientRect(), run = r.height - window.innerHeight;
-      return run > 0 ? clamp(-r.top / run) : 0;
-    };
-    // a smooth line through the points (Catmull-Rom as cubic Béziers)
-    const curve = (pts: [number, number][]) => {
-      if (pts.length < 2) return '';
-      let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
-        const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
-        const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
-        d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+      // along × across to the figure's own: across the screen, or down it on phones
+      const a0 = down ? 8 : 4, a1 = (down ? H : W) - a0;
+      const mid = down ? W * 0.24 : H * 0.4, amp = down ? W * 0.14 : H * 0.19;
+      const at = (t: number, off: number): [number, number] => {
+        const a = a0 + (a1 - a0) * t, b = mid + off * amp;
+        return down ? [b, a] : [a, b];
+      };
+      const ts = launches.map((_, i) => LEAD + ((TURN - LEAD) * (i + 0.7)) / (N + 0.4));
+      const offs = deep.map((d, i) => (i % 2 ? 1 : -1) * d);
+      const pts: { t: number; o: number }[] = [{ t: 0, o: 0 }, { t: LEAD * 0.5, o: 0 }, { t: LEAD, o: 0 }];
+      const marks = [{ t: LEAD, o: 0 }, ...ts.map((t, i) => ({ t, o: offs[i] })), { t: TURN, o: 0 }];
+      for (let i = 0; i < marks.length - 1; i++) {
+        const p = marks[i], q = marks[i + 1];
+        for (const [f, g, n] of HANDS[i % HANDS.length]) pts.push({ t: p.t + (q.t - p.t) * f, o: p.o + (q.o - p.o) * g + n });
+        pts.push(q);
       }
-      return d;
+      pts.push({ t: (TURN + 1) / 2, o: 0 }, { t: 1, o: 0 });
+      path.setAttribute('d', curve(pts.map((p) => at(p.t, p.o))));
+      len = path.getTotalLength();
+      path.style.strokeDasharray = `${len} ${len}`;
+
+      // the stops, and how far along the line each is (it only ever goes on, so the first length past it)
+      const where = [{ t: 0, o: 0 }, ...marks.slice(1, -1), { t: TURN, o: 0 }, { t: 1, o: 0 }];
+      const foot = H * 0.9;
+      let s = 0;
+      ats = where.map(({ t, o }, i) => {
+        const [x, y] = at(t, o), want = down ? y : x;
+        while (s < len) { const q = path.getPointAtLength(s); if ((down ? q.y : q.x) >= want - 0.5) break; s += 2; }
+        stops[i].style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        // (the turning point's under the line, clear of the last launch's)
+        stops[i].dataset.side = down ? 'right' : o > 0 || t === TURN ? 'down' : 'up';
+        const d = drops[i];
+        if (d) for (const [k, v] of [['x1', x], ['x2', x], ['y1', y + 8], ['y2', foot - 5]] as const) d.setAttribute(k, v.toFixed(1));
+        return Math.min(s, len) / len;
+      });
+
+      // the ruler: a tick a quarter of a month, longer on the month
+      rule.replaceChildren();
+      const [m0, m1] = MONTHS, xOf = (m: number) => a0 + ((a1 - a0) * TURN * (m - m0)) / (m1 - m0);
+      if (!down) for (let q = 0; q <= (m1 - m0) * 4; q++) {
+        const m = m0 + q / 4, x = xOf(m).toFixed(1), l = document.createElementNS(NS, 'line');
+        const h = LABELLED.includes(m) ? 8 : q % 4 === 0 ? 5 : 2.5;
+        for (const [k, v] of [['x1', x], ['x2', x], ['y1', `${foot}`], ['y2', `${foot + h}`]]) l.setAttribute(k, v);
+        rule.append(l);
+      }
+      months.forEach((n, i) => { n.style.transform = `translate3d(${xOf(LABELLED[i]).toFixed(1)}px, ${(foot + 13).toFixed(1)}px, 0)`; });
+      draw();
+    };
+    const draw = () => {
+      path.style.strokeDashoffset = (len * (1 - cur)).toFixed(1);
+      el.toggleAttribute('data-drawn', cur > 0);
+      stops.forEach((n, i) => {
+        const on = cur > 0 && cur >= ats[i] - 0.002;
+        n.toggleAttribute('data-on', on);
+        drops[i]?.toggleAttribute('data-on', on);
+      });
+      rule.style.clipPath = `inset(-20px ${((1 - cur) * 100).toFixed(2)}% -20px 0)`;
+      months.forEach((n, i) => n.toggleAttribute('data-on', cur > 0 && cur >= ((LABELLED[i] - MONTHS[0]) / (MONTHS[1] - MONTHS[0])) * TURN - 0.01));
     };
     const frame = (now: number) => {
-      raf = 0;
-      const r = el.getBoundingClientRect(), vh = window.innerHeight;
-      if (r.bottom < -vh || r.top > vh * 2) { cur = -1; return; }
-      const to = target();
-      const dt = Math.min(64, last ? now - last : 16.7);
-      last = now;
-      cur = cur < 0 || still ? to : cur + (to - cur) * (1 - Math.pow(1 - EASE, dt / 16.7));
-      if (Math.abs(to - cur) < 0.0004) cur = to;
-      const p = cur;
-      const z = smooth(part(p, CLOSE));
-      const xs = nodes.map((_, i) => xA[i] + (xB[i] - xA[i]) * z);
-      const ys = nodes.map((_, i) => lineY + wob[i] * (1 - 0.5 * z));
-      // the front: across the two months, then on across the launches
-      const f1 = part(p, ZIP), f2 = part(p, ZIP2);
-      const front = f2 > 0 ? xs[nA - 1] + (xs[nodes.length - 1] - xs[nA - 1]) * f2 : xs[0] - 2 + (xs[nA - 1] - xs[0] + 2) * f1;
-      // the line: through every stop the front has passed, and on to the front
-      const pts: [number, number][] = [];
-      for (let i = 0; i < nodes.length; i++) {
-        if (xs[i] <= front) { pts.push([xs[i], ys[i]]); continue; }
-        const a = pts[pts.length - 1];
-        if (a && front > a[0]) pts.push([front, a[1] + ((ys[i] - a[1]) * (front - a[0])) / (xs[i] - a[0])]);
-        break;
-      }
-      // hand-ruled: two small wobbles inside each stretch between stops, fixed per stretch
-      const hand: [number, number][] = [];
-      pts.forEach((q, k) => {
-        hand.push(q);
-        const nx = pts[k + 1];
-        if (!nx) return;
-        for (const [f, j] of [[0.34, ((k * 53) % 9) - 4], [0.68, ((k * 29) % 11) - 5]]) {
-          hand.push([q[0] + (nx[0] - q[0]) * f, q[1] + (nx[1] - q[1]) * f + j * (1 - 0.5 * z)]);
-        }
-      });
-      path.setAttribute('d', f1 > 0 ? curve(hand) : '');
-      // the notes: each waits out toward its edge, comes in as the front nears and locks on as it passes
-      const lead = W * 0.14;
-      nodes.forEach((n, i) => {
-        const e = smooth(clamp((front - xs[i] + lead) / lead));
-        const up = i % 2 === 1;
-        const away = (1 - e) * H * 0.42 * (up ? -1 : 1);
-        // the stages' notes give way as the two months close up; their dots stay
-        const fade = i > 0 && i < nA - 1 ? 1 - clamp(z * 1.6) : 1;
-        n.style.transform = `translate3d(${xs[i].toFixed(1)}px, ${(ys[i] + away).toFixed(1)}px, 0)`;
-        notes[i].style.opacity = (e * fade).toFixed(3);
-        n.toggleAttribute('data-on', xs[i] <= front + 0.5);
-      });
-      // the words: the first in, then giving way to the next as the line runs on
-      says[0].style.opacity = (part(p, INTRO) * (1 - clamp(z * 2))).toFixed(3);
-      says[1].style.opacity = clamp((z - 0.4) / 0.6).toFixed(3);
-      if (cur !== to) raf = requestAnimationFrame(frame);
-      else last = 0;
+      t0 ||= now;
+      const t = clamp((now - t0) / RUN);
+      cur = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+      draw();
+      if (t < 1) raf = requestAnimationFrame(frame);
     };
-    const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
     layout();
-    window.addEventListener('scroll', kick, { passive: true });
-    window.addEventListener('resize', layout);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', kick);
-      window.removeEventListener('resize', layout);
-    };
-  }, [nA]);
+    // measured again whenever its box changes (the window, a font)
+    const ro = new ResizeObserver(layout);
+    ro.observe(fig);
+    // each when it is well in view: the words, and the graph (on phones taller than the screen: its top part)
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        if (e.target === words) words!.dataset.in = '';
+        else if (!still) raf = requestAnimationFrame(frame);
+      }
+    }, { rootMargin: '0px 0px -22% 0px', threshold: 0.2 });
+    if (words) io.observe(words);
+    io.observe(fig);
+    return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); };
+  }, [launches]);
 
   return (
-    <section className="cd9-t" ref={root} aria-label="The first two months, and two years">
-      <div className="cd9-t-pin">
-        <div className="cd9-t-head">
-          <p className="cd9-t-say">{say}</p>
-          <p className="cd9-t-say">{then}</p>
-        </div>
-        <svg className="cd9-t-svg" aria-hidden="true"><path className="cd9-t-line" /></svg>
+    <section className="cd9-t" ref={root} aria-label="Two years">
+      <div data-reveal-own="">{say}</div>
+      <div className="cd9-t-fig">
+        <svg className="cd9-t-svg" aria-hidden="true">
+          <g className="cd9-t-rule" />
+          {Array.from({ length: launches.length + 2 }, (_, i) => <line key={i} className="cd9-t-drop" />)}
+          <path className="cd9-t-line" />
+        </svg>
         <ol className="cd9-t-stops">
-          {stops.map((s, i) => (
-            <li key={i} className="cd9-t-stop" data-side={i % 2 === 1 ? 'up' : 'down'} data-kind={s.kind}>
-              <i className="cd9-t-dot" />
-              <span className="cd9-t-note">
-                <span className="cd9-t-label">{s.label}</span>
-                {s.note && <span className="cd9-t-sub">{s.note}</span>}
-              </span>
-            </li>
-          ))}
+          <li className="cd9-t-stop"><i /><p><b>02</b> Months</p></li>
+          {launches.map((l) => <li key={l.name} className="cd9-t-stop"><i /><p><b>{l.views}</b> {l.name}<span>{l.what}</span></p></li>)}
+          <li className="cd9-t-stop is-turn"><i /><p><b>02</b> Years<span>[Billions of views, $2B+ in revenue]</span></p></li>
+          <li className="cd9-t-stop"><i /></li>
         </ol>
+        <div aria-hidden="true">{LABELLED.map((m) => <span key={m} className="cd9-t-month">M{String(m).padStart(2, '0')}</span>)}</div>
       </div>
     </section>
   );

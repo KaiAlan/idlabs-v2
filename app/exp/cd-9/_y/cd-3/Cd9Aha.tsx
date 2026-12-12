@@ -68,9 +68,10 @@ function splitMap(W: number, H: number) {
 
 type Lenis = { stop: () => void; start: () => void };
 
-/** opens or closes the x-ray through the set's glitch (Cd5Switch); at once if the glitch can't play */
-export function ahaGlitch(open: boolean) {
-  const apply = () => window.dispatchEvent(new CustomEvent('cd9-aha', { detail: { open } }));
+/** opens or closes the x-ray, or does what it is given (Cd9Join), through the set's glitch (Cd5Switch); at
+    once if the glitch can't play */
+export function ahaGlitch(what: boolean | (() => void)) {
+  const apply = typeof what === 'function' ? what : () => window.dispatchEvent(new CustomEvent('cd9-aha', { detail: { open: what } }));
   const ev = new CustomEvent('cd9-glitch', { detail: { apply, played: false } });
   window.dispatchEvent(ev);
   if (!ev.detail.played) apply();

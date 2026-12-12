@@ -194,15 +194,37 @@ html[data-tv] .cd.cd3 {
 /* The plain site (Cd5Switch, html[data-tv-off]): the set's layers gone, cd-3 as it is */
 html[data-tv-off] .tv, html[data-tv-off] .tv-bulge, html[data-tv-off] .tv-edge, html[data-tv-off] .film { display: none; }
 html[data-tv][data-tv-off] .cd.cd3 { text-shadow: none; }
-/* the switch: as the sound's, at the bottom right; there once the picture has come up */
+/* the switch, at the bottom right; there once the picture has come up. The set's power button (/exp/cd-9,
+   2026-12-12, the user's picture), but quiet (the user: it took the eye): at rest only its outline and its
+   sign, small and thin, in the sound's grey drawn in difference, so it sits back on the white and the dark
+   alike. Under the pointer (or the keyboard) it is the metal button: a turned ring, the dark gap, a
+   speckled cap, which goes in as it's pressed. */
 .tv-switch {
-  position: fixed; bottom: 22px; right: 28px; z-index: 63;
-  padding: 6px 0; border: 0; background: none; cursor: pointer;
-  font: 400 12px/1 var(--mono); letter-spacing: 0.02em; color: #b5b5b5; mix-blend-mode: difference;
-  opacity: 0; pointer-events: none;
+  position: fixed; bottom: 24px; right: 28px; z-index: 63; display: grid; place-items: center;
+  width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: none; color: #8c8c8c; box-shadow: inset 0 0 0 1px rgb(140 140 140 / 0.45); mix-blend-mode: difference;
+  -webkit-tap-highlight-color: transparent; opacity: 0; pointer-events: none;
 }
+.tv-switch::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; } /* easier to hit than it looks */
+/* the dark gap: a disc of its own under the cap, on whole pixels (30, 22, 18), so its edges are smooth */
+.tv-switch::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: #1b1b1b; opacity: 0; }
+.tv-switch:is(:hover, :focus-visible, :active)::before { opacity: 1; }
+.tv-switch-cap { position: relative; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1); }
+.tv-switch-cap svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: butt; }
+.tv-switch:focus-visible { outline: 1px solid #4a4a4a; outline-offset: 3px; }
+.tv-switch:is(:hover, :focus-visible, :active) {
+  mix-blend-mode: normal; color: #2a2a2a;
+  background: conic-gradient(from 210deg, #8d8d8b, #f2f2f0 18%, #b9b9b6 34%, #8a8a88 50%, #d9d9d6 66%, #f6f6f4 78%, #a2a2a0 92%, #8d8d8b);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.28);
+}
+.tv-switch:is(:hover, :focus-visible, :active) .tv-switch-cap {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),
+    linear-gradient(150deg, #e9e9e6, #c4c4c1 55%, #aeaeab);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 0 rgb(0 0 0 / 0.25);
+}
+.tv-switch:active .tv-switch-cap { transform: scale(0.88); transition-duration: 0.04s; }
 html[data-tv-done] .tv-switch { opacity: 1; pointer-events: auto; transition: opacity 0.6s ease-out; }
-.tv-switch:hover, .tv-switch:focus-visible { color: #8a8a8a; }
 @media (prefers-reduced-motion: reduce) { .tv-switch { opacity: 1; pointer-events: auto; } }
 /* the plain site has no set to hear: the sound's switch goes with it */
 html[data-tv-off] .tv-sound { display: none; }
