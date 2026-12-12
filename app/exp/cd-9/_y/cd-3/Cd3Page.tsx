@@ -16,6 +16,7 @@ import Cd3Gallery from './Cd3Gallery';
 import Cd3Beats from './Cd3Beats';
 import Cd9Strip from './Cd9Strip';
 import Cd9Meet from './Cd9Meet';
+import Cd10Stack, { Ads, Desk, Edit, OnSet, Room, Table, Wall } from './Cd10Stack';
 import Cd9Rejects from './Cd9Rejects';
 import Cd9Mac from './Cd9Mac';
 import Cd9Board from './Cd9Board';
@@ -110,6 +111,9 @@ function HFilm({ name, label }: { name: string; label: string }) {
   );
 }
 
+// a section's line over its card (/exp/cd-10, Cd10Stack), its words rising in
+function Line({ text }: { text: string }) { return <p data-reveal="" style={d0(0, 14)}><T text={text} /></p>; }
+
 // before paint: hide what will animate in (not for reduced motion); /exp/cd's primary version, for the
 // hover and clip-speed rules keyed to it
 export const BEFORE_PAINT = "var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('cd-js');d.dataset.cdClients='title';d.dataset.cdLines='off';var i=new URLSearchParams(location.search).get('intro');if(" + JSON.stringify(INTROS.map(([id]) => id)) + ".includes(i))d.dataset.cd3Intro=i";
@@ -128,6 +132,8 @@ const NOTE_INK = 'to forge the story of a product they’ve bet the entire compa
 // pics: little pictures in the note and the claim (Cd3Icons; /exp/cd-5)
 // office: Scene 1's frames, the team's first office walkthrough (/exp/cd-5 only, 2026-12-08; a test cut,
 // its frames local-only in public/assets/cd5/local/office-seq until the final render lands)
+// the words in the middle of the board
+const MONTHS_LINE = <span data-reveal="" style={d0(0, 45)}><T text="This is what the first 2 months as a Creative Director at Identity Labs looks like." /></span>;
 /* the launches on the two years' line (Cd9Timeline), in the order they went out (their posts' times); the views are
    the whole campaign's, the client's figures (components/flow/LaunchesCloud) */
 const LAUNCHES = [
@@ -141,8 +147,28 @@ const LAUNCHES = [
 ];
 const SCENE1_LINE = 'Every launch begins with you and the founder going deep into the product';
 
-export default function Cd3Page({ script = true, noteApart = false, names = 'center', pics = false, office }: { script?: boolean; noteApart?: boolean; names?: 'left' | 'center'; pics?: boolean; office?: { dir: string; count: number; poster: string; glitch?: [number, number][] } }) {
+// stack: the sideways strip as a deck of cards (/exp/cd-10)
+export default function Cd3Page({ script = true, noteApart = false, names = 'center', pics = false, office, stack = false }: { script?: boolean; noteApart?: boolean; names?: 'left' | 'center'; pics?: boolean; stack?: boolean; office?: { dir: string; count: number; poster: string; glitch?: [number, number][] } }) {
   const np = pics ? NOTE_PICS : undefined, cp = pics ? CLAIM_PICS : undefined;
+  // the sideways strip's pieces (/exp/cd-9), the deck's too (/exp/cd-10, `stack`)
+  const call = (
+    <Cd9Meet
+      label="A video call: the creative director explaining to the two co-founders why the demo link goes in the first tweet"
+      people={[{ name: 'Creative Director', initial: 'C', tone: '#b3541e' }, { name: 'Co-founder, CEO', initial: 'A', tone: '#00796b' }, { name: 'Co-founder, CTO', initial: 'M', tone: '#5e35b1' }]}
+      caption="By tweet two, they’re already watching someone else’s launch."
+    />
+  );
+  const laptop = <Cd9Mac label="A MacBook at 2am, six launch ideas in Figma, five crossed out; a MrBeast video arrives on Slack, joins the sixth idea on the board, and the two become the Wispr Flow launch" />;
+  const set = <HFilm name="Scene 3" label="A film set in a white studio: lights, a camera dolly, the crew; a white Porsche 911 in the middle, Tanay beside it, the six challengers in a line" />;
+  // what came before them, on the board they end in
+  const earlier = [
+    // eslint-disable-next-line @next/next/no-img-element
+    <img key="film" src={office ? `${office.dir}/000.webp` : '/assets/cd9/office-seq/000.webp'} alt="" width={1440} height={810} loading="lazy" draggable={false} />,
+    <p key="aha" className="cd9-z-line">Then it’s back to the drawing board to find the product’s <span>‘aha’ moments™</span></p>,
+// (the deck's board: a moodboard of ours in the whiteboard scene's place, no grey among the pictures)
+    // eslint-disable-next-line @next/next/no-img-element
+    stack ? <img key="board" src="/assets/cd/idlabs-moodboard.jpg" alt="" loading="lazy" draggable={false} /> : <div key="board" className="cd3-ph"><p className="cd3-ph-name">Scene 2 · video to come</p></div>,
+  ];
   return (
     <main className={`cd cd3${noteApart ? ' cd3-c5' : ''}`}>
       {script && <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT }} />}
@@ -258,14 +284,22 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
             in different shapes, placeholders until the pictures land */}
         {/* at its end it all draws back into one board round the words (Cd9Strip's pull back): `before`, what came
             ahead of the strip */}
+        {stack ? (
+        /* /exp/cd-10 (2026-12-12, the user): the same as a deck of cards, each section's line over its picture */
+        <Cd10Stack label="From the idea to the launch" words={MONTHS_LINE} before={earlier} cards={[
+          // each line said short over its card, the rest of it small beneath (the doc's words, in their order)
+          { say: <Line text="You’re rejecting 400+" />, under: <p>product and design features, visuals, storyboard ideas, hooks before arriving at the 3-4 that the whole launch gets built around</p>, node: <Desk><Cd9Rejects>{null}</Cd9Rejects></Desk>, hold: 0.55 },
+          { say: <Line text="Ideas in the room" />, under: <p>range from “let’s get Charlie Puth to make a beat live with the product” to “what if we got Messi to explain multi-agent AI using a passing move?”</p>, node: <Wall /> },
+          { say: <Line text="You’re on call with the founder" />, under: <p>telling them the demo link needs to be in the first tweet. Second tweet performs 400% worse.</p>, node: call },
+          { say: <Line text="You find inspiration in unexpected places." />, under: <p>{STORY}</p>, node: <Room>{laptop}</Room>, hold: 0.7 },
+          { say: <Line text="You build the whole second by second storyboard from scratch" />, under: <p>that will tell the story of a product an entire company has bet its success on</p>, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
+          { say: <Line text="You’re on set working hands on with the production team" />, under: <p>to bring the storyboard to life</p>, node: <OnSet />, hold: 0.55 },
+          { say: <Line text="You’re in the Meta Ads Library" />, under: <p>pulling every ad a client has ever run, cross-referencing with their top-performing organic posts, finding which narratives actually converted — and turning those into 40 new assets.</p>, node: <Ads /> },
+          { say: <Line text="You’re up at 2am briefing the editing team" />, under: <p>the founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22.</p>, node: <Edit />, hold: 0.55 },
+        ]} />
+        ) : (
         <Cd9Strip label="From the idea to the launch"
-          say={<span data-reveal="" style={d0(0, 45)}><T text="This is what the first 2 months as a Creative Director at Identity Labs looks like." /></span>}
-          before={[
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key="film" src={office ? `${office.dir}/000.webp` : '/assets/cd9/office-seq/000.webp'} alt="" width={1440} height={810} loading="lazy" draggable={false} />,
-            <p key="aha" className="cd9-z-line">Then it’s back to the drawing board to find the product’s <span>‘aha’ moments™</span></p>,
-            <div key="board" className="cd3-ph"><p className="cd3-ph-name">Scene 2 · video to come</p></div>,
-          ]}>
+          say={MONTHS_LINE} before={earlier}>
           {/* the rejected ideas scattered round their line, crossed out by the scroll (Cd9Rejects) */}
           <Cd9Rejects>
             <p className="cd9-h-line"><T text="You’re rejecting 400+ product and design features, visuals, storyboard ideas, hooks before arriving at the 3-4 that the whole launch gets built around" tone="ink" /></p>
@@ -274,23 +308,20 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
           <HMedia kind="grid" note="Image: the ideas in the room" />
           <HText text="You’re on call with the founder telling them the demo link needs to be in the first tweet." ink="Second tweet performs 400% worse." />
           {/* the call itself, a Google Meet with the captions on (Cd9Meet) */}
-          <Cd9Meet
-            label="A video call: the creative director explaining to the two co-founders why the demo link goes in the first tweet"
-            people={[{ name: 'Creative Director', initial: 'C', tone: '#b3541e' }, { name: 'Co-founder, CEO', initial: 'A', tone: '#00796b' }, { name: 'Co-founder, CTO', initial: 'M', tone: '#5e35b1' }]}
-            caption="By tweet two, they’re already watching someone else’s launch."
-          />
+          {call}
           <HText text="You find inspiration in unexpected places." story={STORY} />
           {/* the story played out on a MacBook, by itself, on a loop: Figma, and Slack out of the notch (Cd9Mac) */}
-          <Cd9Mac label="A MacBook at 2am, six launch ideas in Figma, five crossed out; a MrBeast video arrives on Slack, joins the sixth idea on the board, and the two become the Wispr Flow launch" />
+          {laptop}
           {/* the storyboard's sheets, dealt one by one out of a deck standing in depth (Cd9Board) */}
           <Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">
             <p className="cd9-h-line"><T text="You build the whole second by second storyboard from scratch that will tell the story of a product an entire company has bet its success on" tone="ink" /></p>
           </Cd9Board>
           <HText text="You’re on set working hands on with the production team to bring the storyboard to life" />
-          <HFilm name="Scene 3" label="A film set in a white studio: lights, a camera dolly, the crew; a white Porsche 911 in the middle, Tanay beside it, the six challengers in a line" />
+          {set}
           <HText text="You’re in the Meta Ads Library pulling every ad a client has ever run, cross-referencing with their top-performing organic posts, finding which narratives actually converted — and turning those into 40 new assets." />
           <HText text="You’re up at 2am briefing the editing team - the founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22." />
         </Cd9Strip>
+        )}
 
         {/* /exp/cd-9 (2026-12-12, the user): the two years after, the launches along a line (Cd9Timeline): the
             clients whose launch films the gallery shows. A plain screen, scrolled through */}

@@ -27,7 +27,7 @@ const UP = 850; // ms from load: the streak drawn out (cd5.css)
 // film: the set showing old film in place of the tube's own texture (/exp/cd-7: cd-6's grain, dust, hairs
 // and scratches, under the bulge so they bend with the picture)
 // plainGallery: the set switched off through its glitch for the gallery, on again after it (/exp/cd-8)
-export default function Cd5Page({ film = false, plainGallery = false, office }: { film?: boolean; plainGallery?: boolean; office?: { dir: string; count: number; poster: string; glitch?: [number, number][] } }) {
+export default function Cd5Page({ film = false, plainGallery = false, office, stack = false }: { stack?: boolean; film?: boolean; plainGallery?: boolean; office?: { dir: string; count: number; poster: string; glitch?: [number, number][] } }) {
   const [on, setOn] = useState(false);
   const pic = useRef<HTMLDivElement>(null);
 
@@ -78,7 +78,7 @@ export default function Cd5Page({ film = false, plainGallery = false, office }: 
       <div className="tv-dark" aria-hidden="true" />
       <div className="tv-pic">
         <div ref={pic} className="tv-pic-in">
-          {on && <Cd3Page script={false} noteApart pics office={office} />}
+          {on && <Cd3Page script={false} noteApart pics office={office} stack={stack} />}
           {/* the site's footer, in the picture, without its Fibonacci drawing: the links and the closing bar
               only (2026-12-12, the user; cd9-join.css .cd9-foot) */}
           {on && <div className="cd9-foot"><SiteFooter layout="fib" /></div>}
