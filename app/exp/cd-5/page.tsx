@@ -13,7 +13,8 @@ export const metadata: Metadata = { title: 'Creative Director, on tape — Ident
 
 export default function CreativeDirectorTapePage() {
   // Scene 1, the office: the team's final walkthrough (2026-12-09; 1920x1080 60fps, 29.5s), audio dropped,
-  // as WebP frames (ScrubVideo blends between them): desktop 1280 wide at 20fps (589 frames, 28MB), phones
-  // 960 wide at 15fps (442, 15MB); quality 75.
-  return <Cd5Page footer office={{ dir: '/assets/cd5/office-seq/d', count: 589, poster: '/assets/cd5/office-seq/poster.webp', small: { dir: '/assets/cd5/office-seq/m', count: 442 } }} />;
+  // as WebP frames (ScrubVideo blends between them), quality 75: desktop 1280 wide at 30fps (884 frames,
+  // 41MB), phones 960 wide at 20fps (589, 20MB), up from 20 and 15 (2026-12-09, the user: more frames, loaded
+  // in the background so they are in by the time the reader gets there: `preload`).
+  return <Cd5Page footer office={{ dir: '/assets/cd5/office-seq/d30', count: 884, poster: '/assets/cd5/office-seq/poster.webp', small: { dir: '/assets/cd5/office-seq/m20', count: 589 }, preload: true }} />;
 }

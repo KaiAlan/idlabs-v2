@@ -28,7 +28,7 @@ const UP = 850; // ms from load: the streak drawn out (cd5.css)
 // and scratches, under the bulge so they bend with the picture)
 // plainGallery: the set switched off through its glitch for the gallery, on again after it (/exp/cd-8)
 // footer: the site's footer (as /) after the page, in the picture (/exp/cd-5, 2026-12-09, the user)
-export default function Cd5Page({ film = false, plainGallery = false, office, footer = false }: { film?: boolean; plainGallery?: boolean; footer?: boolean; office?: { dir: string; count: number; poster: string; small?: { dir: string; count: number } } }) {
+export default function Cd5Page({ film = false, plainGallery = false, office, footer = false }: { film?: boolean; plainGallery?: boolean; footer?: boolean; office?: { dir: string; count: number; poster: string; small?: { dir: string; count: number }; preload?: boolean } }) {
   const [on, setOn] = useState(false);
   const pic = useRef<HTMLDivElement>(null);
 

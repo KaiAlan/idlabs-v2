@@ -106,7 +106,7 @@ const NOTE_INK = 'to forge the story of a product they’ve bet the entire compa
 // names: the clients' setting with noteApart (centred on /exp/cd-5; left on /exp/cd-6, which has cd-5's layout)
 // pics: little pictures in the note and the claim (Cd3Icons; /exp/cd-5)
 // office: Scene 1's frames, the team's office walkthrough (/exp/cd-5 only; public/assets/cd5/office-seq)
-export default function Cd3Page({ script = true, noteApart = false, names = 'center', pics = false, office }: { script?: boolean; noteApart?: boolean; names?: 'left' | 'center'; pics?: boolean; office?: { dir: string; count: number; poster: string; small?: { dir: string; count: number } } }) {
+export default function Cd3Page({ script = true, noteApart = false, names = 'center', pics = false, office }: { script?: boolean; noteApart?: boolean; names?: 'left' | 'center'; pics?: boolean; office?: { dir: string; count: number; poster: string; small?: { dir: string; count: number }; preload?: boolean } }) {
   const np = pics ? NOTE_PICS : undefined, cp = pics ? CLAIM_PICS : undefined;
   return (
     <main className={`cd cd3${noteApart ? ' cd3-c5' : ''}`}>

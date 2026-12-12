@@ -260,6 +260,8 @@
    reverted, 2026-12-09); no pointer events, as its box now reaches over the gallery's foot. */
 .cd3-c5 .cd3-step.cd3-under { margin-top: -15vh; margin-top: -15svh; pointer-events: none; }
 .cd3-c5 .cd3-under + .cd3-scene-video { position: relative; z-index: 1; margin-top: -85vh; margin-top: -85svh; }
+/* Scene 1's film a quarter longer in the scroll (2026-12-09, the user): each frame more scroll, smoother */
+.cd3-c5 .cd3-under + .cd3-scene-video .cd-scrub:not([data-static]) { height: 700vh; }
 /* placeholders: the doc's note in mono on the fill, a counter and a bar for the scroll's place */
 .cd3-ph {
   position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center;

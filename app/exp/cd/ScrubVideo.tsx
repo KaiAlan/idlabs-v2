@@ -21,7 +21,10 @@ import { useEffect, useRef } from 'react';
    coarse ones are kept. A fast scrub draws from the nearest decoded frames and fills in.
    `small`: a lighter set (fewer, narrower frames) for screens up to 760px wide. Reduced motion: the still.
    `over`: a line laid on the film for a stretch of it (from → to, fractions of the clip), as a subtitle
-   (--q, cd.css .cd-over); aria-hidden: the canvas's label and the page carry the words. */
+   (--q, cd.css .cd-over); aria-hidden: the canvas's label and the page carry the words.
+   `preload` (2026-12-09): the frames start coming in the background once the page has loaded and the
+   browser is idle, two at a time at low priority, so they are in by the time the reader gets here; nothing
+   is decoded until then. A screen or two away it goes to full speed, as without it. */
 
 const ZOOM = 0.3; // share of the pinned scroll spent growing to full screen
 const EASE = 0.14; // how far the drawn position moves toward the scroll's each frame
@@ -35,7 +38,7 @@ type Seq = { dir: string; count: number };
 
 export type Over = { text: string; from: number; to: number };
 
-export default function ScrubVideo({ dir, count, poster, label, caption, small, over }: { dir: string; count: number; poster: string; label: string; caption?: React.ReactNode; small?: Seq; over?: Over }) {
+export default function ScrubVideo({ dir, count, poster, label, caption, small, over, preload = false }: { dir: string; count: number; poster: string; label: string; caption?: React.ReactNode; small?: Seq; over?: Over; preload?: boolean }) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -69,16 +72,27 @@ export default function ScrubVideo({ dir, count, poster, label, caption, small, 
     push(0); push(n - 1);
     for (let step = COARSE; step >= 1; step /= 2) for (let i = 0; i < n; i += step) push(i);
     let next = 0;
+    // fetching in lanes, each going on to the next frame; `urgent` once the section is near
+    let lanes = 0, urgent = false;
     const fetchOne = () => {
-      if (!alive || next >= order.length) return;
+      if (!alive || next >= order.length) { lanes--; return; }
       const i = order[next++];
-      fetch(`${seq.dir}/${String(i).padStart(3, '0')}.webp`)
+      fetch(`${seq.dir}/${String(i).padStart(3, '0')}.webp`, { priority: urgent ? 'high' : 'low' } as RequestInit)
         .then((r) => (r.ok ? r.blob() : null))
         .then((b) => { if (alive && b) { blobs[i] = b; pump(); } }, () => {})
         .finally(fetchOne);
     };
-    let started = false;
-    const start = () => { if (started) return; started = true; for (let k = 0; k < FETCHES; k++) fetchOne(); };
+    const run = (k: number) => { while (lanes < k && next < order.length) { lanes++; fetchOne(); } };
+    const start = () => { if (urgent) return; urgent = true; run(FETCHES); pump(); };
+    // in the background: once the page has loaded and the browser is idle
+    let idleId = 0;
+    if (preload) {
+      const later = () => {
+        const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+        idleId = ric ? ric(() => { if (alive) run(2); }, { timeout: 4000 }) : window.setTimeout(() => { if (alive) run(2); }, 2500);
+      };
+      if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
+    }
     // start loading when the section is a screen or two away
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { start(); io.disconnect(); } }, { rootMargin: '200% 0px' });
     io.observe(w);
@@ -102,6 +116,7 @@ export default function ScrubVideo({ dir, count, poster, label, caption, small, 
       return -1;
     };
     function pump() {
+      if (!urgent) return; // fetched in the background: kept compressed until the section is near
       while (alive && decoding < DECODES) {
         const i = pick();
         if (i < 0) return;
@@ -185,9 +200,10 @@ export default function ScrubVideo({ dir, count, poster, label, caption, small, 
     window.addEventListener('resize', onResize);
     return () => {
       alive = false; cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('resize', onResize);
+      if (idleId) { (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idleId); clearTimeout(idleId); }
       for (const b of bmps) b?.close();
     };
-  }, [dir, count, small?.dir, small?.count, over?.from, over?.to]);
+  }, [dir, count, small?.dir, small?.count, over?.from, over?.to, preload]);
 
   return (
     <div className="cd-scrub" ref={wrap}>

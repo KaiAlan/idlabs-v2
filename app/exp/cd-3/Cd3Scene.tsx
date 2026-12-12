@@ -17,12 +17,12 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 type Props = {
   label: string; // what the scene shows (the copy doc's note), for the placeholder and screen readers
   name: string; // "Scene 1" …
-  frames?: { dir: string; count: number; poster: string; small?: { dir: string; count: number } };
+  frames?: { dir: string; count: number; poster: string; small?: { dir: string; count: number }; preload?: boolean };
   over?: Over; // a line laid on the film (ScrubVideo)
 };
 
 export default function Cd3Scene({ label, name, frames, over }: Props) {
-  if (frames) return <div className="cd3-scene-video"><ScrubVideo dir={frames.dir} count={frames.count} poster={frames.poster} small={frames.small} over={over} label={label} /></div>;
+  if (frames) return <div className="cd3-scene-video"><ScrubVideo dir={frames.dir} count={frames.count} poster={frames.poster} small={frames.small} preload={frames.preload} over={over} label={label} /></div>;
   return <Placeholder label={label} name={name} />;
 }
 
