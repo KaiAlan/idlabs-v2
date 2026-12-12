@@ -42,6 +42,30 @@ const AFTER: ReactNode[] = [
 ];
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
+
+/* The colour split (2026-12-12, the user: a slight colour distortion from all four corners, not a bend; no
+   black round it): as a cheap lens's, red pulled a little outward and blue a little inward, nothing in the
+   middle, most in the corners (SPLIT px each way), growing with the square of the distance. Green stays
+   where it is, so nothing moves and links are where they show. One map for both, red the sideways shift,
+   green the vertical (as Cd5Tv barrel()'s), used at +scale and -scale; at a quarter of the window. */
+const SPLIT = 9; // at 1400px wide and up; less on narrower windows, whose text runs to the sides
+function splitMap(W: number, H: number) {
+  const c = document.createElement('canvas');
+  const w = (c.width = Math.ceil(W / 4)), h = (c.height = Math.ceil(H / 4));
+  const x = c.getContext('2d')!, img = x.createImageData(w, h), d = img.data;
+  const diag = Math.hypot(W, H) / 2;
+  for (let j = 0, i = 0; j < h; j++) {
+    const py = ((j + 0.5) / h - 0.5) * H;
+    for (let k = 0; k < w; k++, i += 4) {
+      const px = ((k + 0.5) / w - 0.5) * W, r = Math.hypot(px, py) / diag;
+      // the direction out from the middle, times r squared: -1…1
+      d[i] = 127.5 + 127.5 * (px / diag) * r; d[i + 1] = 127.5 + 127.5 * (py / diag) * r; d[i + 2] = 128; d[i + 3] = 255;
+    }
+  }
+  x.putImageData(img, 0, 0);
+  return c.toDataURL();
+}
+
 type Lenis = { stop: () => void; start: () => void };
 
 /** opens or closes the x-ray through the set's glitch (Cd5Switch); at once if the glitch can't play */
@@ -59,6 +83,9 @@ export default function Cd9Aha() {
   const opener = useRef<HTMLElement | null>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const splitImg = useRef<SVGFEImageElement>(null);
+  const splitRed = useRef<SVGFEDisplacementMapElement>(null);
+  const splitBlue = useRef<SVGFEDisplacementMapElement>(null);
 
   useEffect(() => {
     const on = (ev: Event) => {
@@ -94,6 +121,16 @@ export default function Cd9Aha() {
     draw();
     sc.addEventListener('scroll', ask, { passive: true });
     window.addEventListener('resize', ask);
+    const split = () => {
+      const w = window.innerWidth, h = window.innerHeight, fe = splitImg.current!;
+      for (const el of [fe, fe.parentElement!]) { el.setAttribute('width', `${w}`); el.setAttribute('height', `${h}`); }
+      fe.setAttribute('href', splitMap(w, h));
+      const s = 2 * SPLIT * Math.min(1, Math.max(0.25, w / 1400));
+      splitRed.current!.setAttribute('scale', `${-s}`);
+      splitBlue.current!.setAttribute('scale', `${s}`);
+    };
+    split();
+    window.addEventListener('resize', split);
     /* the base glitch, all the while it is open (2026-12-12, the user): on a canvas at the
        window's pixels, fine and dense (2026-12-12, the user: a third's too coarse), about 30 times a
        second: dark static, faint, specks of a pixel or two; one-pixel hairlines torn across; a soft band
@@ -146,6 +183,7 @@ export default function Cd9Aha() {
     return () => {
       cancelAnimationFrame(raf); cancelAnimationFrame(gl);
       window.removeEventListener('resize', fit);
+      window.removeEventListener('resize', split);
       sc.removeEventListener('scroll', ask);
       window.removeEventListener('resize', ask);
       window.removeEventListener('keydown', onKey);
@@ -160,10 +198,11 @@ export default function Cd9Aha() {
     // a click anywhere off the text's block closes it (the cursor a cross there, cd3.css): the block is the
     // title to the last paragraph, a little round them, gaps and line ends included (the user, 2026-12-12);
     // not when it ends a selection of the words
-    <div className="cd9-aha" ref={root} role="dialog" aria-modal="true" aria-labelledby="cd9-aha-title"
+    <div role="dialog" aria-modal="true" aria-labelledby="cd9-aha-title">
+    <div className="cd9-aha" ref={root}
       onClick={(e) => {
         const t = e.target as HTMLElement;
-        if (t.closest('.cd9-aha-body, .cd9-aha-close')) return;
+        if (t.closest('.cd9-aha-body')) return;
         if (window.getSelection()?.toString()) return;
         ahaGlitch(false);
       }}>
@@ -178,6 +217,21 @@ export default function Cd9Aha() {
           </div>
         </article>
       </div>
+    </div>
+      {/* the colour split over the set's glass, then Close over both, so it is clicked where it shows */}
+      <svg className="tv-bulge-defs" width="0" height="0" aria-hidden="true">
+        <filter id="cd9-split" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+          <feImage ref={splitImg} x="0" y="0" preserveAspectRatio="none" result="map" />
+          <feDisplacementMap ref={splitRed} in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" />
+          <feColorMatrix values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red" />
+          <feDisplacementMap ref={splitBlue} in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" />
+          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue" />
+          <feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" />
+          <feBlend in2="red" mode="screen" />
+          <feBlend in2="blue" mode="screen" />
+        </filter>
+      </svg>
+      <div className="cd9-aha-split" aria-hidden="true" />
       <button type="button" className="cd9-aha-close" ref={close} onClick={() => ahaGlitch(false)}>Close ×</button>
     </div>,
     document.body,

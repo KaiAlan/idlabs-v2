@@ -15,8 +15,10 @@ import Cd3Names from './Cd3Names';
 import Cd3Gallery from './Cd3Gallery';
 import Cd3Beats from './Cd3Beats';
 import Cd9Strip from './Cd9Strip';
+import Cd9Rejects from './Cd9Rejects';
 import Cd9Aha, { ahaGlitch } from './Cd9Aha';
 import Cd9Timeline from './Cd9Timeline';
+import Cd9Voices from './Cd9Voices';
 import { NOTE_PICS, CLAIM_PICS } from './Cd3Icons';
 import '../cd/cd.css';
 import './cd3.css';
@@ -57,7 +59,7 @@ function T({ text, from = 0, tone, breakAt, pics }: { text: string; from?: numbe
 }
 
 /* The process's beats (section 4). Step: an opening line, ink as it arrives and grey again as the scene
-   under it rises. Beat: a line in grey with its point (`ink`, or the whole line when none) filling in.
+   under it rises.
    (The stills, placeholders for the images the doc asks for, are in the sideways stretch: HMedia.) */
 // ink: only these words fill in, the rest of the line staying grey (the 'aha' moments, /exp/cd-9); small:
 // the line a size down (cd3.css .cd9-step-s); aha: the ink words a button opening the 'aha' x-ray (Cd9Aha)
@@ -68,21 +70,6 @@ function Step({ text, ink, small, aha }: { text: string; ink?: string; small?: b
       <span><span className="cd3-in"><span className="cd3-line">{ink ? <><T text={text} />{' '}{aha
         ? <button type="button" className="cd9-aha-link" onClick={() => ahaGlitch(true)}><T text={ink} from={n} tone="ink" /></button>
         : <T text={ink} from={n} tone="ink" />}</> : <T text={text} tone="ink" />}</span></span></span>
-    </p>
-  );
-}
-// story: the long story under the line, in the line's own box (/exp/cd-5, where the box is held at the
-// middle of the screen and the two go together)
-function Beat({ text, ink, story }: { text: string; ink?: string; story?: string }) {
-  const n = text.split(' ').length;
-  return (
-    <p className="cd3-lead cd3-beat" data-reveal="" style={d0(0, 18)} data-p="0.9 0.55">
-      {/* the screen-high box held at the middle on /exp/cd-5, and in it the words' own box, which
-          comes and goes (cd3.css .cd3-c5, Cd3Beats) */}
-      <span><span className="cd3-in">
-        <span className="cd3-line">{ink ? <><T text={text} />{' '}<T text={ink} from={n} tone="ink" /></> : <T text={text} tone="ink" />}</span>
-        {story && <span className="cd3-body"><T text={story} /></span>}
-      </span></span>
     </p>
   );
 }
@@ -104,6 +91,18 @@ function HMedia({ kind, note }: { kind: 'grid' | 'wide' | 'pair' | 'board'; note
     <figure className={`cd9-h-item cd9-h-media cd9-h-${kind}`} aria-label={note}>
       {Array.from({ length: tiles }, (_, k) => <div key={k} className="cd9-h-tile cd3-ph">{k === 0 && <p className="cd3-ph-name">{note} · to come</p>}</div>)}
     </figure>
+  );
+}
+
+// a scene in the strip, held at the middle while the scroll plays it (Cd9Strip); a placeholder until the
+// team's film lands
+function HFilm({ name, label }: { name: string; label: string }) {
+  return (
+    <div className="cd9-h-item cd9-h-film cd3-ph" role="img" aria-label={label}>
+      <p className="cd3-ph-name">{name} · video to come · scrubbed by the scroll</p>
+      <p className="cd3-ph-note">{label}</p>
+      <p className="cd3-ph-time"><span>000%</span></p>
+    </div>
   );
 }
 
@@ -240,10 +239,13 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
         <Step text="Then it’s back to the drawing board to find the product’s" ink="‘aha’ moments™" small aha />
         <Cd3Scene name="Scene 2" label="A WeWork-like room, the creative directors in front of a whiteboard; as you scroll it zooms into the whiteboard until it takes the whole screen" />
         {/* /exp/cd-9 (2026-12-12, the user, after igochi.studio/studio): from the 'aha' moment's scene to
-            the set's, sideways (Cd9Strip): the beats as short text blocks, the stills as groups of pictures
+            the last line, sideways (Cd9Strip), the set's film held mid-screen while it plays: the beats as short text blocks, the stills as groups of pictures
             in different shapes, placeholders until the pictures land */}
-        <Cd9Strip label="Finding the launch">
-          <HText text="You’re rejecting 400+ product and design features, visuals, storyboard ideas, hooks before arriving at the 3-4 that the whole launch gets built around" />
+        <Cd9Strip label="From the idea to the launch">
+          {/* the rejected ideas scattered round their line, crossed out by the scroll (Cd9Rejects) */}
+          <Cd9Rejects>
+            <p className="cd9-h-line"><T text="You’re rejecting 400+ product and design features, visuals, storyboard ideas, hooks before arriving at the 3-4 that the whole launch gets built around" tone="ink" /></p>
+          </Cd9Rejects>
           <HText text="Ideas in the room range from “let’s get Charlie Puth to make a beat live with the product” to “what if we got Messi to explain multi-agent AI using a passing move?”" />
           <HMedia kind="grid" note="Image: the ideas in the room" />
           <HText text="You’re on call with the founder telling them the demo link needs to be in the first tweet." ink="Second tweet performs 400% worse." />
@@ -252,13 +254,11 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
           <HMedia kind="pair" note="Image: the thumbnail and the launch tweet" />
           <HText text="You build the whole second by second storyboard from scratch that will tell the story of a product an entire company has bet its success on" />
           <HMedia kind="board" note="Image: the Wispr Flow storyboard" />
+          <HText text="You’re on set working hands on with the production team to bring the storyboard to life" />
+          <HFilm name="Scene 3" label="A film set in a white studio: lights, a camera dolly, the crew; a white Porsche 911 in the middle, Tanay beside it, the six challengers in a line" />
+          <HText text="You’re in the Meta Ads Library pulling every ad a client has ever run, cross-referencing with their top-performing organic posts, finding which narratives actually converted — and turning those into 40 new assets." />
+          <HText text="You’re up at 2am briefing the editing team - the founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22." />
         </Cd9Strip>
-
-        <Step text="You’re on set working hands on with the production team to bring the storyboard to life" small />
-        <Cd3Scene name="Scene 3" label="A film set in a white studio: lights, a camera dolly, the crew; a white Porsche 911 in the middle, Tanay beside it, the six challengers in a line" />
-
-        <Beat text="You’re in the Meta Ads Library pulling every ad a client has ever run, cross-referencing with their top-performing organic posts, finding which narratives actually converted — and turning those into 40 new assets." />
-        <Beat text="You’re up at 2am briefing the editing team - the founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22." />
 
         {/* /exp/cd-9 (2026-12-12, the user): the process from further back, a timeline closing like a
             zipper (Cd9Timeline); the stages in the process's words, shortened; the launches, the clients
@@ -282,6 +282,10 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
           launches={['Wispr Flow', 'PlayerZero', 'Matic', 'Pocket FM', 'Lovable', 'Fish Audio', 'Akai'].map((n) => ({ label: n, note: 'Launch' }))}
           end={{ label: '2 years', note: 'Billions of views, $2B+ in revenue', kind: 'end' }}
         />
+
+        {/* /exp/cd-9 (2026-12-12, the user): the copy doc's 4, after the home page's launches (Cd9Voices);
+            empty placeholders until the videos land */}
+        <Cd9Voices label="Alex, Jonathan and Mehul on our creative process" people={['Alex', 'Jonathan', 'Mehul']} />
       </section>
     </main>
   );

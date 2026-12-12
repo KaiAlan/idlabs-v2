@@ -494,18 +494,20 @@ html[data-cd3-names='left'] .cd.cd3.cd3-c5 .cd-names.cd3-names { max-width: 19em
 @media (prefers-reduced-motion: reduce) { .cd3-pic { animation: none; } }
 
 /* /exp/cd-9 (2026-12-12, the user, after igochi.studio/studio): the stretch from the 'aha' moment's scene
-   to the set's, sideways (Cd9Strip). The whole width, a pinned screen with the strip in it, every piece
+   to the last line, sideways (Cd9Strip). The whole width, a pinned screen with the strip in it, every piece
    centred on its height: pictures close together within a group (12px), text blocks well apart from them;
-   the strip starting mid-screen and ending a little past the last group. */
+   the strip starting mid-screen and ending with the last line in the middle. */
 .cd9-h { grid-column: 1 / -1; margin-inline: calc(-1 * var(--m)); position: relative; }
 .cd9-h-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .cd9-h-track {
   display: flex; align-items: center; width: max-content; height: 100%;
-  padding-inline: 50vw 14vw; will-change: transform;
+  /* the end: half a screen, less half the last text block and its margin */
+  --tw: min(360px, 76vw); --tm: max(64px, calc(128 * var(--u)));
+  padding-inline: 50vw max(0px, calc(50vw - var(--tw) / 2 - var(--tm))); will-change: transform;
 }
 .cd9-h-item { flex: none; }
 /* a beat: its line in the lead's face, smaller, its story in the body face under it */
-.cd9-h-text { width: min(360px, 76vw); margin-inline: max(64px, calc(128 * var(--u))); }
+.cd9-h-text { width: var(--tw); margin-inline: var(--tm); }
 .cd9-h-line { margin: 0; font: 400 clamp(20px, calc(24 * var(--u)), 30px)/1.3 var(--cd-serif); letter-spacing: 0; color: var(--soft); }
 .cd9-h-story { margin: 20px 0 0; font: 400 max(12px, calc(12 * var(--u)))/1.7 var(--mono); letter-spacing: 0; color: var(--ink); }
 /* the pictures, placeholders until they land: shapes after the reference's groups */
@@ -520,6 +522,13 @@ html[data-cd3-names='left'] .cd.cd3.cd3-c5 .cd-names.cd3-names { max-width: 19em
 .cd9-h-pair { grid-template-columns: repeat(2, calc(64svh * 0.75)); height: 64svh; }
 /* a storyboard: six frames, two rows of three */
 .cd9-h-board { --h: 52svh; grid-template-rows: repeat(2, 1fr); grid-template-columns: repeat(3, calc((var(--h) - var(--gap)) / 2 * 16 / 9)); height: var(--h); }
+
+/* a scene's film: the box the page's other films grow to (.cd3-scene-video .cd-frame, --px and --py) */
+.cd9-h-film {
+  --py: calc(2 * max(20px, 1.39vw) + 1.37 * max(21px, 1.4583vw)); --px: var(--py);
+  width: calc(100vw - 2 * var(--px)); height: calc(100svh - 2 * var(--py));
+}
+@media (max-width: 760px) { .cd9-h-film { --px: 24px; --py: 80px; } }
 
 /* /exp/cd-9 (2026-12-12, the user): the 'aha' line a size down from the lead's (40px at 1280) */
 .cd.cd3 .cd3-c5 .cd3-step.cd9-step-s, .cd3-c5 .cd3-step.cd9-step-s { font-size: clamp(24px, calc(30 * var(--u)), 40px); }
@@ -552,10 +561,12 @@ html[data-cd3-names='left'] .cd.cd3.cd3-c5 .cd-names.cd3-names { max-width: 19em
 /* the text's block, a little round it: its gaps don't close it; the dot cursor over all of it */
 .cd9-aha-body { padding: 24px; margin: -24px; }
 .cd9-aha-body > :last-child { margin-bottom: 0; }
-.cd9-aha :is(.cd9-aha-body, .cd9-aha-close) {
+:is(.cd9-aha-body, .cd9-aha-close) {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Ccircle cx='7' cy='7' r='5' fill='%23f4f4f1' stroke='%23111' stroke-opacity='.35' stroke-width='1'/%3E%3C/svg%3E") 7 7, auto;
 }
 html[data-cd9-aha] { overflow: hidden; }
+/* the colour split (Cd9Aha splitMap()): over the set's bulge (z 61), under its rim (62) */
+.cd9-aha-split { position: fixed; inset: 0; z-index: 61; pointer-events: none; -webkit-backdrop-filter: url(#cd9-split); backdrop-filter: url(#cd9-split); }
 .cd9-aha-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .cd9-aha-scroll::-webkit-scrollbar { display: none; }
 .cd9-aha-col { width: min(560px, 100% - 48px); margin: 0 auto; padding: 24vh 0 44vh; }
@@ -571,7 +582,7 @@ html[data-cd9-aha] { overflow: hidden; }
 .cd9-aha-ref:hover { color: #fff; text-decoration-color: #fff; }
 .cd9-aha-ref:focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
 .cd9-aha-close {
-  all: unset; position: fixed; top: 22px; left: 28px; z-index: 1; cursor: pointer;
+  all: unset; position: fixed; top: 22px; left: 28px; z-index: 63;
   font: 400 12px/1 var(--mono); letter-spacing: 0.04em; color: #bdbdb8;
 }
 .cd9-aha-close:hover { color: #fff; }

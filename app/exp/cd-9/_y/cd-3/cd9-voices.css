@@ -1,0 +1,49 @@
+/* /exp/cd-9: the videos at the page's end (Cd9Voices), after the home page's launches: one big 16:9 card
+   mid-screen, the others either side of it, running on past the window */
+.cd9-v { grid-column: 1 / -1; margin-inline: calc(-1 * var(--m)); height: calc((1 + var(--run)) * 100vh); height: calc((1 + var(--run)) * 100svh); position: relative; }
+/* the page ends on the last card, no blank after it */
+.cd.cd3 .cd3-process:has(> .cd9-v) { padding-bottom: 0; }
+.cd9-v-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+.cd9-v-row {
+  --w: min(100vw - 2 * max(28px, 9vw), 76svh * 16 / 9); --gap: max(10px, var(--g));
+  position: relative; width: var(--w); aspect-ratio: 16 / 9; touch-action: pan-y; cursor: grab; user-select: none;
+}
+.cd9-v-row[data-dragging] { cursor: grabbing; }
+/* each card placed from the row's position (--at, Cd9Voices) */
+.cd9-v-card {
+  position: absolute; inset: 0; margin: 0; background: var(--cd-fill); color: var(--label);
+  display: grid; place-items: center;
+  transform: translate3d(calc((var(--k) - var(--at, 0)) * (100% + var(--gap))), 0, 0); will-change: transform;
+}
+.cd9-v-card:not([data-on]) { cursor: pointer; }
+.cd9-v-note { margin: 0; font: 400 max(11px, calc(11 * var(--u)))/1.6 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; }
+.cd9-v-name {
+  position: absolute; left: max(16px, 2.6vw); bottom: max(14px, 2.2vw);
+  font: 400 clamp(24px, calc(36 * var(--u)), 48px)/1.1 var(--cd-serif); letter-spacing: -0.015em; color: var(--ink);
+}
+/* prev / next: the card's sides, a soft shade from the edge on hover, the chevron lighting */
+.cd9-v-side {
+  all: unset; box-sizing: border-box; position: absolute; top: 0; bottom: 0; width: 16%; cursor: pointer; color: var(--ink);
+  display: flex; align-items: center; padding-inline: max(16px, 2.6vw);
+}
+.cd9-v-side[data-side='l'] { left: 0; }
+.cd9-v-side[data-side='r'] { right: 0; justify-content: flex-end; }
+.cd9-v-side::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s ease-out; background: linear-gradient(90deg, rgb(0 0 0 / 0.07), transparent); }
+.cd9-v-side[data-side='r']::before { background: linear-gradient(270deg, rgb(0 0 0 / 0.07), transparent); }
+.cd9-v-side svg { position: relative; opacity: 0.5; transition: opacity 0.26s ease, translate 0.36s cubic-bezier(0.16, 1, 0.3, 1); }
+.cd9-v-side[disabled] { visibility: hidden; }
+.cd9-v-side:focus-visible::before { opacity: 1; }
+.cd9-v-side:focus-visible svg { opacity: 1; outline: 1px solid var(--ink); outline-offset: 6px; }
+@media (hover: hover) {
+  .cd9-v-side:hover::before, .cd9-v-side:hover svg { opacity: 1; }
+  .cd9-v-side[data-side='l']:hover svg { translate: -3px 0; }
+  .cd9-v-side[data-side='r']:hover svg { translate: 3px 0; }
+}
+/* not while the cards move: the shade would slide off its card's edge */
+.cd9-v-row:is([data-dragging], [data-sliding]) .cd9-v-side::before { opacity: 0; transition-duration: 0.12s; }
+/* phones: taller cards; the swipe and the peeking cards move it, no chevrons over the name */
+@media (max-width: 640px) {
+  .cd9-v-row { aspect-ratio: 4 / 5; }
+  .cd9-v-side svg { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .cd9-v-side svg, .cd9-v-side::before { transition: none; } }

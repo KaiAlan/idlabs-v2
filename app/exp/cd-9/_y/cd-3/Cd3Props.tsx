@@ -7,9 +7,9 @@ import { stage } from './Cd3Stage';
 import { finish, play } from './intro';
 
 /* A creative director's things — a camera, a clapperboard, a director's viewfinder, a fashion tag, a
-   proportional compass, a stack of books, helping hands, a mixtape (cd-9, 2026-12-11, the user: the dice
-   out, four in, then the colour swatch fan out again and the eight spaced evenly, 22px at the ends and
-   64px between them at 1280 wide; public/assets/cd9/props, cut from black and greyed to match) — dropped as rigid bodies (Matter.js) onto the headline, each to its own place along the first
+   stack of books, helping hands, a mixtape (cd-9, 2026-12-11, the user: the dice
+   out, four in, then the colour swatch fan out again and the rest spaced evenly; 2026-12-12: the
+   proportional compass out too, seven left; public/assets/cd9/props, cut from black and greyed to match) — dropped as rigid bodies (Matter.js) onto the headline, each to its own place along the first
    line, with room between them (the cd-38 frame).
    The fall is part of the headline's entrance: its words rise into their lines left to right (cd.css
    [data-reveal], 300ms + 34ms a word), and each thing drops straight down from just above the screen so
@@ -35,7 +35,6 @@ const PROPS: Prop[] = [
   { id: 'clapper', src: '/assets/cd/props/clapper.png', w: 124 },
   { id: 'finder', src: '/assets/cd9/props/finder.png', w: 76 },
   { id: 'tag', src: '/assets/cd/props/tag.png', w: 58 },
-  { id: 'compass', src: '/assets/cd9/props/compass.png', w: 46 },
   { id: 'books', src: '/assets/cd/props/books.png', w: 100 },
   { id: 'hands', src: '/assets/cd9/props/hands.png', w: 84 },
   { id: 'mixtape', src: '/assets/cd/props/mixtape.png', w: 80 },
@@ -171,14 +170,11 @@ export default function Cd3Props() {
       const rest = words.filter((_, j) => !line1.some((l) => l.j === j));
       Composite.add(engine.world, [...walls, shelf, ...rest]);
       // which word of the first line a landing at x is on
-      // where each lands: along the first line, equal room between them and at its ends
-      const ws = PROPS.map((p) => p.w * k);
-      const room = Math.max(0, (x1s - x0s - ws.reduce((a, b) => a + b, 0)) / (PROPS.length + 1));
-      let cx = x0s + room;
-      const spot = ws.map((w) => { const c = cx + w / 2; cx += w + room; return c; });
       const wordAt = (x: number) => line1.reduce((a, c) => (Math.abs(c.b.position.x - x) < Math.abs(a.b.position.x - x) ? c : a));
 
-      const make = (i: number) => {
+      // each thing's own small turn and drift, the same in the trial and the real fall
+      const rolls = PROPS.map(() => ({ angle: (random() - 0.5) * 0.12, vx: (random() - 0.5) * 0.6, spin: (random() - 0.5) * 0.05 }));
+      const make = (i: number, tx: number) => {
         const p = PROPS[i], img = imgs[i];
         const w = p.w * k;
         const hull = HULLS[p.id];
@@ -186,13 +182,12 @@ export default function Cd3Props() {
         const verts = hull.hull.map(([x, y]) => ({ x: x * w, y: y * h }));
         const centre = Vertices.centre(verts);
         const off = { x: w / 2 - centre.x, y: h / 2 - centre.y };
-        const tx = Math.min(right - w / 2, Math.max(left + w / 2, spot[i] + (random() - 0.5) * 6 * k));
         // the word under it (nearest along the first line)
         const under = wordAt(tx);
         const y0 = top - h - 10;
         const body = Bodies.fromVertices(tx, y0, [verts], {
           restitution: 0.06, friction: 0.8, frictionStatic: 1, frictionAir: 0.018, density: 0.008,
-          angle: level(verts) + (random() - 0.5) * 0.12, sleepThreshold: 50,
+          angle: level(verts) + rolls[i].angle, sleepThreshold: 50,
         });
         // how long the fall takes, stepped as the engine will (gravity, the air's drag)
         const g = engine.gravity.y * engine.gravity.scale * STEP * STEP, dist = capTop - (y0 + h / 2);
@@ -200,15 +195,33 @@ export default function Cd3Props() {
         while (y < dist && n < 600) { v = (v + g) * (1 - body.frictionAir); y += v; n++; }
         return { i, p, img, w, h, off, body, word: under.j, fall: n * STEP };
       };
+      const push = (m: ReturnType<typeof make>, world: Matter.World) => {
+        Body.setVelocity(m.body, { x: rolls[m.i].vx, y: 0 });
+        Body.setAngularVelocity(m.body, rolls[m.i].spin);
+        Composite.add(world, m.body);
+      };
       const add = (m: ReturnType<typeof make>) => {
-        Body.setVelocity(m.body, { x: (random() - 0.5) * 0.6, y: 0 });
-        Body.setAngularVelocity(m.body, (random() - 0.5) * 0.05);
-        Composite.add(engine.world, m.body);
+        push(m, engine.world);
         bodies.push({ body: m.body, off: m.off, w: m.w, h: m.h, img: m.img });
         m.img.style.width = `${m.w}px`; m.img.style.height = `${m.h}px`;
         m.img.dataset.on = '';
       };
-      const all = PROPS.map((_, i) => make(i));
+      /* Where each is let go (2026-12-12, the user: all evenly spaced). They tip and slide as they land, so
+         equal room between the drops isn't equal room at rest: first a trial fall, unseen, far apart on a
+         long shelf, for where each one's outline ends up from where it was let go; then the drops set so
+         that, at rest, there is equal room between them and at the line's ends. */
+      const trial = Engine.create({ enableSleeping: true });
+      trial.gravity.y = engine.gravity.y;
+      const FAR = 1000 * k;
+      Composite.add(trial.world, Bodies.rectangle((FAR * PROPS.length) / 2, capTop + fs * 0.3, FAR * (PROPS.length + 2), fs * 0.6, { isStatic: true, friction: 0.9, frictionStatic: 1 }));
+      const tries = PROPS.map((_, i) => make(i, FAR * i));
+      tries.forEach((m) => push(m, trial.world));
+      for (let n = 0; n < 900 && !tries.every((m) => m.body.isSleeping); n++) Engine.update(trial, STEP);
+      const ends = tries.map((m, i) => ({ l: m.body.bounds.min.x - FAR * i, r: m.body.bounds.max.x - FAR * i }));
+      Engine.clear(trial);
+      const room = (x1s - x0s - ends.reduce((a, e) => a + e.r - e.l, 0)) / (PROPS.length + 1);
+      let cx = x0s + room;
+      const all = ends.map((e, i) => { const tx = cx - e.l; cx += e.r - e.l + room; return make(i, tx); });
 
       if (instant) {
         all.forEach(add);
