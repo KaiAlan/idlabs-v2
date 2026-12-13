@@ -17,6 +17,7 @@ import Cd3Beats from './Cd3Beats';
 import Cd9Strip from './Cd9Strip';
 import Cd9Meet from './Cd9Meet';
 import Cd10Stack, { Ads, Desk, Edit, OnSet, Room, Table, Wall } from './Cd10Stack';
+import { Aside, Mark } from './Cd10Notes';
 import Cd9Rejects from './Cd9Rejects';
 import Cd9Mac from './Cd9Mac';
 import Cd9Board from './Cd9Board';
@@ -112,7 +113,23 @@ function HFilm({ name, label }: { name: string; label: string }) {
 }
 
 // a section's line over its card (/exp/cd-10, Cd10Stack), its words rising in
-function Line({ text }: { text: string }) { return <p data-reveal="" style={d0(0, 14)}><T text={text} /></p>; }
+// (2026-12-13, the user's references): the words between asterisks in the serif, underlined by hand; note: a
+// scribble at one end of it, with an arrow (Cd10Notes); n: the card's number, for the stroke and the side
+function Line({ text, note, n }: { text: string; note: string; n: number }) {
+  const parts = text.split('*').map((t) => t.trim());
+  let from = 0;
+  return (
+    <p className="cd10-line" data-reveal="" style={d0(0, 14)}>
+      <Aside side={n % 2 ? 'r' : 'l'}>{note}</Aside>
+      {parts.map((t, k) => {
+        if (!t) return null;
+        const at = from;
+        from += t.split(' ').length;
+        return <Fragment key={k}>{at > 0 && ' '}{k % 2 ? <Mark n={n}><T text={t} from={at} /></Mark> : <T text={t} from={at} />}</Fragment>;
+      })}
+    </p>
+  );
+}
 
 // before paint: hide what will animate in (not for reduced motion); /exp/cd's primary version, for the
 // hover and clip-speed rules keyed to it
@@ -287,15 +304,16 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
         {stack ? (
         /* /exp/cd-10 (2026-12-12, the user): the same as a deck of cards, each section's line over its picture */
         <Cd10Stack label="From the idea to the launch" words={MONTHS_LINE} before={earlier} cards={[
-          // each line said short over its card, the rest of it small beneath (the doc's words, in their order)
-          { say: <Line text="You’re rejecting 400+" />, under: <p>product and design features, visuals, storyboard ideas, hooks before arriving at the 3-4 that the whole launch gets built around</p>, node: <Desk><Cd9Rejects>{null}</Cd9Rejects></Desk>, hold: 0.55 },
-          { say: <Line text="Ideas in the room" />, under: <p>range from “let’s get Charlie Puth to make a beat live with the product” to “what if we got Messi to explain multi-agent AI using a passing move?”</p>, node: <Wall /> },
-          { say: <Line text="You’re on call with the founder" />, under: <p>telling them the demo link needs to be in the first tweet. Second tweet performs 400% worse.</p>, node: call },
-          { say: <Line text="You find inspiration in unexpected places." />, under: <p>{STORY}</p>, node: <Room>{laptop}</Room>, hold: 0.7 },
-          { say: <Line text="You build the whole second by second storyboard from scratch" />, under: <p>that will tell the story of a product an entire company has bet its success on</p>, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
-          { say: <Line text="You’re on set working hands on with the production team" />, under: <p>to bring the storyboard to life</p>, node: <OnSet />, hold: 0.55 },
-          { say: <Line text="You’re in the Meta Ads Library" />, under: <p>pulling every ad a client has ever run, cross-referencing with their top-performing organic posts, finding which narratives actually converted — and turning those into 40 new assets.</p>, node: <Ads /> },
-          { say: <Line text="You’re up at 2am briefing the editing team" />, under: <p>the founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22.</p>, node: <Edit />, hold: 0.55 },
+          // the line over a card and the words beneath it each make sense read alone (2026-12-13, the
+          // user: not one sentence split across the card); the doc’s words, reworded only for that
+          { say: <Line n={0} text="You’re rejecting *400+* ideas" note="no, no, no…" />, under: <p>Product and design features, visuals, storyboard ideas and hooks all get cut before you arrive at the 3-4 that the whole launch gets built around.</p>, node: <Desk><Cd9Rejects>{null}</Cd9Rejects></Desk>, hold: 0.55 },
+          { say: <Line n={1} text="Ideas are flying around the *room*" note="call Messi?" />, under: <p>Someone says “let’s get Charlie Puth to make a beat live with the product.” Someone else says “what if we got Messi to explain multi-agent AI using a passing move?”</p>, node: <Wall /> },
+          { say: <Line n={2} text="You’re on call with the *founder*" note="first tweet!" />, under: <p>The demo link needs to be in the first tweet. Second tweet performs 400% worse.</p>, node: call },
+          { say: <Line n={3} text="You find inspiration in *unexpected* places." note="it’s 2am" />, under: <p>{STORY}</p>, node: <Room>{laptop}</Room>, hold: 0.7 },
+          { say: <Line n={4} text="You build the whole second by second storyboard *from scratch*" note="all 18 frames" />, under: <p>The storyboard has to tell the story of a product an entire company has bet its success on.</p>, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
+          { say: <Line n={5} text="You’re on set working *hands on* with the production team" note="the fun part" />, under: <p>This is where the storyboard comes to life.</p>, node: <OnSet />, hold: 0.55 },
+          { say: <Line n={6} text="You’re in the Meta *Ads Library*" note="every single ad" />, under: <p>You’re pulling every ad a client has ever run, cross-referencing with their top-performing organic posts, finding which narratives actually converted — and turning those into 40 new assets.</p>, node: <Ads /> },
+          { say: <Line n={7} text="You’re up at *2am* briefing the editing team" note="2am, again" />, under: <p>The founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22.</p>, node: <Edit />, hold: 0.55 },
         ]} />
         ) : (
         <Cd9Strip label="From the idea to the launch"
@@ -336,7 +354,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
       </section>
 
       {/* /exp/cd-9 (2026-12-12, the user): Join, a video deck's push button, right above the footer (Cd5Page) */}
-      <Cd9Join href="/careers/creative-director" />
+      <Cd9Join href="/careers/creative-director" drawn={stack} />
     </main>
   );
 }

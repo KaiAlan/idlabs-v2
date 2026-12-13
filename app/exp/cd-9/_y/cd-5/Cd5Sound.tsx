@@ -170,7 +170,9 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
 
     // the bed (the set left on), fading in; the music coming in with it
     const bed = () => {
-      if (bedding || !buf.bed) return;
+      if (bedding || !alive) return;
+      // not in yet (a slow line, the film's frames ahead of it): as soon as it is, else it never came
+      if (!buf.bed) { got.bed?.then(() => { if (buf.bed) bed(); }); return; }
       bedding = true;
       const t = ctx.currentTime + 0.05;
       const s = ctx.createBufferSource(), g = ctx.createGain();
@@ -303,17 +305,19 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
     /* the glitch of the set switched off or on (Cd5Switch): the recorded glitch; the set's sound out
        under it, or back after it */
     const glitch = (ev: Event) => {
-      const { tv, ms } = (ev as CustomEvent<{ tv: boolean; ms: number }>).detail;
+      const { tv, ms, short } = (ev as CustomEvent<{ tv: boolean; ms: number; short?: boolean }>).detail;
       // the switch's click may be the page's first: the sound then starts with it (unlock)
-      if (ctx.state !== 'running') { if (want) ctx.resume().then(() => alive && play(tv, ms)); return; }
-      play(tv, ms);
+      if (ctx.state !== 'running') { if (want) ctx.resume().then(() => alive && play(tv, ms, short)); return; }
+      play(tv, ms, short);
     };
-    const play = (tv: boolean, ms: number) => {
+    const play = (tv: boolean, ms: number, short = false) => {
       const t = ctx.currentTime, len = ms / 1000;
+      if (!short) { // (a short one, /exp/cd-10's dark: over the set's sound, which goes on)
       set.gain.cancelScheduledValues(t);
       set.gain.setValueAtTime(set.gain.value, t);
       if (tv) { set.gain.setValueAtTime(0, t + len * 0.75); set.gain.linearRampToValueAtTime(1, t + len + 0.8); }
       else set.gain.linearRampToValueAtTime(0, t + 0.12);
+      }
       // one sound: the recorded glitch alone (2026-12-04, the user: with the chopped static and the blips
       // it was three sounds, not one glitch)
       if (!buf.glitch || !live()) return;
@@ -321,6 +325,8 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       gs.buffer = buf.glitch; gg.gain.value = LEVEL.glitch;
       gs.connect(gg); gg.connect(master);
       gs.start(t);
+      // cut to the short one's length
+      if (short) { gg.gain.setValueAtTime(LEVEL.glitch, t + len * 0.7); gg.gain.linearRampToValueAtTime(0, t + len); gs.stop(t + len + 0.02); }
     };
     window.addEventListener('cd5-switch', glitch);
 

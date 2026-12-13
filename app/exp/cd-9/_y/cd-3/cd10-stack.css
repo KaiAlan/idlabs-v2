@@ -10,7 +10,7 @@
 .cd10-card, .cd10-first { position: absolute; left: 50%; top: var(--mid); width: var(--cw); height: var(--ch); transform: translate(-50%, -50%); }
 .cd10-card { overflow: hidden; background: #222; border-radius: calc(var(--cw) * 0.009); visibility: hidden; will-change: transform; }
 .cd10-card > :first-child { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
-.cd10-veil { position: absolute; inset: 0; z-index: 30; background: #fff; opacity: 0; pointer-events: none; }
+.cd10-veil { position: absolute; inset: 0; z-index: 30; background: var(--cd10-bg, #fff); opacity: 0; pointer-events: none; }
 /* the line, standing on the deck's top edges */
 .cd10-say { position: absolute; left: 50%; bottom: calc(100% - var(--mid) + var(--ch) / 2 + 46px); z-index: 20; width: 90vw; translate: -50% 0; text-align: center; visibility: hidden; font: 400 clamp(21px, calc(25 * var(--u)), 38px)/1.2 var(--cd-serif); letter-spacing: -0.01em; color: var(--ink); }
 .cd10-say p { margin: 0; text-wrap: balance; }
@@ -84,6 +84,57 @@
 .cd10-card[data-now] .cd10-cue { scale: 1 1; transition-delay: calc(0.4s + var(--at) * 0.9s); }
 .cd10-cue b { position: absolute; left: 0; top: 0; padding: 0.35em 0.6em; background: #ff7a3c; color: #1a0d05; font: 400 calc(var(--cw) * 0.0155)/1 var(--mono); border-radius: 0 3px 3px 0; }
 
+/* the hand-drawn marks (Cd10Notes; 2026-12-13, the user's references) */
+@font-face { font-family: 'Nothing You Could Do'; src: url('/fonts/nothing-you-could-do-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+.cd10-say .cd10-line { position: relative; width: fit-content; margin-inline: auto; font-family: var(--sans); font-weight: 450; font-size: 0.94em; letter-spacing: -0.028em; }
+.cd10-mark { position: relative; display: inline-block; white-space: nowrap; font: 400 1.1em/1 var(--cd-serif); letter-spacing: -0.01em; }
+.cd10-ink { overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.cd10-ink path { vector-effect: non-scaling-stroke; }
+.cd10-mark > .cd10-ink { position: absolute; left: -2%; top: 100%; width: 104%; height: 0.26em; }
+.cd10-aside { position: absolute; bottom: 62%; display: flex; align-items: flex-end; gap: 0.3em; white-space: nowrap; font: 400 clamp(17px, calc(17 * var(--u)), 27px)/1 'Nothing You Could Do', cursive; letter-spacing: 0; }
+.cd10-aside > span { rotate: -5deg; }
+.cd10-aside > .cd10-ink { flex: none; width: 2.4em; height: 1.2em; margin-bottom: -0.75em; }
+.cd10-aside[data-side='l'] { right: calc(100% + 0.5em); }
+.cd10-aside[data-side='r'] { left: calc(100% + 0.5em); flex-direction: row-reverse; }
+.cd10-aside[data-side='r'] > .cd10-ink { scale: -1 1; }
+/* drawn once their line is in: the underline after the words, the scribble, then its arrow */
+.cd-js .cd10-ink path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.cd-js [data-in] .cd10-ink path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.5s cubic-bezier(0.5, 0, 0.2, 1) calc(var(--t, 0s) + var(--at) * 0.4s), opacity 0s linear calc(var(--t, 0s) + var(--at) * 0.4s); }
+.cd10-mark { --t: 0.55s; } .cd10-aside { --t: 0.95s; }
+.cd-js .cd10-aside > span { clip-path: inset(-40% 100% -40% -5%); }
+.cd-js [data-in] .cd10-aside > span { clip-path: inset(-40% -5% -40% -5%); transition: clip-path 0.45s ease-in-out 0.6s; }
+
+/* dark (Cd10Stack): the whole page, so no edge of white shows past the deck; the set's texture on it is the
+   'aha' x-ray's (cd3.css) */
+html[data-cd10-dark] .cd.cd3 { --cd10-bg: #0a0b0c; --ink: #f0f0ed; --soft: #8f8f8b; --label: #8f8f8b; --cd-fill: #17181a; background: var(--cd10-bg); }
+html[data-cd10-dark][data-tv-done]:has(.tv-dark), html[data-cd10-dark] .tv-pic-in { background: #0a0b0c; }
+html[data-cd10-dark] .cd10-under { color: #c6c6c2; }
+/* the cards are things of their own (the sticky notes' ink): the light page's tones in them */
+html[data-cd10-dark] .cd10-card { --ink: #4a4a4a; --soft: #9b9b9b; --label: #8a8a8a; --cd-fill: #f4f4f4; }
+/* the footer on the same dark, a hairline over it */
+html[data-cd10-dark] .cd9-foot .ft { background: #0a0b0c; border-top: 1px solid rgb(255 255 255 / 0.12); }
+html[data-cd10-dark] .cd9-foot .ft-texture { display: none; }
+html[data-cd10-dark] .cd10-card::after { content: ''; position: absolute; inset: 0; z-index: 31; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13); pointer-events: none; }
+/* what follows the deck: the graph, the videos (the footer is dark already) */
+html[data-cd10-dark] .cd9-t { --warm: #f0883a; }
+html[data-cd10-dark] .cd9-t-fig { color: #9a9a96; }
+html[data-cd10-dark] .cd9-t-stop:not(.is-turn) b { color: var(--ink); }
+html[data-cd10-dark] .cd9-t-stop:not(.is-turn) p span { color: #8f8f8b; }
+html[data-cd10-dark] .cd9-t-rule line { stroke: #5c5c5a; }
+html[data-cd10-dark] .cd9-t-drop { stroke: #4c4c4a; }
+html[data-cd10-dark] .cd9-v-side::before { background: linear-gradient(90deg, rgb(255 255 255 / 0.06), transparent); }
+html[data-cd10-dark] .cd9-v-side[data-side='r']::before { background: linear-gradient(270deg, rgb(255 255 255 / 0.06), transparent); }
+.cd10-hiss { position: absolute; inset: 0; z-index: 40; display: none; width: 100%; height: 100%; pointer-events: none; opacity: 0.8; }
+html[data-cd10-dark] .cd10-hiss { display: block; }
+html[data-cd10-dark] .cd10[data-jolt] :is(.cd10-say, .cd10-under) { filter: drop-shadow(2px 0 0 rgb(255 40 60 / 0.55)) drop-shadow(-2px 0 0 rgb(40 160 255 / 0.55)); }
+html[data-cd10-dark] .cd10[data-jolt='l'] :is(.cd10-say, .cd10-under) { margin-left: -4px; }
+html[data-cd10-dark] .cd10[data-jolt='r'] :is(.cd10-say, .cd10-under) { margin-left: 4px; }
+
+/* where there is no room beside a line, the scribble stands over it, its arrow turned down to it */
+@media (max-width: 1000px) {
+  .cd10-aside[data-side] { left: 50%; right: auto; bottom: calc(100% + 0.5em); translate: -50% 0; }
+  .cd10-aside > .cd10-ink { margin-bottom: -0.5em; }
+}
 /* phones: a squarer card, the line and the rest round it */
 @media (max-width: 760px) {
   .cd10 { --cw: 90vw; --ch: calc(var(--cw) * 3 / 4); --mid: 47%; }

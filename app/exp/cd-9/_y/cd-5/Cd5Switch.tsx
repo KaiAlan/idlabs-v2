@@ -28,6 +28,10 @@ const DUR = LEVEL.length * STEP; // 1300, the sound's length
 const STATIC: [number, number] = [550, 800]; // ms: the static through the long loud stretch
 const FLIP = 600 / DUR;
 const RES = 2;
+/* the short one (/exp/cd-10's dark, 2026-12-13, the user: a simple glitch, not three after one another): the torn
+   lines alone, thickening over the page once, covering it for a moment (the change), and thinning out */
+const SHORT = 340;
+const SHORT_FLIP = 0.45;
 
 /* auto (/exp/cd-8, 2026-12-08, the user: the gallery plain, the set switched off through the glitch
    before it comes in and on again once it is done): a selector; the set off while that element is on the
@@ -76,7 +80,8 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
 
   // apply: in place of switching the set, what happens at the glitch's turn (/exp/cd-9's 'aha' x-ray,
   // Cd9Aha), the set staying as it is; false if the glitch can't play now
-  const flip = (target?: boolean, apply?: () => void) => {
+  const flip = (target?: boolean, apply?: () => void, short = false) => {
+    const dur = short ? SHORT : DUR, turn = short ? SHORT_FLIP : FLIP;
     if (busy.current) return false;
     const root = document.documentElement;
     if (!('tvDone' in root.dataset)) return false;
@@ -89,7 +94,7 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
       setTv(to);
     });
     // its sound: the set's hiss drops and comes back after, as switching on (it stays on)
-    window.dispatchEvent(new CustomEvent('cd5-switch', { detail: { tv: apply ? true : to, ms: DUR } }));
+    window.dispatchEvent(new CustomEvent('cd5-switch', { detail: { tv: apply ? true : to, ms: dur, short } }));
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { set(); return true; }
 
     busy.current = true;
@@ -101,7 +106,7 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
     const px = new Uint32Array(img.data.buffer);
     c.style.display = 'block';
     const t0 = performance.now();
-    let flipped = false, last = -1;
+    let flipped = false, last = -1, clock = 0, before = t0;
 
     const grey = (v: number) => 0xff000000 | (v << 16) | (v << 8) | v;
     /* lines: bands of a few rows, each band covering (cover: the share of bands drawn) or not; a band
@@ -164,7 +169,9 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
     };
 
     const tick = (now: number) => {
-      const t = (now - t0) / DUR;
+      // the short one on its own clock, no frame more than 45ms of it: a slow frame can't step over its cover
+      clock += Math.min(45, Math.max(0, now - before)); before = now;
+      const t = (short ? clock : now - t0) / dur;
       if (t >= 1) {
         // a slow frame can step right over the turn: the change still happens (2026-12-12)
         if (!flipped) { flipped = true; set(); }
@@ -174,7 +181,13 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
         return;
       }
       requestAnimationFrame(tick);
-      if (!flipped && t >= FLIP) { flipped = true; set(); }
+      if (!flipped && t >= turn) { flipped = true; set(); }
+      if (short) {
+        const k = t < 0.35 ? t / 0.35 : t < 0.55 ? 1 : (1 - t) / 0.45;
+        lines(k >= 1 ? 1 : k * 0.75, k >= 1 ? 0.3 : 0.15);
+        x.putImageData(img, 0, 0);
+        return;
+      }
       // every frame, so a 25ms spike is never skipped; the loudest step since the last frame drawn
       const ms = now - t0, i1 = Math.min(LEVEL.length - 1, Math.floor(ms / STEP));
       let lv = LEVEL[i1];
@@ -194,8 +207,8 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
   // set when it will play, so the caller can do it at once otherwise
   useEffect(() => {
     const on = (ev: Event) => {
-      const d = (ev as CustomEvent<{ apply: () => void; played: boolean }>).detail;
-      d.played = flip(undefined, d.apply);
+      const d = (ev as CustomEvent<{ apply: () => void; played: boolean; short?: boolean }>).detail;
+      d.played = flip(undefined, d.apply, d.short);
     };
     window.addEventListener('cd9-glitch', on);
     return () => window.removeEventListener('cd9-glitch', on);

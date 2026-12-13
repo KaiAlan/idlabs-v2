@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { startStatic } from './cd9-static';
 
 /* /exp/cd-9 (2026-12-12, the user, after Shopify's design page: its "Our design philosophy" opening a dark
    x-ray of the page with the text over it): "'aha' moments™" in the process is a link; clicked, the set
@@ -138,52 +139,11 @@ export default function Cd9Aha() {
        rolling down; and every 1.5-4.5s a burst (a fifth of a second: torn lines lit, more static) with the
        words jolted a few pixels sideways and split red and blue (data-jolt, cd3.css). Not for reduced motion. */
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const c = cv.current!, x = c.getContext('2d')!, box = root.current!;
-    let W = 0, Hc = 0, img: ImageData | null = null, px: Uint32Array | null = null;
-    const fit = () => {
-      W = c.width = Math.ceil(window.innerWidth); Hc = c.height = Math.ceil(window.innerHeight);
-      img = x.createImageData(W, Hc); px = new Uint32Array(img.data.buffer);
-    };
-    const grey = (v: number, a: number) => ((a & 255) << 24) | (v << 16) | (v << 8) | v;
-    let gl = 0, lastG = 0, burstUntil = 0, nextBurst = performance.now() + 1500 + Math.random() * 3000;
-    const glitch = (now: number) => {
-      gl = requestAnimationFrame(glitch);
-      if (now - lastG < 33 || !px || !img) return;
-      lastG = now;
-      const burst = now < burstUntil;
-      if (!burst && now >= nextBurst) {
-        burstUntil = now + 120 + Math.random() * 100;
-        nextBurst = now + 1500 + Math.random() * 3000;
-        box.dataset.jolt = Math.random() < 0.5 ? 'l' : 'r';
-      } else if (!burst && 'jolt' in box.dataset) delete box.dataset.jolt;
-      px.fill(0);
-      // static: sparse specks, each a few pixels long
-      const specks = (W * Hc * (burst ? 0.016 : 0.005)) | 0;
-      for (let k = 0; k < specks; k++) {
-        const o = (Math.random() * W * Hc) | 0, run = 1 + ((Math.random() * 2) | 0), v = 120 + ((Math.random() * 135) | 0);
-        for (let i = 0; i < run; i++) px[o + i] = grey(v, 40 + Math.random() * (burst ? 120 : 60));
-      }
-      // the rolling band: a few rows lighter, moving down the screen over 7s
-      const band = ((now / 7000) % 1) * (Hc + 120) - 60;
-      for (let r = Math.max(0, band | 0); r < Math.min(Hc, (band + 42) | 0); r++) {
-        const o = r * W, a = 10 * Math.sin(((r - band) / 42) * Math.PI);
-        for (let i = 0; i < W; i++) if (!px[o + i]) px[o + i] = grey(200, a);
-      }
-      // hairlines torn across: one or two, now and then; a burst's many, brighter
-      const lines = burst ? 8 + ((Math.random() * 14) | 0) : Math.random() < 0.55 ? 1 + ((Math.random() * 3) | 0) : 0;
-      for (let k = 0; k < lines; k++) {
-        const r = (Math.random() * Hc) | 0, s0 = (Math.random() * W * 0.8) | 0, len = (W * (0.08 + Math.random() * (burst ? 0.8 : 0.35))) | 0;
-        const v = 150 + ((Math.random() * 100) | 0), a = burst ? 120 + Math.random() * 110 : 40 + Math.random() * 60;
-        for (let i = s0, o = r * W; i < Math.min(W, s0 + len); i++) if (Math.random() > 0.06) px[o + i] = grey(v, a);
-      }
-      x.putImageData(img, 0, 0);
-    };
-    if (!still) { fit(); gl = requestAnimationFrame(glitch); window.addEventListener('resize', fit); }
+    const quiet = still ? null : startStatic(cv.current!, root.current!);
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') ahaGlitch(false); };
     window.addEventListener('keydown', onKey);
     return () => {
-      cancelAnimationFrame(raf); cancelAnimationFrame(gl);
-      window.removeEventListener('resize', fit);
+      cancelAnimationFrame(raf); quiet?.();
       window.removeEventListener('resize', split);
       sc.removeEventListener('scroll', ask);
       window.removeEventListener('resize', ask);

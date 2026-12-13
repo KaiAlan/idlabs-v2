@@ -3,16 +3,21 @@
 // @refresh reset (in development: start over on an edit, or an open tab keeps the old motion on the new markup)
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { startStatic } from './cd9-static';
 import './cd10-stack.css';
 
 /* /exp/cd-10 (2026-12-12, the user, after a recording of poly.app's showcase): cd-9's sideways strip as a deck
    of cards instead. A pinned screen: each section's line at the top, its picture a big card under it. The next
    card slides up over it with the scroll, and the ones before shrink a little and step back, their top
    edges showing behind; the line goes as its card is covered and the next one's rises in word by word as
-   its card gets there. The line is short; the rest of its sentence, or its story, is
-   small beneath the card (`under`).
+   its card gets there. The line is short; its story, a sentence of its own, is
+   small beneath the card (`under`), if it has one.
    At the end, cd-9's pull back for a deck (Cd9Strip): it draws back to the middle and deals itself out, the
    top card first, into a ring round `words`; then what came before it (`before`), then the words.
+   Dark (2026-12-13, the user: as the 'aha' x-ray): as the deck takes the screen the set glitches, once and short (Cd5Switch SHORT,
+   'cd9-glitch') and at its turn the whole page is dark (html[data-cd10-dark], cd10-stack.css), the x-ray's
+   static over the deck (cd9-static). It stays dark to the page's foot (the user), and is glitched back only
+   above the deck.
    The pieces are cd-9's own: the rejects are told where they are by the same 'cd9-strip' event, the film is
    played by the scroll while its card is held. Reduced motion: the cards change at once, nothing slides. */
 
@@ -26,12 +31,16 @@ const BACK = 0.055, EDGE = 17, DEEP = 2; // a step back: how much smaller, how m
 const RING = { w: 0.17, at: [[13, 16], [37.5, 18.5], [62.5, 15.5], [87, 18], [88, 50], [89, 82], [69.5, 85], [50, 82], [30.5, 85], [11, 82], [12, 50]] };
 const RING_SMALL = { w: 0.32, at: [[27, 13], [73, 13], [73, 25], [73, 37], [73, 65], [73, 77], [73, 89], [27, 89], [27, 77], [27, 65], [27, 31]] };
 
+// dark: how far up the screen the deck's top has come, and where it goes back (apart, so resting on the edge doesn't flicker)
+const DARK_IN = 0.55, DARK_OUT = 0.3;
+
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export default function Cd10Stack({ label, cards, before, words }: { label: string; cards: Card[]; before: ReactNode[]; words: ReactNode }) {
   const root = useRef<HTMLElement>(null);
+  const hiss = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const el = root.current;
@@ -51,6 +60,29 @@ export default function Cd10Stack({ label, cards, before, words }: { label: stri
     const end = at[N - 1] + hold[N - 1], total = end + DEAL + STAY;
     el.style.setProperty('--run', String(total));
 
+    /* the dark: asked for by where the deck is, changed at the glitch's turn. The glitch can't play while another
+       does, or before the set is up: asked again then; far from the deck there is nothing to show, at once */
+    const html = document.documentElement;
+    let want = false, dark = false, playing = false, far = true, retry = 0, quiet: (() => void) | null = null;
+    const turn = () => {
+      playing = false;
+      if (dark !== want) {
+        dark = want;
+        html.toggleAttribute('data-cd10-dark', dark);
+        if (!dark) { quiet?.(); quiet = null; }
+        kick(); // (its static: the frame loop, while the deck is on the screen)
+      }
+    };
+    const ask = () => {
+      window.clearTimeout(retry);
+      if (want === dark || playing) return;
+      if (far) return turn();
+      const d = { apply: () => { turn(); ask(); }, played: false, short: true };
+      playing = true;
+      window.dispatchEvent(new CustomEvent('cd9-glitch', { detail: d }));
+      if (!d.played) { playing = false; retry = window.setTimeout(ask, 120); }
+    };
+
     let raf = 0, cur = -1, then = 0;
     // a line's words risen in (cd.css [data-reveal]), or put back
     const rise = (n: HTMLElement | null, on: boolean) => n?.toggleAttribute('data-in', on);
@@ -59,6 +91,11 @@ export default function Cd10Stack({ label, cards, before, words }: { label: stri
     const frame = (now: number) => {
       raf = 0;
       const r = el.getBoundingClientRect(), H = window.innerHeight, W = document.documentElement.clientWidth;
+      const come = (H - r.top) / H, off = r.bottom <= 0 || r.top >= H;
+      far = come < -0.5 || r.bottom < -H / 2;
+      const w = come > (want ? DARK_OUT : DARK_IN);
+      if (w !== want) { want = w; ask(); } else if (far) ask();
+      if (dark && !still && off !== !quiet) { quiet?.(); quiet = off ? null : startStatic(hiss.current!, el); }
       if (r.bottom < -H || r.top > H * 2) { cur = -1; return; }
       const to = clamp(-r.top / H, 0, total), dt = Math.min(64, then ? now - then : 16.7);
       then = now;
@@ -141,7 +178,7 @@ export default function Cd10Stack({ label, cards, before, words }: { label: stri
     kick();
     window.addEventListener('scroll', kick, { passive: true });
     window.addEventListener('resize', kick);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', kick); window.removeEventListener('resize', kick); };
+    return () => { want = dark = false; window.clearTimeout(retry); quiet?.(); html.removeAttribute('data-cd10-dark'); cancelAnimationFrame(raf); window.removeEventListener('scroll', kick); window.removeEventListener('resize', kick); };
     // the cards are written in the page, the same for good
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -158,6 +195,7 @@ export default function Cd10Stack({ label, cards, before, words }: { label: stri
         ))}
         {before.map((b, k) => <div key={k} className="cd10-first" aria-hidden="true">{b}</div>)}
         <div className="cd10-words">{words}</div>
+        <canvas className="cd10-hiss" ref={hiss} aria-hidden="true" />
       </div>
     </section>
   );

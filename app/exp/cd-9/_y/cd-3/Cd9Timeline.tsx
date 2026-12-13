@@ -15,7 +15,7 @@ import './cd9-timeline.css';
 
 export type Launch = { name: string; what: string; views: string; m: number /* its views, millions */ };
 
-const RUN = 3200; // ms the line takes
+const RUN = 1800; // ms the line takes (3200 till 2026-12-13, the user: drawn too late)
 const MONTHS = [2, 24];
 const LABELLED = [2, 6, 12, 18, 24];
 // along the line, 0 to 1: where the wandering starts and ends (the turning point, 2 YEARS); before and after, straight
@@ -123,7 +123,7 @@ export default function Cd9Timeline({ say, launches }: { say: ReactNode; launche
     const frame = (now: number) => {
       t0 ||= now;
       const t = clamp((now - t0) / RUN);
-      cur = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+      cur = 1 - (1 - t) ** 1.8; // off at once, easing in to the end
       draw();
       if (t < 1) raf = requestAnimationFrame(frame);
     };
@@ -131,18 +131,23 @@ export default function Cd9Timeline({ say, launches }: { say: ReactNode; launche
     // measured again whenever its box changes (the window, a font)
     const ro = new ResizeObserver(layout);
     ro.observe(fig);
-    // each when it is well in view: the words, and the graph (on phones taller than the screen: its top part)
+    // the words when they are well in view; the graph as soon as it comes up past the screen's foot, so it is drawn
+    // by the time it is looked at (2026-12-13, the user)
     const io = new IntersectionObserver((es) => {
       for (const e of es) {
         if (!e.isIntersecting) continue;
         io.unobserve(e.target);
-        if (e.target === words) words!.dataset.in = '';
-        else if (!still) raf = requestAnimationFrame(frame);
+        words!.dataset.in = '';
       }
     }, { rootMargin: '0px 0px -22% 0px', threshold: 0.2 });
     if (words) io.observe(words);
-    io.observe(fig);
-    return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); };
+    const ioFig = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      ioFig.disconnect();
+      if (!still) raf = requestAnimationFrame(frame);
+    }, { rootMargin: '0px 0px -5% 0px' });
+    ioFig.observe(fig);
+    return () => { cancelAnimationFrame(raf); io.disconnect(); ioFig.disconnect(); ro.disconnect(); };
   }, [launches]);
 
   return (
