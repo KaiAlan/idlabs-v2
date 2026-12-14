@@ -4,6 +4,8 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { startStatic } from './cd9-static';
+import Cd10Months from './Cd10Months';
+import type { End } from './Cd10End';
 import './cd10-stack.css';
 
 /* /exp/cd-10 (2026-12-12, the user, after a recording of poly.app's showcase): cd-9's sideways strip as a deck
@@ -18,6 +20,15 @@ import './cd10-stack.css';
    'cd9-glitch') and at its turn the whole page is dark (html[data-cd10-dark], cd10-stack.css), the x-ray's
    static over the deck (cd9-static). It stays dark to the page's foot (the user), and is glitched back only
    above the deck.
+   `end` (2026-12-14, the user; Cd10End's tabs): the ring, or the boards: dealt into a framed board instead,
+   four by three, in the order things happened (`launch`, what it all came to, the last of them), under
+   `words`. Then the board and its line get small, down into the first of six places in a bigger frame, and
+   five more two months (Cd10Months, stand-ins), all the while behind it, slide out to theirs, under `years`.
+   Or the growth: the same, but the boards go up a curve over the two years, the axes drawing themselves: the
+   whole stack climbs from place to place and leaves one at each.
+   Or the reel: nothing gets small: all twelve boards down one tall column, a line from each to the next, rushing
+   up under `years` (held at the top, the boards going into the dark there), smeared by their speed, and slowing
+   down onto the last: all of it set off by one scroll (PLAY).
    The pieces are cd-9's own: the rejects are told where they are by the same 'cd9-strip' event, the film is
    played by the scroll while its card is held. Reduced motion: the cards change at once, nothing slides. */
 
@@ -25,22 +36,49 @@ export type Card = { say: ReactNode; under?: ReactNode; node: ReactNode; hold?: 
 
 // screens of scroll: a card rests, and the next slides up; the dealing out, and the board then stays
 const HOLD = 0.4, MOVE = 0.75, DEAL = 2.3, STAY = 0.9;
+// the boards: the first then stays, gets small and is joined by the rest, and they stay
+const REST = 0.45, SMALL = 3.4, STAY2 = 0.35;
 const EASE = 0.12; // how far the deck moves toward the scroll's place each frame (at 60fps)
 const BACK = 0.055, EDGE = 17, DEEP = 2; // a step back: how much smaller, how much higher (px), and how many show
 // the board: the tiles' middles, % of the screen, clockwise from the top left, in the order things happened
 const RING = { w: 0.17, at: [[13, 16], [37.5, 18.5], [62.5, 15.5], [87, 18], [88, 50], [89, 82], [69.5, 85], [50, 82], [30.5, 85], [11, 82], [12, 50]] };
 const RING_SMALL = { w: 0.32, at: [[27, 13], [73, 13], [73, 25], [73, 37], [73, 65], [73, 77], [73, 89], [27, 89], [27, 77], [27, 65], [27, 31]] };
 
+// the boards after the first, across the two years
+const MONTHS = ['Months 5–6', 'Months 9–10', 'Months 14–15', 'Months 18–19', 'Months 23–24'];
+// the growth's, one more, each at its place along the months (seven evenly from 1–2 to 23–24)
+const MONTHS_UP = ['Months 5–6', 'Months 8–9', 'Months 12–13', 'Months 16–17', 'Months 19–20', 'Months 23–24'];
+// the reel's: every two months of the two years
+const MONTHS_ALL = Array.from({ length: 11 }, (_, k) => `Months ${k * 2 + 3}–${k * 2 + 4}`);
+const LABELS: Record<End, string[]> = { ring: [], boards: MONTHS, growth: MONTHS_UP, reel: MONTHS_ALL };
+/* it plays itself (2026-12-14, the user: all of it in one scroll, nothing sticking after it, and back to just where
+   it was): a scroll down off the first board sets it going, one up off the last winds it back. ms each way; the
+   scroll to set it off; and, in screens, room under it for a flick to run out in while it plays. The screen is held
+   for that second or two, then the page put where the board it has come to rests (nothing moves: it is pinned), so
+   the next scroll goes straight on. CALM: landed, it waits for the flick to be over, so many ms without one */
+const PLAY = 2000, BACKW = 1100, SETOFF = 0.15, RUNWAY = 2, CALM = 120;
+const CLIMB = 1.7; // how the growth's curve bends: 1 straight
+// the getting small, shares of it: the first board's; then the others', the first one's start, from one to the next, each one's length
+const ONE = 0.52, NEXT0 = 0.1, NEXT = 0.44 /* from the first to the last */, EACH = 0.36;
+
 // dark: how far up the screen the deck's top has come, and where it goes back (apart, so resting on the edge doesn't flicker)
 const DARK_IN = 0.55, DARK_OUT = 0.3;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
+const smoother = (t: number) => t * t * t * (t * (6 * t - 15) + 10);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export default function Cd10Stack({ label, cards, before, words }: { label: string; cards: Card[]; before: ReactNode[]; words: ReactNode }) {
+export default function Cd10Stack({ label, cards, before, words, launch, years, end: ending }: { label: string; cards: Card[]; before: ReactNode[]; words: ReactNode; launch: ReactNode; years: ReactNode; end: End }) {
   const root = useRef<HTMLElement>(null);
   const hiss = useRef<HTMLCanvasElement>(null);
+  const mode = useRef<End>(ending);
+
+  // another ending: the section's height its own, the rest goes on (the dark, the films)
+  useEffect(() => {
+    mode.current = ending;
+    window.dispatchEvent(new Event('cd10-end'));
+  }, [ending]);
 
   useEffect(() => {
     const el = root.current;
@@ -51,14 +89,96 @@ export default function Cd10Stack({ label, cards, before, words }: { label: stri
       node, veil: node.querySelector<HTMLElement>('.cd10-veil')!, reject: node.querySelector<HTMLElement>('.cd9-r'),
       film: node.querySelector<HTMLElement>('.cd9-h-film'), time: node.querySelector<HTMLElement>('.cd3-ph-time span'), reel: node.querySelector('video'), on: false,
     }));
-    const says = q('.cd10-say'), unders = q('.cd10-under'), firsts = q('.cd10-first');
-    const last = el.querySelector<HTMLElement>('.cd10-words')!;
+    const says = q('.cd10-say'), unders = q('.cd10-under'), firsts = q('.cd10-first'), panels = q('.cd10-panel');
+    const last = el.querySelector<HTMLElement>('.cd10-words')!, after = el.querySelector<HTMLElement>('.cd10-years')!;
+    const frame1 = el.querySelector<HTMLElement>('.cd10-frame')!, frame2 = el.querySelector<HTMLElement>('.cd10-frame2')!;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const hold = cards.map((c) => c.hold ?? HOLD);
     // where each card's rest starts, in screens
     const at = hold.map((_, i) => hold.slice(0, i).reduce((a, h) => a + h + MOVE, 0));
-    const end = at[N - 1] + hold[N - 1], total = end + DEAL + STAY;
-    el.style.setProperty('--run', String(total));
+    const end = at[N - 1] + hold[N - 1];
+    let total = 0, plan: Plan | null = null;
+
+    /* the boards' places, from the pin's middle top (x from the middle, y from the top), measured when the window
+       or the fonts change: the first board at its full size (a), its place among the six (b), and the frame round them */
+    type Plan = { tw: number; th: number; gap: number; cols: number; w: number; h: number; top: number; say: number; k: number; pw: number; ph: number; slot: (n: number) => [number, number]; cap: number; capY: number; pc: number; way: ((u: number) => [number, number]) | null; reel: { gap: number; y: number; k: number } | null; fw: number; fh: number; ftop: number; yy: number };
+    const measure = (): Plan => {
+      const H = window.innerHeight, W = document.documentElement.clientWidth, small = W <= 760;
+      const card = deck[0].node, ratio = card.offsetWidth / card.offsetHeight, cols = small ? 3 : 4, rows = 12 / cols;
+      const head = Math.max(small ? 64 : 70, H * 0.105), foot = H - Math.max(72, H * 0.1); // clear of the wordmark and the tabs
+      // a: the line, the frame under it
+      const gap = small ? 8 : Math.round(W * 0.013), pad = small ? 10 : Math.round(W * 0.018);
+      const aTop = head + last.offsetHeight + H * 0.045;
+      const tw = Math.min((W * (small ? 0.92 : 0.9) - 2 * pad - (cols - 1) * gap) / cols, ((foot - aTop - 2 * pad - (rows - 1) * gap) / rows) * ratio), th = tw / ratio;
+      const w = cols * tw + (cols - 1) * gap + 2 * pad, h = rows * th + (rows - 1) * gap + 2 * pad;
+      // b: the words, the bigger frame, three by two (two by three on phones), a line over each board
+      const pc = small ? 2 : 3, pr = 6 / pc, fs = small ? 8 : Math.min(16, Math.max(11, (11 * W) / 1280)), cap = fs * (small ? 5 : 3.5), pg = small ? 12 : W * 0.026, vg = small ? 6 : H * 0.02, fp = small ? 12 : W * 0.026;
+      const bTop = head + after.offsetHeight + H * 0.04;
+      const pw = Math.min((W * (small ? 0.94 : 0.9) - 2 * fp - (pc - 1) * pg) / pc, ((foot - bTop - 1.7 * fp - (pr - 1) * vg) / pr - cap) * (w / h)), ph = (pw * h) / w;
+      // (a board's insides by its width, 1em a hundredth of it: cd10-stack.css)
+      const em = (pwAt: number) => { for (const [k, v] of [['--pp', `${((pad / w) * 100).toFixed(3)}em`], ['--pg', `${((gap / w) * 100).toFixed(3)}em`], ['--cap', `${pwAt.toFixed(1)}px`]]) el.style.setProperty(k, v); el.style.setProperty('--cols', String(cols)); };
+      if (mode.current === 'reel') {
+        // the last board's place: whole, under the words, its own line of months over it
+        const top = bTop + (small ? 30 : H * 0.045), k = Math.min(1, (foot - top) / h);
+        em(0);
+        el.style.setProperty('--fade', `${bTop.toFixed(1)}px`);
+        return { tw, th, gap, cols, w, h, top: aTop, say: head + last.offsetHeight / 2, k: 1, pw: w, ph: h, slot: () => [0, 0], way: null, reel: { gap: H * 0.2, y: top + (h * k) / 2, k }, cap: 1, capY: 0, pc, fw: 0, fh: 0, ftop: bTop, yy: head + after.offsetHeight / 2 };
+      }
+      if (mode.current === 'growth') {
+        // the plot: its foot the months, its right side the height; a board's middle by its place along (u, 0 to 6)
+        const fw = W * (small ? 0.9 : 0.92), base = foot - (small ? 14 : H * 0.03), lift = small ? 10 : H * 0.03, cap = small ? 13 : fs * 3.2;
+        const bw = Math.min(fw * (small ? 0.175 : 0.13), H * 0.13 * (w / h)), bh = (bw * h) / w;
+        const yb = base - lift - bh / 2, in0 = -fw / 2 + fw * 0.012 + bw / 2, step = (fw - 2 * (fw * 0.012 + bw / 2)) / 6, p = small ? 1 : CLIMB;
+        // the one before the last clear of the words' foot; the last, past their side, as high as that takes it
+        const under = bTop + cap + bh / 2, beside = after.offsetWidth / 2 < in0 + 6 * step - bw / 2 - 12;
+        const yt = beside ? Math.max(head + cap + bh / 2, yb - (yb - under) / (5 / 6) ** p) : under;
+        const way = (u: number): [number, number] => [in0 + step * u, yb - (yb - yt) * (u / 6) ** p];
+        const ftop = yt - bh / 2 - cap - (small ? 0 : H * 0.02);
+        em(cap);
+        return { tw, th, gap, cols, w, h, top: aTop, say: head + last.offsetHeight / 2, k: bw / w, pw: bw, ph: bh, slot: way, way, reel: null, cap: (fs * 0.84) / parseFloat(getComputedStyle(last).fontSize), capY: cap / 2, pc, fw, fh: base - ftop, ftop, yy: head + after.offsetHeight / 2 };
+      }
+      const fw = pc * pw + (pc - 1) * pg + 2 * fp, fh = pr * (ph + cap) + (pr - 1) * vg + 1.7 * fp;
+      const slot = (n: number): [number, number] => [-fw / 2 + fp + (n % pc) * (pw + pg) + pw / 2, bTop + fp * 0.7 + Math.floor(n / pc) * (ph + cap + vg) + cap + ph / 2];
+      em(cap);
+      return { tw, th, gap, cols, w, h, top: aTop, say: head + last.offsetHeight / 2, k: pw / w, pw, ph, slot, cap: fs / parseFloat(getComputedStyle(last).fontSize), capY: cap / 2, pc, way: null, reel: null, fw, fh, ftop: bTop, yy: head + after.offsetHeight / 2 };
+    };
+    // the reel: where it is set off, where the first board rests, and the room under it; how far it has played, and which way
+    const trig = end + DEAL + SETOFF, rest = end + DEAL + SETOFF / 2, full = trig + RUNWAY;
+    let played = 0, going: -1 | 0 | 1 = 0, stirred = 0, seenAt = 0;
+// landed, what is left of the flick that set it off is dropped; a new push (harder than that was dying away, or a
+    // wheel's notches still turning) lets go at once, as does a pause
+    let landed = 0, push = false, lastD = 0;
+    const onWheel = (e: WheelEvent) => {
+      const t = performance.now(), a = Math.abs(e.deltaY);
+      if (landed && (a > lastD * 1.5 + 4 || (a >= 100 && a === lastD && t - landed > 250))) push = true;
+      stirred = t; lastD = a;
+      if (e.cancelable) e.preventDefault();
+    };
+    // (the site's smooth scroll, Lenis, goes on toward a place of its own: told of every move, and stopped while it plays)
+    type LenisLike = { scrollTo: (t: number, o: object) => void; resize: () => void; stop: () => void; start: () => void };
+    const lenis = () => (window as unknown as { __lenis?: LenisLike }).__lenis;
+    const put = (v: number) => {
+      const y = el.getBoundingClientRect().top + window.scrollY + v * window.innerHeight, l = lenis();
+      if (!l) return window.scrollTo(0, y);
+      l.resize();
+      l.scrollTo(y, { immediate: true, force: true });
+    };
+    const play = (way: -1 | 0 | 1) => {
+      if (way && !going) lenis()?.stop();
+      if (!way && going) lenis()?.start();
+      going = way; landed = 0; push = false;
+      window.removeEventListener('wheel', onWheel);
+      if (way) window.addEventListener('wheel', onWheel, { passive: false });
+    };
+    const run = (v: number) => { total = v; el.style.setProperty('--run', String(v)); };
+    const size = () => {
+      const boards = mode.current !== 'ring';
+      run(mode.current === 'reel' ? (total === trig ? trig : full) : end + DEAL + (boards ? REST + SMALL + STAY2 : STAY));
+      cur = -1; // (where the reel is, by where the page is)
+      el.dataset.end = mode.current;
+      plan = boards ? measure() : null;
+      kick();
+    };
 
     /* the dark: asked for by where the deck is, changed at the glitch's turn. The glitch can't play while another
        does, or before the set is up: asked again then; far from the deck there is nothing to show, at once */
@@ -83,7 +203,8 @@ export default function Cd10Stack({ label, cards, before, words }: { label: stri
       if (!d.played) { playing = false; retry = window.setTimeout(ask, 120); }
     };
 
-    let raf = 0, cur = -1, then = 0;
+    let raf = 0, cur = -1, then = 0, was = 0, smear = 0;
+    const blur = el.querySelector('#cd10-smear feGaussianBlur')!, fade = el.querySelector<HTMLElement>('.cd10-fade')!;
     // a line's words risen in (cd.css [data-reveal]), or put back
     const rise = (n: HTMLElement | null, on: boolean) => n?.toggleAttribute('data-in', on);
     const show = (n: HTMLElement, o: number) => { n.style.opacity = o.toFixed(3); n.style.visibility = o > 0 ? 'visible' : 'hidden'; };
@@ -98,9 +219,41 @@ export default function Cd10Stack({ label, cards, before, words }: { label: stri
       if (dark && !still && off !== !quiet) { quiet?.(); quiet = off ? null : startStatic(hiss.current!, el); }
       if (r.bottom < -H || r.top > H * 2) { cur = -1; return; }
       const to = clamp(-r.top / H, 0, total), dt = Math.min(64, then ? now - then : 16.7);
+      const real = Math.min(300, then ? now - then : 16.7); // (the reel by the clock, however slow the frames)
       then = now;
+      const fresh = cur < 0;
       cur = cur < 0 || still ? to : cur + (to - cur) * (1 - Math.pow(1 - EASE, dt / 16.7));
       if (Math.abs(to - cur) < 0.0005) cur = to;
+      const goal = to;
+
+      if (mode.current === 'reel') {
+        const held = r.bottom >= H - 1; // the screen still pinned
+        if (Math.abs(to - seenAt) > 0.002) stirred = now;
+        seenAt = to;
+        if (fresh || still) {
+          // come to from elsewhere: as it stands there
+          if (going) play(0);
+          played = to >= trig - 0.02 ? 1 : 0;
+          if (!played) { if (total !== full) run(full); } else if (held && total !== trig) { run(trig); put(trig); }
+        } else if (!going) {
+          if (!played && to >= trig && cur >= end + DEAL - 0.02) play(1);
+          else if (played && to < total - 0.03) { run(full); play(-1); }
+        }
+        // a hard flick: kept on the screen
+        if (!fresh && !still && held && (going || !played) && to > full - 0.5) put(trig + 0.1);
+        if (going) {
+          played = clamp(played + (going > 0 ? real / PLAY : -real / BACKW));
+          cur = trig; // (the board all dealt, wherever the page has run to)
+          if (played === (going > 0 ? 1 : 0)) landed ||= now;
+          const calm = landed > 0 && (push || now - stirred > CALM || now - landed > 1000);
+          if (calm && going > 0) {
+            play(0);
+            if (held) { run(trig); put(trig); }
+          } else if (calm) {
+            play(0); put(rest); cur = rest;
+          }
+        }
+      } else if (going) play(0);
 
       // which card, and how far the next is over it
       let i = N - 1;
@@ -113,8 +266,25 @@ export default function Cd10Stack({ label, cards, before, words }: { label: stri
       el.toggleAttribute('data-dealt', z > 0);
 
       const cw = deck[0].node.offsetWidth, ch = deck[0].node.offsetHeight, cy = deck[0].node.offsetTop; // the card's middle, as the stylesheet has it (--mid)
-      const ring = W <= 760 ? RING_SMALL : RING, size = (ring.w * W) / cw;
-      const slot = (n: number): [number, number] => { const [x, y] = ring.at[n % ring.at.length]; return [((x - 50) / 100) * W, (y / 100) * H - cy]; };
+      const ring = W <= 760 ? RING_SMALL : RING, b1 = plan;
+      // the boards getting small: the first one's way down to its place (m), its middle and its size now
+      let q2 = b1?.reel ? played : b1 ? clamp((cur - end - DEAL - REST) / SMALL) : 0;
+      if (still) q2 = Math.round(q2);
+      const m = smoother(clamp(q2 / ONE)), K = b1?.reel ? mix(1, b1.reel.k, smooth(clamp(q2 / 0.35))) : b1 ? b1.k ** m : 1; // an even zoom, so many times a step
+      const along = b1 && b1.k < 1 ? (1 - K) / (1 - b1.k) : 0; // (its middle by the size, so it goes straight about one point)
+      // the reel: how many boards have gone by, a board and its line (tall), and where the one gone to stands
+      const tall = b1?.reel ? (b1.h + b1.reel.gap) * K : 0;
+      const gone12 = b1?.reel ? MONTHS_ALL.length * smoother(q2) : 0;
+      const stand = b1?.reel ? mix(b1.top + b1.h / 2, b1.reel.y, smooth(clamp(q2 / 0.35))) : 0;
+      const [bx, by] = b1?.reel ? [0, stand - gone12 * tall] : b1 ? [b1.slot(0)[0] * along, mix(b1.top + b1.h / 2, b1.slot(0)[1], along)] : [0, 0];
+      const size = b1 ? (b1.tw / cw) * K : (ring.w * W) / cw;
+      const slot = (n: number): [number, number] => {
+        if (b1) {
+          const c = n % b1.cols, r = Math.floor(n / b1.cols), rows = 12 / b1.cols;
+          return [bx + (c - (b1.cols - 1) / 2) * (b1.tw + b1.gap) * K, by + (r - (rows - 1) / 2) * (b1.th + b1.gap) * K - cy];
+        }
+        const [x, y] = ring.at[n % ring.at.length]; return [((x - 50) / 100) * W, (y / 100) * H - cy];
+      };
       const draw = smooth(clamp(z / 0.4)); // the deck drawing back to the middle
 
       // the cards dealt so far: the one under them is the top of the deck then, at its full strength
@@ -142,7 +312,7 @@ export default function Cd10Stack({ label, cards, before, words }: { label: stri
         c.node.style.opacity = o.toFixed(3);
         c.veil.style.opacity = veil.toFixed(3);
         // the card showing (or coming in), and all of them on the board: what moves in it moves, its film plays
-        const on = z > 0 ? z > 0.9 || Math.abs(d) < 0.98 : Math.abs(d) < 0.98 && r.top < H;
+        const on = b1?.reel && by < -b1.h ? false : z > 0 ? z > 0.9 || Math.abs(d) < 0.98 : Math.abs(d) < 0.98 && r.top < H;
         if (on !== c.on) {
           c.on = on;
           c.node.toggleAttribute('data-now', on);
@@ -165,20 +335,111 @@ export default function Cd10Stack({ label, cards, before, words }: { label: stri
       });
       unders.forEach((n) => show(n, clamp(1 - (Math.abs(Number(n.dataset.k) - P) - 0.04) / 0.16) * clamp(1 - z / 0.06)));
       firsts.forEach((n, k) => {
-        const t = 1 - (1 - clamp((z - 0.72 - k * 0.055) / 0.1)) ** 3, [x, y] = slot(k);
+        // (the last of them the launch, the boards' only, after the cards)
+        const extra = k === before.length;
+        if (extra && !b1) return show(n, 0);
+        const t = 1 - (1 - clamp((z - 0.72 - k * 0.055) / 0.1)) ** 3, [x, y] = slot(extra ? 11 : k);
         n.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${(size * mix(0.84, 1, t)).toFixed(4)})`;
         show(n, t);
       });
       show(last, clamp((z - 0.86) / 0.05));
       rise(last.querySelector('[data-reveal]'), z >= 0.9);
-      if (cur !== to) raf = requestAnimationFrame(frame);
+      if (!b1) last.style.transform = '';
+      else if (b1.reel) {
+        const box = (n: HTMLElement, x: number, y: number, w: number, h: number) => { n.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px, ${(y - h / 2).toFixed(1)}px, 0)`; n.style.width = `${w.toFixed(1)}px`; n.style.height = `${h.toFixed(1)}px`; };
+        // the line goes up with its board, and gives its place to the words
+        last.style.transform = `translate3d(0, ${(b1.say + by - b1.top - b1.h / 2 - H / 2).toFixed(1)}px, 0)`;
+        if (q2 > 0) show(last, 1 - smooth(clamp((q2 - 0.06) / 0.1)));
+        const pw = b1.w * K, ph = b1.h * K;
+        box(frame1, 0, by, pw, ph);
+        show(frame1, smooth(clamp((z - 0.5) / 0.2)));
+        // the line down the column, behind the boards: out of the first as it rests, then all the way down
+        const from = by + ph / 2, down = smooth(clamp((cur - end - DEAL) / (SETOFF / 2)));
+        const to = Math.min(H + 10, by + MONTHS_ALL.length * tall), top = Math.max(-10, from);
+        box(frame2, 0, (top + top + (to - top) * down) / 2, 1, Math.max(0, (to - top) * down));
+        show(frame2, z >= 1 && to > top ? 1 : 0);
+        // how fast it goes by, px a frame: smeared up and down by it, sharp as it slows
+        const fast = (cur === goal && !going) || still || fresh ? 0 : Math.min(16, Math.round((Math.abs(by - was) / real) * 16.7 * 0.11));
+        if (fast !== smear) { smear = fast; blur.setAttribute('stdDeviation', `0 ${fast}`); }
+        panels.forEach((n, k) => {
+          const y = by + (k + 1) * tall, seen = z >= 1 && y + ph / 2 > 0 && y - ph / 2 - 40 < H;
+          show(n, seen ? 1 : 0);
+          if (!seen) { n.removeAttribute('data-there'); n.style.filter = ''; return; }
+          n.style.width = `${pw.toFixed(1)}px`; n.style.height = `${ph.toFixed(1)}px`; n.style.fontSize = `${(pw / 100).toFixed(3)}px`;
+          n.style.transform = `translate(-50%, -50%) translate3d(0, ${y.toFixed(1)}px, 0)`;
+          n.style.filter = fast > 1 ? 'url(#cd10-smear)' : '';
+          n.style.setProperty('--lit', '1');
+          n.toggleAttribute('data-there', y - ph / 2 < H * 0.85);
+        });
+        after.style.transform = `translate3d(0, ${(b1.yy - H / 2).toFixed(1)}px, 0)`;
+        show(after, clamp((q2 - 0.15) / 0.05));
+        show(fade, smooth(clamp((q2 - 0.06) / 0.12)));
+        rise(after.querySelector('[data-reveal]'), q2 >= 0.17);
+      } else {
+        // the line, over its board, as small as the others' by the end
+        const sy = mix(b1.say, b1.slot(0)[1] - b1.ph / 2 - b1.capY, along);
+        last.style.transform = `translate3d(${bx.toFixed(1)}px, ${(sy - H / 2).toFixed(1)}px, 0) scale(${mix(1, b1.cap, along).toFixed(4)})`;
+        if (b1.way && W <= 1000) { last.style.opacity = (1 - clamp((m - 0.2) / 0.3)).toFixed(3); frame1.style.setProperty('--far', clamp((m - 0.75) / 0.25).toFixed(3)); }
+        // a frame by its middle and its size, so its line stays a hairline
+        const box = (n: HTMLElement, x: number, y: number, w: number, h: number) => { n.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px, ${(y - h / 2).toFixed(1)}px, 0)`; n.style.width = `${w.toFixed(1)}px`; n.style.height = `${h.toFixed(1)}px`; };
+        box(frame1, bx, by, b1.w * K, b1.h * K);
+        show(frame1, smooth(clamp((z - 0.5) / 0.2)));
+        // the bigger frame, drawn in from past the screen's edges by the same zoom
+        const f = K / b1.k, [sx, sy0] = b1.slot(0);
+        box(frame2, bx - sx * f, by + (b1.ftop + b1.fh / 2 - sy0) * f, b1.fw * f, b1.fh * f);
+        show(frame2, q2 > 0 ? clamp(m * 3) : 0);
+        /* the next two months: all of them behind the first board from the start, the same size, a few of their
+           foot edges showing as it rests; then out from behind it, each riding behind the one before it in its row,
+           or over it in its column, till its own turn. All in the board's own space, so the one zoom carries them */
+        const many = LABELS[mode.current].length;
+        const out = panels.map((_, k) => smoother(clamp((q2 - NEXT0 - (k * NEXT) / (many - 1)) / EACH)));
+        const pc = b1.pc, [ux, uy] = b1.slot(pc + 1), peek = smooth(clamp((cur - end - DEAL) / REST)) * (1 - smooth(clamp(q2 / 0.2)));
+        panels.forEach((n, k) => {
+          const c = (k + 1) % pc, r = Math.floor((k + 1) / pc), e = out[k];
+          let x = 0, y = 0;
+          if (b1.way) {
+            // up the curve with the ones before it, then on
+            for (let a = 0; a <= k; a++) x += out[a];
+            [x, y] = b1.way(x);
+            x = (x - sx) / (ux - sx); y = (y - sy0) / (uy - sy0);
+          } else {
+          for (let a = 1; a <= c; a++) x += out[a - 1];
+          for (let a = 1; a <= r; a++) y += out[a * pc + c - 1];
+          }
+          const b = Math.min(k + 1, 3), s = (1 - 0.018 * b * peek) * mix(0.97, 1, e), pw = b1.w * K, ph = b1.h * K;
+          n.style.width = `${pw.toFixed(1)}px`; n.style.height = `${ph.toFixed(1)}px`; n.style.fontSize = `${(pw / 100).toFixed(3)}px`;
+          n.style.transform = `translate(-50%, -50%) translate3d(${(bx + x * (ux - sx) * f).toFixed(1)}px, ${(by + y * (uy - sy0) * f + peek * (b * 8 + (ph * 0.018 * b) / 2 + ph * 0.015)).toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+          n.style.filter = '';
+          n.style.setProperty('--lit', mix(0.3, 1, e).toFixed(3));
+          n.toggleAttribute('data-there', e > 0.86);
+          show(n, z >= 1 && k < many ? 1 : 0);
+        });
+        // the axes: the months drawn as the furthest board goes along them, the height at the end
+        if (b1.way) {
+          const go = out.reduce((a, e) => a + e, 0) / many, edge = (b1.pw / 2 + b1.fw * 0.012) / b1.fw;
+          frame2.style.setProperty('--ax', (clamp(m * 2) * (2 * edge + (1 - 2 * edge) * go)).toFixed(4));
+          frame2.style.setProperty('--ay', smoother(clamp((q2 - 0.6) / 0.32)).toFixed(4));
+          frame2.toggleAttribute('data-end-on', q2 > 0.88);
+        }
+        after.style.transform = `translate3d(0, ${(b1.yy - H / 2).toFixed(1)}px, 0)`;
+        show(after, clamp((q2 - 0.36) / 0.05));
+        rise(after.querySelector('[data-reveal]'), q2 >= 0.38);
+      }
+      was = by;
+      if (cur !== to || going) raf = requestAnimationFrame(frame);
       else then = 0;
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
-    kick();
+    // the tabs: back to where the deck starts to be dealt, the transition seen from its start
+    const replay = () => requestAnimationFrame(() => { put(end + (still ? DEAL : 0.05)); cur = -1; kick(); });
+    size();
+    let alive = true;
+    document.fonts.ready.then(() => { if (alive) size(); });
     window.addEventListener('scroll', kick, { passive: true });
-    window.addEventListener('resize', kick);
-    return () => { want = dark = false; window.clearTimeout(retry); quiet?.(); html.removeAttribute('data-cd10-dark'); cancelAnimationFrame(raf); window.removeEventListener('scroll', kick); window.removeEventListener('resize', kick); };
+    window.addEventListener('resize', size);
+    window.addEventListener('cd10-end', size);
+    window.addEventListener('cd10-replay', replay);
+    return () => { alive = false; play(0); want = dark = false; window.clearTimeout(retry); quiet?.(); html.removeAttribute('data-cd10-dark'); cancelAnimationFrame(raf); window.removeEventListener('scroll', kick); window.removeEventListener('resize', size); window.removeEventListener('cd10-end', size); window.removeEventListener('cd10-replay', replay); };
     // the cards are written in the page, the same for good
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -193,8 +454,15 @@ export default function Cd10Stack({ label, cards, before, words }: { label: stri
             {c.under && <div className="cd10-under" data-k={k}>{c.under}</div>}
           </div>
         ))}
+        <i className="cd10-frame" aria-hidden="true"><span>Months 1–2</span></i>
+        <i className="cd10-frame2" aria-hidden="true"><span>02 Months</span><span>02 Years</span></i>
         {before.map((b, k) => <div key={k} className="cd10-first" aria-hidden="true">{b}</div>)}
+        <div className="cd10-first" aria-hidden="true">{launch}</div>
         <div className="cd10-words">{words}</div>
+        {MONTHS_ALL.map((t, k) => <div key={t} className="cd10-panel" style={{ zIndex: -1 - k }} aria-hidden="true"><p>{LABELS[ending][k]}</p><Cd10Months n={k + 1} of={LABELS[ending].length || MONTHS_ALL.length} /></div>)}
+        <i className="cd10-fade" aria-hidden="true" />
+        <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><filter id="cd10-smear" x="0" y="-10%" width="100%" height="120%"><feGaussianBlur stdDeviation="0 0" /></filter></svg>
+        <div className="cd10-years" aria-hidden={ending === 'ring' || undefined}>{years}</div>
         <canvas className="cd10-hiss" ref={hiss} aria-hidden="true" />
       </div>
     </section>

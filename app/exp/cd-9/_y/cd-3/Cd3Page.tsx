@@ -16,7 +16,8 @@ import Cd3Gallery from './Cd3Gallery';
 import Cd3Beats from './Cd3Beats';
 import Cd9Strip from './Cd9Strip';
 import Cd9Meet from './Cd9Meet';
-import Cd10Stack, { Ads, Desk, Edit, OnSet, Room, Table, Wall } from './Cd10Stack';
+import Cd10End from './Cd10End';
+import { Ads, Desk, Edit, OnSet, Room, Table, Wall } from './Cd10Stack';
 import { Aside, Mark } from './Cd10Notes';
 import Cd9Rejects from './Cd9Rejects';
 import Cd9Mac from './Cd9Mac';
@@ -162,6 +163,7 @@ const LAUNCHES = [
   { name: 'Pocket FM', what: 'Product launch', views: '40.3M+', m: 40.3 },
   { name: 'Akai', what: 'Launch', views: '2.0M+', m: 2 },
 ];
+const YEARS = 'In 2 years of working at identity labs you will be working with the founders and the creatives teams, launching products that will shape this era, driving billions of views and $2B+ in revenue.';
 const SCENE1_LINE = 'Every launch begins with you and the founder going deep into the product';
 
 // stack: the sideways strip as a deck of cards (/exp/cd-10)
@@ -186,6 +188,9 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
     // eslint-disable-next-line @next/next/no-img-element
     stack ? <img key="board" src="/assets/cd/idlabs-moodboard.jpg" alt="" loading="lazy" draggable={false} /> : <div key="board" className="cd3-ph"><p className="cd3-ph-name">Scene 2 · video to come</p></div>,
   ];
+  // /exp/cd-9 (2026-12-12, the user): the two years after, the launches along a line (Cd9Timeline): the
+  // clients whose launch films the gallery shows. A plain screen, scrolled through
+  const timeline = <Cd9Timeline say={<p className="cd9-t-say" data-reveal="" style={d0(0, 22)}><T text={YEARS} /></p>} launches={LAUNCHES} />;
   return (
     <main className={`cd cd3${noteApart ? ' cd3-c5' : ''}`}>
       {script && <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT }} />}
@@ -303,7 +308,11 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
             ahead of the strip */}
         {stack ? (
         /* /exp/cd-10 (2026-12-12, the user): the same as a deck of cards, each section's line over its picture */
-        <Cd10Stack label="From the idea to the launch" words={MONTHS_LINE} before={earlier} cards={[
+        <Cd10End label="From the idea to the launch" words={MONTHS_LINE} before={earlier} timeline={timeline}
+          years={<p data-reveal="" style={d0(0, 14)}><T text={YEARS} /></p>}
+          // eslint-disable-next-line @next/next/no-img-element
+          launch={<img src="/assets/launches/frames/wispr-flow-feature-release-4.webp" alt="" loading="lazy" draggable={false} />}
+          cards={[
           // the line over a card and the words beneath it each make sense read alone (2026-12-13, the
           // user: not one sentence split across the card); the doc’s words, reworded only for that
           { say: <Line n={0} text="You’re rejecting *400+* ideas" note="no, no, no…" />, under: <p>Product and design features, visuals, storyboard ideas and hooks all get cut before you arrive at the 3-4 that the whole launch gets built around.</p>, node: <Desk><Cd9Rejects>{null}</Cd9Rejects></Desk>, hold: 0.55 },
@@ -341,12 +350,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
         </Cd9Strip>
         )}
 
-        {/* /exp/cd-9 (2026-12-12, the user): the two years after, the launches along a line (Cd9Timeline): the
-            clients whose launch films the gallery shows. A plain screen, scrolled through */}
-        <Cd9Timeline
-          say={<p className="cd9-t-say" data-reveal="" style={d0(0, 22)}><T text="In 2 years of working at identity labs you will be working with the founders and the creatives teams, launching products that will shape this era, driving billions of views and $2B+ in revenue." /></p>}
-          launches={LAUNCHES}
-        />
+        {!stack && timeline}
 
         {/* /exp/cd-9 (2026-12-12, the user): the copy doc's 4, after the home page's launches (Cd9Voices);
             empty placeholders until the videos land */}
