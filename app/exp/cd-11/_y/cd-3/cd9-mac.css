@@ -1,0 +1,130 @@
+/* /exp/cd-9: the MacBook (Cd9Mac), drawn after the user's reference (1028 x 638 in its pixels: the lid 900
+   wide, the screen 876, the base the whole width). --k: one of those pixels; --p: one of the screenshot's. */
+.cd9-m { --mw: min(62vw, 64svh * 1028 / 634); --k: calc(var(--mw) / 1028); width: var(--mw); margin-inline: 6vw; position: relative; }
+.cd9-m-lid {
+  width: calc(900 * var(--k)); margin: 0 auto; padding: calc(11 * var(--k)) calc(12 * var(--k)) calc(26 * var(--k));
+  background: #050505; border-radius: calc(22 * var(--k)) calc(22 * var(--k)) 0 0; box-shadow: inset 0 0 0 calc(1.2 * var(--k)) #2c2c2e;
+}
+.cd9-m-screen {
+  container-type: inline-size; position: relative; overflow: hidden; aspect-ratio: 2380 / 1548; background: #111;
+  border-radius: calc(11 * var(--k)) calc(11 * var(--k)) 0 0; font-family: var(--sans); color: #1e1e1e;
+}
+.cd9-m-screen > * { --p: calc(100cqw / 2380); }
+.cd9-m-screen p { margin: 0; }
+.cd9-m-shot { display: block; width: 100%; height: 100%; }
+.cd9-m-base {
+  position: relative; height: calc(33 * var(--k)); border-radius: calc(3 * var(--k)) calc(3 * var(--k)) calc(20 * var(--k)) calc(20 * var(--k));
+  background: linear-gradient(#3a3a3c, #242426 12%, #1d1d1f 60%, #0b0b0c);
+}
+/* the lip you open it by, and the feet */
+.cd9-m-base::before { content: ''; position: absolute; left: 50%; top: 0; width: calc(158 * var(--k)); height: calc(10 * var(--k)); translate: -50% 0; background: #09090a; border-radius: 0 0 calc(9 * var(--k)) calc(9 * var(--k)); }
+.cd9-m-base::after { content: ''; position: absolute; inset: 100% calc(54 * var(--k)) auto; height: calc(3 * var(--k)); background: linear-gradient(90deg, #0b0b0c calc(94 * var(--k)), transparent 0 calc(100% - 94 * var(--k)), #0b0b0c 0); }
+
+/* placed and sized in the screenshot's pixels, or on the board in its units (the same at zoom 1) */
+:is(.cd9-m-card, .cd9-m-title, .cd9-m-sticky, .cd9-m-final, .cd9-m-panel) { position: absolute; left: calc(var(--x) * var(--p)); top: calc(var(--y) * var(--p)); width: calc(var(--w) * var(--p)); height: calc(var(--h) * var(--p)); box-sizing: border-box; }
+.cd9-m-in { opacity: 0; scale: 0.92; transition: opacity 0.16s, scale 0.35s cubic-bezier(0.22, 1.3, 0.4, 1); }
+.cd9-m-in[data-on] { opacity: 1; scale: 1; }
+
+/* the canvas, and the board the camera moves */
+.cd9-m-view { position: absolute; left: calc(83 * var(--p)); top: calc(123 * var(--p)); right: calc(220 * var(--p)); bottom: 0; overflow: hidden; background: #f5f5f5; } /* to behind the right panel: nothing of the board past it */
+.cd9-m-world {
+  position: absolute; left: 0; top: 0; width: calc(4320 * var(--p)); height: calc(1330 * var(--p)); transform-origin: 0 0;
+  transform: translate(calc(var(--tx, 0) * var(--p)), calc(var(--ty, 0) * var(--p))) scale(var(--z, 1));
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.2, 1);
+}
+.cd9-m-panel { background: url(/assets/cd9/mac/figma.webp) calc(var(--x) * var(--p) * -1) calc(var(--y) * var(--p) * -1) / 100cqw auto; border-radius: calc(22 * var(--p)); box-shadow: 0 calc(2 * var(--p)) calc(8 * var(--p)) rgb(0 0 0 / 0.3); }
+
+.cd9-m-title { font: 400 calc(50 * var(--p))/1.2 var(--sans); letter-spacing: -0.02em; white-space: nowrap; }
+.cd9-m-card { padding: calc(24 * var(--p)); background: #fff; border-radius: calc(10 * var(--p)); box-shadow: 0 0 0 calc(1.5 * var(--p)) rgb(0 0 0 / 0.09); }
+.cd9-m-head { display: flex; gap: calc(14 * var(--p)); height: calc(54 * var(--p)); font: 400 calc(31 * var(--p))/1.2 var(--sans); letter-spacing: -0.01em; white-space: nowrap; }
+.cd9-m-head span { color: #9a9a9a; }
+.cd9-m-media { position: relative; aspect-ratio: 16 / 9; }
+.cd9-m-media img, .cd9-m-dark { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: calc(6 * var(--p)); }
+.cd9-m-dark { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(14 * var(--p)); box-sizing: border-box; padding: calc(40 * var(--p)); background: #1f1f1f; color: #fff; text-align: center; }
+.cd9-m-dark small { font: 400 calc(24 * var(--p))/1.2 var(--sans); color: #b5b5b5; }
+.cd9-m-dark q { quotes: '“' '”'; font: 400 calc(42 * var(--p))/1.18 var(--cd-serif); text-wrap: balance; }
+.cd9-m-play { width: calc(92 * var(--p)); fill: #fff; } .cd9-m-play circle { fill: none; stroke: #fff; stroke-width: 2; }
+.cd9-m-wpm { align-items: stretch; gap: calc(10 * var(--p)); text-align: left; }
+.cd9-m-wpm p { font: 400 calc(25 * var(--p))/1.2 var(--sans); color: #b5b5b5; }
+.cd9-m-wpm b { font: 400 calc(52 * var(--p))/1 var(--cd-serif); color: #fff; }
+.cd9-m-wpm i { height: calc(10 * var(--p)); width: calc(var(--v) * 100%); margin-bottom: calc(14 * var(--p)); background: #e9e4ff; border-radius: 9px; }
+/* a note on a card: yellow, across its foot */
+.cd9-m-note { position: absolute; left: calc(24 * var(--p)); right: calc(24 * var(--p)); bottom: calc(24 * var(--p)); height: calc(156 * var(--p)); box-sizing: border-box; padding: calc(18 * var(--p)) calc(22 * var(--p)); background: #ffe299; font: 400 calc(28 * var(--p))/1.3 var(--sans); }
+.cd9-m-sticky { padding: calc(20 * var(--p)); background: #ffe299; font: 400 calc(28 * var(--p))/1.28 var(--sans); rotate: 2deg; box-shadow: 0 calc(8 * var(--p)) calc(20 * var(--p)) rgb(0 0 0 / 0.14); }
+.cd9-m-sticky.is-blue { background: #a8daff; rotate: -2deg; }
+.cd9-m-pill { position: absolute; right: calc(20 * var(--p)); top: calc(18 * var(--p)); padding: calc(6 * var(--p)) calc(18 * var(--p)); border-radius: 99px; background: #ffd3cc; box-shadow: 0 0 0 calc(2 * var(--p)) #c8321f; color: #8f2214; font: 400 calc(23 * var(--p))/1.3 var(--sans); }
+.cd9-m-pill.is-close { background: #fff0bd; box-shadow: 0 0 0 calc(2 * var(--p)) #c99a1c; color: #6d520a; }
+/* crossed out in the grease pencil, as the rejects (Cd9Rejects) */
+.cd9-m-x { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #c8321f; stroke-width: 3.4; stroke-linecap: round; }
+.cd9-m-x path, .cd9-m-wires path { stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.18s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.04s; }
+:is(.cd9-m-x, .cd9-m-wires) path[data-on] { stroke-dashoffset: 0; opacity: 1; }
+
+.cd9-m-link { padding-top: calc(16 * var(--p)); font: 400 calc(29 * var(--p))/1.3 var(--sans); white-space: nowrap; }
+.cd9-m-by { font: 400 calc(25 * var(--p))/1.4 var(--sans); color: #7a7a7a; }
+.cd9-m-wires { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #0d99ff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.cd9-m-wires path { transition-duration: 0.4s, 0.04s; }
+
+/* the launch: the two small, what they make big; Figma's selection round it */
+.cd9-m-final { padding: calc(48 * var(--p)); background: #fff; box-shadow: 0 0 0 calc(5 * var(--p)) #0d99ff; }
+.cd9-m-final .cd9-m-title { position: static; width: auto; height: auto; }
+.cd9-m-sum { position: absolute; left: calc(48 * var(--p)); top: calc(150 * var(--p)); width: calc(320 * var(--p)); display: flex; flex-direction: column; align-items: center; gap: calc(8 * var(--p)); }
+.cd9-m-sum figure { margin: 0; width: 100%; }
+.cd9-m-sum img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: calc(6 * var(--p)); }
+.cd9-m-sum figcaption { padding-top: calc(8 * var(--p)); font: 400 calc(26 * var(--p))/1.3 var(--sans); color: #7a7a7a; }
+.cd9-m-sum > span { font: 400 calc(54 * var(--p))/1 var(--sans); }
+.cd9-m-film { position: absolute; right: calc(48 * var(--p)); top: calc(150 * var(--p)); width: calc(892 * var(--p)); aspect-ratio: 16 / 9; overflow: hidden; border-radius: calc(8 * var(--p)); background: #ececec; }
+.cd9-m-film img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cd9-m-screen .cd9-m-launch { position: absolute; left: calc(48 * var(--p)); right: calc(48 * var(--p)); top: calc(754 * var(--p)); font: 400 calc(64 * var(--p))/1.14 var(--cd-serif); letter-spacing: -0.015em; text-wrap: balance; }
+.cd9-m-final > i { position: absolute; width: calc(18 * var(--p)); height: calc(18 * var(--p)); background: #fff; box-shadow: 0 0 0 calc(4 * var(--p)) #0d99ff; translate: -50% -50%; left: 0; top: 0; }
+.cd9-m-final > i:nth-of-type(2n) { left: 100%; }
+.cd9-m-final > i:nth-of-type(n + 3) { top: 100%; }
+
+/* the link opened: a browser window out of the message, the video in it, and gone onto the board */
+.cd9-m-yt {
+  position: absolute; left: calc(400 * var(--p)); top: calc(190 * var(--p)); width: calc(1300 * var(--p)); overflow: hidden; border-radius: calc(20 * var(--p));
+  background: #0f0f0f; color: #f1f1f1; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 calc(40 * var(--p)) calc(110 * var(--p)) rgb(0 0 0 / 0.45);
+  opacity: 0; transform: translateY(calc(-420 * var(--p))) scale(0.3); transition: transform 0.38s cubic-bezier(0.3, 0, 0.1, 1), opacity 0.15s;
+}
+.cd9-m-yt[data-on] { opacity: 1; transform: none; }
+.cd9-m-bar { display: flex; align-items: center; gap: calc(14 * var(--p)); height: calc(64 * var(--p)); padding: 0 calc(24 * var(--p)); background: #2b2b2b; }
+.cd9-m-bar i { width: calc(20 * var(--p)); height: calc(20 * var(--p)); border-radius: 50%; background: #ff5f57; } .cd9-m-bar i:nth-child(2) { background: #febc2e; } .cd9-m-bar i:nth-child(3) { background: #28c840; }
+.cd9-m-bar span { flex: 1; margin: 0 calc(90 * var(--p)) 0 calc(24 * var(--p)); border-radius: 99px; background: #191919; text-align: center; font: 400 calc(23 * var(--p))/calc(42 * var(--p)) var(--sans); color: #c9c9c9; }
+.cd9-m-player { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+.cd9-m-player img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cd9-m-player span { position: absolute; right: calc(22 * var(--p)); bottom: calc(26 * var(--p)); padding: calc(4 * var(--p)) calc(12 * var(--p)); border-radius: calc(8 * var(--p)); background: rgb(0 0 0 / 0.75); font: 400 calc(26 * var(--p))/1.3 var(--sans); }
+.cd9-m-player::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: calc(8 * var(--p)); background: #f03; transform: scaleX(0); transform-origin: 0 0; }
+.cd9-m-yt[data-on] .cd9-m-player::after { transform: scaleX(0.4); transition: transform 2.4s linear 0.2s; }
+.cd9-m-screen .cd9-m-video { padding: calc(26 * var(--p)) calc(30 * var(--p)) calc(32 * var(--p)); font: 500 calc(40 * var(--p))/1.25 var(--sans); letter-spacing: -0.01em; }
+.cd9-m-video span { display: block; padding-top: calc(6 * var(--p)); font: 400 calc(28 * var(--p))/1.3 var(--sans); letter-spacing: 0; color: #aaa; }
+
+.cd9-m-pointer { position: absolute; left: 0; top: 0; transform: translate(calc(var(--x) * var(--p)), calc(var(--y) * var(--p))); transition: transform 0.55s cubic-bezier(0.5, 0, 0.2, 1); }
+.cd9-m-pointer svg { display: block; width: calc(40 * var(--p)); fill: #0d99ff; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; transform-origin: 10% 10%; transition: scale 0.12s; }
+.cd9-m-pointer[data-click] svg { scale: 0.72; }
+.cd9-m-pointer b { position: absolute; left: calc(30 * var(--p)); top: calc(36 * var(--p)); padding: calc(5 * var(--p)) calc(15 * var(--p)); border-radius: calc(8 * var(--p)); background: #0d99ff; color: #fff; font: 400 calc(26 * var(--p))/1.3 var(--sans); }
+
+/* the notch (1055 to 1325 across, 52 down, in the screenshot) opening: black on black, so it grows out of it */
+.cd9-m-island {
+  position: absolute; left: calc(1190 * var(--p)); top: 0; translate: -50% 0; width: calc(270 * var(--p)); height: calc(52 * var(--p));
+  overflow: hidden; background: #000; border-radius: 0 0 calc(18 * var(--p)) calc(18 * var(--p));
+  transition: width 0.4s cubic-bezier(0.3, 1.25, 0.5, 1), height 0.4s cubic-bezier(0.3, 1.25, 0.5, 1), border-radius 0.4s, box-shadow 0.4s;
+}
+.cd9-m-island[data-on] { width: calc(1000 * var(--p)); height: calc(262 * var(--p)); border-radius: 0 0 calc(56 * var(--p)) calc(56 * var(--p)); box-shadow: 0 calc(20 * var(--p)) calc(60 * var(--p)) rgb(0 0 0 / 0.35); }
+.cd9-m-msg {
+  position: absolute; left: 50%; top: calc(64 * var(--p)); translate: -50% 0; width: calc(1000 * var(--p)); box-sizing: border-box; padding: 0 calc(44 * var(--p));
+  display: flex; align-items: center; gap: calc(30 * var(--p)); color: #fff; opacity: 0; filter: blur(4px); transition: opacity 0.15s, filter 0.2s;
+}
+.cd9-m-island[data-on] .cd9-m-msg { opacity: 1; filter: none; transition: opacity 0.2s 0.12s, filter 0.24s 0.12s; }
+.cd9-m-slack { flex: none; width: calc(76 * var(--p)); height: auto; }
+.cd9-m-said { flex: 1; font: 400 calc(31 * var(--p))/1.32 var(--sans); }
+.cd9-m-from { display: flex; justify-content: space-between; margin-bottom: calc(6 * var(--p)); font-size: calc(25 * var(--p)); color: #a5a5a8; }
+.cd9-m-said u { display: block; color: #5fb4ff; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
+.cd9-m-msg img { flex: none; width: calc(272 * var(--p)); height: calc(153 * var(--p)); object-fit: cover; border-radius: calc(18 * var(--p)); }
+
+/* the loop's end: the canvas to white and back to the first second, nothing easing back */
+.cd9-m-white { position: absolute; left: calc(83 * var(--p)); top: calc(123 * var(--p)); right: 0; bottom: 0; background: #f5f5f5; opacity: 0; transition: opacity 0.35s; pointer-events: none; }
+.cd9-m[data-out] .cd9-m-white { opacity: 1; }
+.cd9-m[data-cut] :not(.cd9-m-white) { transition: none !important; }
+
+/* phones: bigger than the screen, so it can be read */
+@media (max-width: 760px) { .cd9-m { --mw: 165vw; } }
+@media (prefers-reduced-motion: reduce) { .cd9-m * { transition: none !important; } }
