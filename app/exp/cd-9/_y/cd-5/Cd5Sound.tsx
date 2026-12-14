@@ -409,7 +409,8 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
     const gestures = ['pointerdown', 'keydown', 'touchend'] as const;
     for (const g of gestures) window.addEventListener(g, unlock, { capture: true });
     // allowed already (a site the browser trusts): straight away, with the light
-    ctx.resume().then(() => { if (live()) { setOn(true); begin(); } });
+    // (else it waits, and is turned down if the page is left first: nothing to do then)
+    ctx.resume().then(() => { if (live()) { setOn(true); begin(); } }, () => {});
 
     const vis = () => {
       if (document.hidden) ctx.suspend();

@@ -136,7 +136,7 @@ function Line({ text, note, n }: { text: string; note: string; n: number }) {
 // hover and clip-speed rules keyed to it
 export const BEFORE_PAINT = "var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('cd-js');d.dataset.cdClients='title';d.dataset.cdLines='off';var i=new URLSearchParams(location.search).get('intro');if(" + JSON.stringify(INTROS.map(([id]) => id)) + ".includes(i))d.dataset.cd3Intro=i";
 
-const STORY = 'Say you’re at 2am workshopping the Wispr Flow launch. Someone on your team drops a MrBeast thumbnail in Slack: “Beat This Race, Win This Lamborghini!” You see it’s got 72M views. You connect it to the Jubilee-style lineup idea you had earlier, and that becomes the launch: find six people who think they can beat Wispr Flow, and challenge them to beat it and take home a brand new Porsche 911.';
+const STORY = 'Say you’re at 2am workshopping the Wispr Flow launch. Someone on your team drops a MrBeast thumbnail in Slack: “Last To Take Hand Off Lamborghini, Keeps It.” You see it’s got 204M views. You connect it to the Jubilee-style lineup idea you had earlier, and that becomes the launch: find six people who think they can beat Wispr Flow, and challenge them to beat it and take home a brand new Porsche 911.';
 
 const NOTE = 'Our creative directors are forward-deployed inside these companies, working directly with founders';
 const NOTE_INK = 'to forge the story of a product they’ve bet the entire company’s success on.';

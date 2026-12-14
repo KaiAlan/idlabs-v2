@@ -141,9 +141,9 @@ export default function Cd9Mac({ label }: { label: string }) {
               <Idea n={3} title="Open challenge to Google, Apple" x={1250} y={100} on={0.9} cut={7} note="This could be the opening line.">
                 <div className="cd9-m-dark"><q>We did what Apple and Google couldn’t do in 15 years.</q></div>
               </Idea>
-              <Idea n={4} title="The history of expression" x={20} y={710} on={1.15} cut={9} note="Cavemen, a scroll, a message on Teams. End with: “Say to slay.”"><Pic src="idea-history" /></Idea>
-              <Idea n={5} title="Keyboard sounds" x={635} y={710} on={1.4} cut={10.2} note="iPhone keyboard clicks, building into chaos. Then a serene, quiet shot."><Pic src="idea-keyboard" /></Idea>
-              <Idea n={6} title="Live uncut demo" x={1250} y={710} on={1.65} note="Jubilee-style. One by one they come up and speak in their own way."><Pic src="idea-lineup" /></Idea>
+              <Idea n={4} title="The history of expression" x={20} y={710} on={1.15} cut={9} note="Cavemen, a scroll, a message on Teams. End with: “Say to slay.”"><Pic src="idea-expression" /></Idea>
+              <Idea n={5} title="Keyboard sounds" x={635} y={710} on={1.4} cut={10.2} note="Keyboard clicks, building into chaos. Then a serene, quiet shot."><Pic src="idea-typing" /></Idea>
+              <Idea n={6} title="Live uncut demo" x={1250} y={710} on={1.65} note="Jubilee-style. One by one they come up and speak in their own way."><Pic src="idea-people" /></Idea>
               <p className="cd9-m-sticky is-blue cd9-m-in" data-at={12.6} style={at(1796, 1020, 244, 226)}>That could work… but it’s still missing something.</p>
 
               {/* 2. the video, pasted */}
@@ -163,12 +163,12 @@ export default function Cd9Mac({ label }: { label: string }) {
               <div className="cd9-m-final cd9-m-in" data-at={27} style={at(2920, 190, 1360, 1040)}>
                 <p className="cd9-m-title">Wait. What if we put them together?</p>
                 <div className="cd9-m-sum">
-                  <figure className="cd9-m-in" data-at={27.7}><Pic src="idea-lineup" /><figcaption>The people</figcaption></figure>
+                  <figure className="cd9-m-in" data-at={27.7}><Pic src="idea-people" /><figcaption>The people</figcaption></figure>
                   <span className="cd9-m-in" data-at={28.1}>+</span>
                   <figure className="cd9-m-in" data-at={28.3}><Pic src="mrbeast" /><figcaption>The stakes</figcaption></figure>
                 </div>
                 <div className="cd9-m-film cd9-m-in" data-at={29.4}>
-                  <Pic src="idea-final" />
+                  <Pic src="idea-porsche" />
                 </div>
                 <p className="cd9-m-launch cd9-m-in" data-at={30.6}>Find six people who think they can beat Wispr Flow. Beat it, and take home a brand new Porsche 911.</p>
                 <i /><i /><i /><i />
