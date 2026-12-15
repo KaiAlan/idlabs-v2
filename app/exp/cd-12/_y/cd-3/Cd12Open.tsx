@@ -12,8 +12,9 @@ import './cd12-open.css';
    (cd12-open.css). Its sound: a hit, a whoosh with the scan, a shine with the sheen (aha-hit.mp3, from the sfx
    library). The caption "We call this the 'aha' moment." It holds HOLD ms, glitches back, and the film plays
    from its start: round and round. 2026-12-15, the user (the first cut was poor, too short): the laptop is a
-   cutout of the last frame made from its pixels (GrabCut; local only, as the film), placed by LAP. */
-const HOLD = 4600;
+   cutout of the last frame (a smooth outline read off its edges; cleaned, doubled, sharpened, its colour made the
+   aluminium's; local only, as the film), placed by LAP. */
+const HOLD = 7000; // (2026-12-15, the user: held longer, 4.6s then 7s)
 // the cutout's box in the frame, % of the film's width and height
 const LAP = { left: 19.948, top: 51.204, width: 49.896, height: 14.259 };
 const HIT = '/assets/cd12/aha-hit.mp3';
