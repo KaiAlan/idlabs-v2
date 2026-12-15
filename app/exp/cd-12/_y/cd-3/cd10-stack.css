@@ -262,3 +262,4 @@ html[data-cd10-dark] .cd10[data-jolt='r'] :is(.cd10-say, .cd10-under) { margin-l
    screened over the dark; under the set's own glitch */
 .cd12-burst { position: fixed; inset: 0; z-index: 69; display: none; width: 100%; height: 100%; pointer-events: none; filter: blur(0.6px); mix-blend-mode: multiply; }
 .cd12-burst[data-dark='1'] { mix-blend-mode: screen; }
+.cd12-burst[data-strong] { mix-blend-mode: normal; filter: blur(0.4px); }

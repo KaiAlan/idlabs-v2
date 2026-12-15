@@ -288,7 +288,8 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       if (far) return turn();
       const d = { apply: () => { turn(); ask(); }, played: false, short: true };
       playing = true;
-      window.dispatchEvent(new CustomEvent('cd9-glitch', { detail: d }));
+      // /exp/cd-12 (2026-12-16, the user): through a strong burst of the set's snow (Cd12Calm), not the torn strips
+      window.dispatchEvent(new CustomEvent('cd12-snow', { detail: d }));
       if (!d.played) { playing = false; retry = window.setTimeout(ask, 120); }
     };
 
