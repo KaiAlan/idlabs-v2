@@ -74,7 +74,8 @@ export default function Cd9Meet({ label, people, caption }: { label: string; peo
           {founders.map((f) => <Tile key={f.name} who={f} />)}
         </div>
         <div className="cd9-g-cap">
-          <span className="cd9-g-face" style={{ background: cd.tone }}>{cd.initial}</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {cd.photo ? <img className="cd9-g-face" src={cd.photo} alt="" draggable={false} /> : <span className="cd9-g-face" style={{ background: cd.tone }}>{cd.initial}</span>}
           <div>
             <p className="cd9-g-who">{cd.name}</p>
             <p className="cd9-g-line">{words.map((w, i) => <span key={i} className="cd9-g-word">{w} </span>)}</p>

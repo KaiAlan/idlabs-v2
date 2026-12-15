@@ -34,7 +34,7 @@
 
 /* the captions, on: who, and the line, one line */
 .cd9-g-cap { display: flex; align-items: flex-start; gap: calc(16 * var(--p)); padding: calc(20 * var(--p)) calc(20 * var(--p)) calc(6 * var(--p)); }
-.cd9-g-cap .cd9-g-face { flex: none; width: calc(40 * var(--p)); font-size: calc(19 * var(--p)); }
+.cd9-g-cap .cd9-g-face { flex: none; object-fit: cover; width: calc(40 * var(--p)); font-size: calc(19 * var(--p)); }
 .cd9-g-who { font: 400 calc(18 * var(--p))/1.3 var(--sans); color: #c4c7c5; }
 .cd9-g-line { margin-top: calc(3 * var(--p)) !important; min-height: 1.35em; font: 400 calc(33 * var(--p))/1.35 var(--sans); color: #fff; white-space: nowrap; }
 .cd9-g-word { white-space: pre-wrap; }
