@@ -254,8 +254,6 @@ html[data-cd10-dark] .cd10[data-jolt='r'] :is(.cd10-say, .cd10-under) { margin-l
 
 /* /exp/cd-12: the board's stray stills (Cd10Stack STRAYS), a card's box scaled down; some printed, a pale edge */
 .cd12-x { position: absolute; left: 50%; top: var(--mid); width: var(--cw); height: var(--ch); visibility: hidden; object-fit: cover; border-radius: calc(var(--cw) * 0.009); pointer-events: none; will-change: transform; }
-.cd12-x:nth-child(3n) { border: calc(var(--cw) * 0.03) solid #e8e6df; border-radius: 0; }
-/* shapes as well as sizes (the user): some square, some 4:3, some 3:4 */
-.cd12-x:nth-of-type(4n + 2) { height: calc(var(--cw) * 0.82); }
-.cd12-x:nth-of-type(4n + 3) { height: calc(var(--cw) * 0.75); }
-.cd12-x:nth-of-type(5n) { height: calc(var(--cw) * 0.9); }
+.cd12-x { border: calc(var(--cw) * 0.025) solid #e8e6df; border-radius: 0; }
+/* two shapes, alternating: 16:9 and 4:3 (the user: arranged properly) */
+.cd12-x:nth-of-type(2n) { height: calc(var(--cw) * 0.75); }
