@@ -407,6 +407,15 @@ html.cd3-staged .cd3-flat.cd3-mid .cd3-reel-head::after { content: ''; display: 
 html.cd3-staged .cd3-flat.cd3-mid .cd3-reel-head > .cd3-lead { position: sticky; top: var(--cd9-at); min-height: 0; padding-top: 0; }
 html.cd3-staged .cd3-flat.cd3-mid .cd3-reel-flat { padding-top: 22svh; opacity: var(--gl, 0); }
 .cd3-mid .cd3-lead { font-size: clamp(24px, 3.3svh, 36px); }
+/* /exp/cd-12 (2026-12-15, the user's layout): the claim wider and lower, its size, its ink words and its
+   icons as they were, right over the gallery (its first row showing under it) */
+html.cd3-staged .cd.cd3 .cd3-flat.cd3-mid { --cd9-at: max(200px, 55svh); }
+/* two lines, the second from the link, as the layout: sized by the screen's width so the first one fits */
+.cd.cd3 .cd3-mid .cd3-reel-head > .cd3-lead { max-width: none; margin-inline: auto; white-space: nowrap; font-size: min(1.62vw, 3.4svh); line-height: 1.3; }
+.cd12-br { display: none; }
+@media (min-width: 761px) { .cd3-mid .cd12-br { display: inline; } }
+html.cd3-staged .cd3-flat.cd3-mid .cd3-reel-flat { padding-top: 8svh; }
+@media (max-width: 760px) { .cd.cd3 .cd3-mid .cd3-reel-head > .cd3-lead { white-space: normal; font-size: 24px; } html.cd3-staged .cd.cd3 .cd3-flat.cd3-mid { --cd9-at: max(160px, 30svh); } }
 
 html[data-cd3-names='center'] .cd3-clients { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 0; }
 html:not(.cd3-staged)[data-cd3-names='center'] .cd3-clients { position: relative; }

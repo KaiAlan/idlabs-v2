@@ -12,6 +12,7 @@ import Cd3Clapper from './Cd3Clapper';
 import Cd3Intro from './Cd3Intro';
 import { INTROS } from './intro';
 import Cd3Names from './Cd3Names';
+import Cd3Gallery from './Cd3Gallery';
 import Cd3Beats from './Cd3Beats';
 import Cd9Strip from './Cd9Strip';
 import Cd9Meet from './Cd9Meet';
@@ -235,20 +236,24 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
       </div>
       </div>
 
-      {/* 3. /exp/cd-12 (2026-12-15, the user's layout): the claim small, in two lines over one big film, its
-          foot past the screen's (a grey stand-in until the film lands). It rises in as the clients go, to a stop
-          with it whole (Cd3Stage: the claim, .cd3-reel-head .cd3-lead; the gap before it its LEAD) */}
-      <section className="cd3-grid cd3-work cd12-claim" aria-label="Behind the scenes" data-step="">
-        <div className="cd12-claim-gap" aria-hidden="true" />
-        <div className="cd3-span cd12-claim-screen">
-          <div className="cd3-reel-head">
-            <p className="cd3-lead cd12-claim-line" data-reveal="" style={d0(0, 22)}>
-              <T text="We’re the only company in the world with the ability and track record to guarantee" />{' '}
-              <a href="/launches"><T text="10M views on any launch we do" from={15} /></a>
-              <T text=". Our creative process is downstream of this." from={22} />
-            </p>
-          </div>
-          <div className="cd12-claim-film" role="img" aria-label="A film of our process, to come" />
+      {/* 3. the claim and the gallery (/exp/cd-12, 2026-12-15, the user's layout: the claim wider, low on the
+          screen, right over the gallery; cd12-open.css) */}
+      <section className="cd3-grid cd3-work" aria-label="Behind the scenes" data-step="">
+        <div className="cd3-span cd3-gallery">
+          <Cd3Gallery
+            fixed={noteApart ? 'grid' : undefined}
+            clips={noteApart ? CLIPS_BTS : CLIPS}
+            head={
+              <p className="cd3-lead" data-reveal="" style={d0(0, 22)} data-p="0.8 0.3">
+                <T text="We’re the only company in the world" pics={cp} />{' '}
+                <T text="with the ability and track record to" from={7} />{' '}
+                <T text="guarantee" from={14} /><br className="cd12-br" />{' '}
+                <a href="/launches"><T text="10M views on any launch we do" from={15} tone="ink" pics={cp} /></a>
+                <T text=". Our creative process is" from={22} />{' '}
+                <T text="downstream of this." from={27} />
+              </p>
+            }
+          />
         </div>
       </section>
 
