@@ -105,7 +105,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
     const q = (s: string) => [...el.querySelectorAll<HTMLElement>(s)];
     const N = cards.length;
     const deck = q('.cd10-card').map((node) => ({
-      node, veil: node.querySelector<HTMLElement>('.cd10-veil')!, reject: node.querySelector<HTMLElement>('.cd9-r'),
+      node, veil: node.querySelector<HTMLElement>('.cd10-veil')!, reject: node.querySelector<HTMLElement>('.cd9-r, .cd12-i'),
       film: node.querySelector<HTMLElement>('.cd9-h-film'), time: node.querySelector<HTMLElement>('.cd3-ph-time span'), reel: node.querySelector('video'), on: false,
     }));
     const says = q('.cd10-say'), unders = q('.cd10-under'), firsts = q('.cd10-first'), panels = q('.cd10-panel');

@@ -1,0 +1,121 @@
+/* /exp/cd-12: the first card's ideas (Cd12Ideas). --k: a hundredth of the card's width; the card is 100 x 56.25 of
+   them. The grease pencil's red the only colour of our own; no shadows (2026-12-12, the user). */
+.cd12-i { --k: calc(var(--cw) / 100); --red: #d8402a; position: absolute; inset: 0; background: #141414; overflow: hidden; font-family: var(--sans); }
+.cd12-i p { margin: 0; }
+
+/* each piece laid down in turn as the line comes in */
+.cd12-i-piece { opacity: 0; translate: 0 calc(1.2 * var(--k)); transition: opacity 0.5s, translate 0.7s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: calc(var(--n) * 90ms); }
+.cd12-i[data-in] .cd12-i-piece { opacity: 1; translate: 0 0; }
+
+/* 1. Figma, as the laptop's: the dark chrome, the light canvas, floating panels */
+.cd12-i-fig { position: absolute; left: calc(3.5 * var(--k)); top: calc(4.6 * var(--k)); width: calc(54 * var(--k)); height: calc(47 * var(--k)); display: flex; flex-direction: column; border-radius: calc(0.7 * var(--k)); overflow: hidden; background: #2c2c2c; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1); }
+.cd12-i-bar { flex: none; height: calc(2.9 * var(--k)); display: flex; align-items: center; gap: calc(0.4 * var(--k)); padding-inline: calc(1 * var(--k)); font-size: calc(0.78 * var(--k)); color: #a8a8a8; }
+.cd12-i-dots { display: flex; gap: calc(0.42 * var(--k)); margin-right: calc(1.2 * var(--k)); }
+.cd12-i-dots b { width: calc(0.75 * var(--k)); aspect-ratio: 1; border-radius: 50%; background: #ff5f57; }
+.cd12-i-dots b + b { background: #febc2e; } .cd12-i-dots b + b + b { background: #28c840; }
+.cd12-i-tab { padding: calc(0.45 * var(--k)) calc(1 * var(--k)); border-radius: calc(0.35 * var(--k)); white-space: nowrap; }
+.cd12-i-tab.is-on { background: #383838; color: #f0f0f0; }
+.cd12-i-canvas {
+  position: relative; flex: 1; background: #f5f5f5 radial-gradient(circle, rgb(0 0 0 / 0.09) 0.6px, transparent 0.9px) 0 0 / calc(1.4 * var(--k)) calc(1.4 * var(--k));
+}
+.cd12-i-file, .cd12-i-share, .cd12-i-tools { position: absolute; z-index: 3; display: flex; align-items: center; background: #2c2c2c; color: #f0f0f0; border-radius: calc(0.55 * var(--k)); }
+.cd12-i-file { left: calc(0.8 * var(--k)); top: calc(0.8 * var(--k)); gap: calc(0.6 * var(--k)); padding: calc(0.55 * var(--k)) calc(0.9 * var(--k)); font-size: calc(0.8 * var(--k)); }
+.cd12-i-file svg { width: calc(0.65 * var(--k)); }
+.cd12-i-share { right: calc(0.8 * var(--k)); top: calc(0.8 * var(--k)); gap: calc(0.35 * var(--k)); padding: calc(0.4 * var(--k)); font-size: calc(0.72 * var(--k)); }
+.cd12-i-share i { display: grid; place-items: center; width: calc(1.5 * var(--k)); aspect-ratio: 1; border-radius: 50%; font-style: normal; font-size: calc(0.66 * var(--k)); color: #fff; }
+.cd12-i-share b { font-weight: 400; margin-left: calc(0.3 * var(--k)); padding: calc(0.35 * var(--k)) calc(0.7 * var(--k)); border-radius: calc(0.35 * var(--k)); background: #0d99ff; color: #fff; }
+.cd12-i-tools { left: 50%; bottom: calc(0.8 * var(--k)); translate: -50% 0; gap: calc(0.5 * var(--k)); padding: calc(0.4 * var(--k)); }
+.cd12-i-tools i { width: calc(1.5 * var(--k)); height: calc(1.5 * var(--k)); border-radius: calc(0.3 * var(--k)); box-shadow: inset 0 0 0 1.5px #8a8a8a; scale: 0.55; }
+.cd12-i-tools i.is-on { background: #0d99ff; box-shadow: none; scale: 1; }
+
+/* the section and its ideas */
+.cd12-i-sec { position: absolute; left: calc(3 * var(--k)); top: calc(4.4 * var(--k)); font-size: calc(0.72 * var(--k)); color: #8a8a8a; }
+.cd12-i-grid {
+  position: absolute; left: calc(3 * var(--k)); right: calc(3 * var(--k)); top: calc(5.8 * var(--k)); padding: calc(1.3 * var(--k));
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(1.1 * var(--k)); background: #fff; border-radius: calc(0.3 * var(--k)); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1);
+}
+.cd12-i-card { position: relative; height: calc(13 * var(--k)); padding: calc(0.9 * var(--k)); display: flex; flex-direction: column; gap: calc(0.45 * var(--k)); background: #f4f4f2; border-radius: calc(0.25 * var(--k)); color: #1e1e1e; }
+.cd12-i-card:nth-child(3n + 2) { background: #fff4c2; }
+.cd12-i-card small { font: 400 calc(0.62 * var(--k))/1 var(--mono); color: #9a9a9a; }
+.cd12-i-card p { font-size: calc(1.02 * var(--k)); line-height: 1.22; letter-spacing: -0.01em; }
+.cd12-i-card em { margin-top: auto; font-style: normal; font-size: calc(0.74 * var(--k)); line-height: 1.3; color: #8a8a8a; }
+.cd12-i-card .cd12-i-mark { position: absolute; inset: 14% 12%; width: 76%; height: 72%; }
+.cd12-i-card.is-kept .cd12-i-mark { inset: -9% -8%; width: 116%; height: 118%; }
+
+/* the grease pencil, a stroke at a time once the line gets there */
+.cd12-i-mark { overflow: visible; pointer-events: none; }
+.cd12-i-mark path {
+  fill: none; stroke: var(--red); stroke-width: 2.6; stroke-linecap: round; vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1 2; stroke-dashoffset: 1; transition: stroke-dashoffset 0.2s ease-in; transition-delay: 0s;
+}
+.cd12-i[data-cut] .cd12-i-card .cd12-i-mark path { stroke-dashoffset: 0; transition-delay: calc(var(--m) * 130ms + var(--j, 0) * 110ms); }
+.cd12-i[data-cut] .cd12-i-card.is-kept .cd12-i-mark path { transition-duration: 0.45s; transition-delay: calc(var(--m) * 130ms + 160ms); }
+
+/* two of the team, wandering the board while the card shows */
+.cd12-i-cursor { position: absolute; z-index: 4; display: flex; align-items: flex-start; gap: 1px; left: 0; top: 0; }
+.cd12-i-cursor svg { width: calc(0.9 * var(--k)); stroke: #fff; stroke-width: 0.9; stroke-linejoin: round; }
+.cd12-i-cursor b { margin-top: calc(0.9 * var(--k)); padding: calc(0.2 * var(--k)) calc(0.45 * var(--k)); border-radius: calc(0.25 * var(--k)); font-weight: 400; font-size: calc(0.66 * var(--k)); color: #fff; }
+.cd12-i-cursor.is-a svg { fill: #9747ff; } .cd12-i-cursor.is-a b { background: #9747ff; }
+.cd12-i-cursor.is-b svg { fill: #0d99ff; } .cd12-i-cursor.is-b b { background: #0d99ff; }
+.cd12-i-cursor.is-a { translate: calc(30 * var(--k)) calc(30 * var(--k)); animation: cd12-a 9s ease-in-out infinite paused; }
+.cd12-i-cursor.is-b { translate: calc(13 * var(--k)) calc(14 * var(--k)); animation: cd12-b 11s ease-in-out infinite paused; }
+.cd10-card[data-now] .cd12-i-cursor { animation-play-state: running; }
+@keyframes cd12-a {
+  0%, 100% { translate: calc(30 * var(--k)) calc(30 * var(--k)); }
+  30% { translate: calc(38 * var(--k)) calc(22 * var(--k)); }
+  60% { translate: calc(33 * var(--k)) calc(33 * var(--k)); }
+}
+@keyframes cd12-b {
+  0%, 100% { translate: calc(13 * var(--k)) calc(14 * var(--k)); }
+  40% { translate: calc(22 * var(--k)) calc(18 * var(--k)); }
+  70% { translate: calc(8 * var(--k)) calc(26 * var(--k)); }
+}
+
+/* 2. the phone shots: vertical, their corners a phone's photos' */
+.cd12-i-shot { position: absolute; display: block; aspect-ratio: 9 / 16; object-fit: cover; border-radius: calc(0.9 * var(--k)); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1); }
+.cd12-i-shot.is-a { left: calc(60.5 * var(--k)); top: calc(4.6 * var(--k)); height: calc(47 * var(--k)); }
+.cd12-i-shot.is-b { left: calc(77.5 * var(--k)); top: calc(14 * var(--k)); height: calc(37.6 * var(--k)); outline: calc(0.5 * var(--k)) solid #141414; }
+
+/* 3. the page, written fast in pencil */
+.cd12-i-page {
+  position: absolute; left: calc(45 * var(--k)); top: calc(33.5 * var(--k)); width: calc(19 * var(--k)); padding: calc(1.4 * var(--k)) calc(1.6 * var(--k)) calc(1.6 * var(--k));
+  rotate: -2.5deg; color: #2a2a2a; font: 400 calc(1.25 * var(--k))/1 'Nothing You Could Do', cursive;
+  background: #fbfaf5 repeating-linear-gradient(transparent 0 calc(2.1 * var(--k) - 1px), rgb(70 120 200 / 0.18) calc(2.1 * var(--k) - 1px) calc(2.1 * var(--k))) 0 calc(1.15 * var(--k));
+}
+.cd12-i-head { height: calc(2.1 * var(--k)); color: #6a6a6a; }
+.cd12-i-page ol { margin: 0; padding: 0 0 0 calc(1.4 * var(--k)); }
+.cd12-i-page li { position: relative; height: calc(2.1 * var(--k)); line-height: calc(2.1 * var(--k)); white-space: nowrap; }
+.cd12-i-page li span { position: relative; }
+.cd12-i-page li:not(.is-kept) span::after {
+  content: ''; position: absolute; left: -3%; right: -3%; top: 52%; height: 2px; background: var(--red); border-radius: 2px; rotate: -1.5deg;
+  scale: 0 1; transform-origin: left; transition: scale 0.2s ease-in;
+}
+.cd12-i[data-cut] .cd12-i-page li span::after { scale: 1 1; transition-delay: calc(1.15s + var(--m) * 140ms); }
+.cd12-i-page li.is-kept .cd12-i-mark { position: absolute; left: -4%; top: 4%; width: 100%; height: 96%; }
+.cd12-i[data-cut] .cd12-i-page .cd12-i-mark path { stroke-dashoffset: 0; transition-duration: 0.45s; transition-delay: 1.9s; }
+
+.cd12-i[data-still] *, .cd12-i[data-still] *::after { transition: none !important; animation: none !important; }
+
+/* phones (the card 4:3, 100 x 75 of --k): the board down the left, two ideas a row, one shot at the right,
+   the page under it; the type set in pixels, so it can be read */
+@media (max-width: 760px) {
+  .cd12-i-fig { left: calc(3 * var(--k)); top: calc(3 * var(--k)); width: calc(58 * var(--k)); height: calc(69 * var(--k)); }
+  .cd12-i-bar { height: 16px; font-size: 7px; }
+  .cd12-i-dots b { width: 5px; }
+  .cd12-i-tab:not(.is-on), .cd12-i-share, .cd12-i-cursor b, .cd12-i-tools, .cd12-i-card em { display: none; }
+  .cd12-i-file { font-size: 7px; padding: 3px 6px; gap: 4px; }
+  .cd12-i-file svg { width: 5px; }
+  .cd12-i-sec { display: none; }
+  .cd12-i-grid { top: calc(10 * var(--k)); left: calc(3 * var(--k)); right: calc(3 * var(--k)); padding: 5px; gap: 5px; grid-template-columns: repeat(2, 1fr); }
+  .cd12-i-card:nth-child(6), .cd12-i-card:nth-child(8) { display: none; }
+  .cd12-i-card { height: calc(14 * var(--k)); padding: 5px; gap: 2px; }
+  .cd12-i-card small { font-size: 6px; }
+  .cd12-i-card p { font-size: 8px; }
+  .cd12-i-cursor svg { width: 8px; }
+  .cd12-i-shot.is-a { left: calc(66 * var(--k)); top: calc(3 * var(--k)); height: calc(46 * var(--k)); }
+  .cd12-i-shot.is-b { display: none; }
+  .cd12-i-page { left: calc(57 * var(--k)); top: calc(44 * var(--k)); width: auto; padding: 6px 8px 8px; font-size: 9px;
+    background-size: 100% 14px; background-position: 0 7px; }
+  .cd12-i-head, .cd12-i-page li { height: 14px; line-height: 14px; }
+  .cd12-i-page ol { padding-left: 10px; }
+}

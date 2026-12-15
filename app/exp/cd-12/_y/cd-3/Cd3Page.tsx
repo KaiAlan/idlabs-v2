@@ -16,9 +16,10 @@ import Cd3Gallery from './Cd3Gallery';
 import Cd3Beats from './Cd3Beats';
 import Cd9Strip from './Cd9Strip';
 import Cd9Meet from './Cd9Meet';
-import Cd10Stack, { Ads, Desk, Edit, OnSet, Room, Table, Wall } from './Cd10Stack';
+import Cd10Stack, { Ads, Edit, OnSet, Room, Table, Wall } from './Cd10Stack';
 import { Aside, Mark } from './Cd10Notes';
 import Cd9Rejects from './Cd9Rejects';
+import Cd12Ideas from './Cd12Ideas';
 import Cd9Mac from './Cd9Mac';
 import Cd9Board from './Cd9Board';
 import Cd9Aha, { ahaGlitch } from './Cd9Aha';
@@ -300,7 +301,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
           cards={[
           // the line over a card and the words beneath it each make sense read alone (2026-12-13, the
           // user: not one sentence split across the card); the doc’s words, reworded only for that
-          { say: <Line n={0} text="You’re rejecting *400+* ideas" note="no, no, no…" />, under: <p>Product and design features, visuals, storyboard ideas and hooks all get cut before you arrive at the 3-4 that the whole launch gets built around.</p>, node: <Desk><Cd9Rejects>{null}</Cd9Rejects></Desk>, hold: 0.55 },
+          { say: <Line n={0} text="You’re rejecting *400+* ideas" note="no, no, no…" />, under: <p>Product and design features, visuals, storyboard ideas and hooks all get cut before you arrive at the 3-4 that the whole launch gets built around.</p>, node: <Cd12Ideas />, hold: 0.55 },
           { say: <Line n={1} text="Ideas are flying around the *room*" note="call Messi?" />, under: <p>Someone says “let’s get Charlie Puth to make a beat live with the product.” Someone else says “what if we got Messi to explain multi-agent AI using a passing move?”</p>, node: <Wall /> },
           { say: <Line n={2} text="You’re on call with the *founder*" note="first tweet!" />, under: <p>The demo link needs to be in the first tweet. Second tweet performs 400% worse.</p>, node: call },
           { say: <Line n={3} text="You find inspiration in *unexpected* places." note="it’s 2am" />, under: <p>{STORY}</p>, node: <Room>{laptop}</Room>, hold: 0.7 },
