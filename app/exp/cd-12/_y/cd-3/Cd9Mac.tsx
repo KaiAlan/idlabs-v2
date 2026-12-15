@@ -22,19 +22,21 @@ type Rect = [number, number, number, number];
 // what the camera frames, from each second on (board units)
 const WALL: Rect = [0, -120, 1860, 1440], FINAL: Rect = [2900, 80, 1400, 1170];
 const SHOTS: [number, Rect][] = [
-  [0, WALL], [3, [10, 90, 1230, 620]], [6, [630, 90, 1230, 620]], [8, [10, 700, 1230, 620]],
-  [11, [1230, 620, 840, 700]], [21.6, [2000, 560, 800, 740]], [25, [1230, 560, 1600, 760]], [26.6, FINAL], [36, [0, -120, 4320, 1450]],
+  // (cd-12, 2026-12-15, the user: the first three ideas crossed from the start, the loop 5s shorter; their
+  // close-ups gone)
+  [0, WALL], [3, [10, 700, 1230, 620]],
+  [6, [1230, 620, 840, 700]], [16.6, [2000, 560, 800, 740]], [20, [1230, 560, 1600, 760]], [21.6, FINAL], [31, [0, -120, 4320, 1450]],
 ];
-const SPEED = 1.7; // how fast the seconds here run: the loop is about 23 real ones (2026-12-12, the user: faster)
-const END = 39.5; // seconds round, the last half going to white
-const STILL = 38; // the moment shown for reduced motion
+const SPEED = 1.7; // how fast the seconds here run: the loop is about 20 real ones (2026-12-12, the user: faster)
+const END = 34.5; // seconds round, the last half going to white
+const STILL = 33; // the moment shown for reduced motion
 
 // the pointer, in the screenshot's pixels
 const POINTER: [number, number, number][] = [
-  [0, 1500, 1180], [2.6, 760, 900], [3.7, 560, 760], [4.9, 1320, 760], [6.6, 1300, 800], [8.7, 560, 720], [9.9, 1330, 740],
-  [11.6, 1690, 1290], [15.4, 1290, 205], [17.4, 1480, 1080], [21.2, 1120, 900], [23.4, 1770, 1190], [26.6, 1640, 1240], [29, 1780, 1330],
+  [0, 1500, 1180], [2.6, 760, 900], [3.7, 560, 720], [4.9, 1330, 740],
+  [6.6, 1690, 1290], [10.4, 1290, 205], [12.4, 1480, 1080], [16.2, 1120, 900], [18.4, 1770, 1190], [21.6, 1640, 1240], [24, 1780, 1330],
 ];
-const CLICKS = [16.4, 20.9];
+const CLICKS = [11.4, 15.9];
 
 const at = (x: number, y: number, w: number, h: number) => ({ '--x': x, '--y': y, '--w': w, '--h': h }) as CSSProperties;
 
@@ -47,7 +49,7 @@ function Idea({ n, title, x, y, on, cut, note, children }: { n: number; title: s
         {cut && <svg className="cd9-m-x" viewBox="0 0 160 90"><path data-at={cut} pathLength={1} d="M22 9C52 28 98 58 139 83" /><path data-at={cut + 0.25} pathLength={1} d="M137 7C102 31 62 57 20 84" /></svg>}
       </div>
       <p className="cd9-m-note">{note}</p>
-      {cut ? <p className="cd9-m-pill cd9-m-in" data-at={cut + 0.4}>Cut</p> : <p className="cd9-m-pill is-close cd9-m-in" data-at={12}>Close</p>}
+      {cut ? <p className="cd9-m-pill cd9-m-in" data-at={cut + 0.4}>Cut</p> : <p className="cd9-m-pill is-close cd9-m-in" data-at={7}>Close</p>}
     </div>
   );
 }
@@ -132,45 +134,45 @@ export default function Cd9Mac({ label }: { label: string }) {
             <div className="cd9-m-world">
               {/* 1. the wall */}
               <p className="cd9-m-title" style={at(20, 8, 1200, 70)}>Wispr Flow. Six ideas on the wall</p>
-              <Idea n={1} title="Recreate this video" x={20} y={100} on={0.4} cut={4} note="Recreate this video.">
+              <Idea n={1} title="Recreate this video" x={20} y={100} on={0.4} cut={-1} note="Recreate this video.">
                 <div className="cd9-m-dark"><svg viewBox="0 0 60 60" className="cd9-m-play"><circle cx="30" cy="30" r="28" /><path d="m25 20 16 10-16 10z" /></svg><small>YouTube reference</small></div>
               </Idea>
-              <Idea n={2} title="Work at the speed of thought" x={635} y={100} on={0.65} cut={5.2} note="They take away the “think” before doing anything legendary.">
+              <Idea n={2} title="Work at the speed of thought" x={635} y={100} on={0.65} cut={-1} note="They take away the “think” before doing anything legendary.">
                 <div className="cd9-m-dark cd9-m-wpm"><p><b>140</b> wpm, speaking</p><i style={{ '--v': 1 } as CSSProperties} /><p><b>40</b> wpm, typing</p><i style={{ '--v': 0.286 } as CSSProperties} /></div>
               </Idea>
-              <Idea n={3} title="Open challenge to Google, Apple" x={1250} y={100} on={0.9} cut={7} note="This could be the opening line.">
+              <Idea n={3} title="Open challenge to Google, Apple" x={1250} y={100} on={0.9} cut={-1} note="This could be the opening line.">
                 <div className="cd9-m-dark"><q>We did what Apple and Google couldn’t do in 15 years.</q></div>
               </Idea>
-              <Idea n={4} title="The history of expression" x={20} y={710} on={1.15} cut={9} note="Cavemen, a scroll, a message on Teams. End with: “Say to slay.”"><Pic src="idea-expression" /></Idea>
-              <Idea n={5} title="Keyboard sounds" x={635} y={710} on={1.4} cut={10.2} note="Keyboard clicks, building into chaos. Then a serene, quiet shot."><Pic src="idea-typing" /></Idea>
+              <Idea n={4} title="The history of expression" x={20} y={710} on={1.15} cut={4} note="Cavemen, a scroll, a message on Teams. End with: “Say to slay.”"><Pic src="idea-expression" /></Idea>
+              <Idea n={5} title="Keyboard sounds" x={635} y={710} on={1.4} cut={5.2} note="Keyboard clicks, building into chaos. Then a serene, quiet shot."><Pic src="idea-typing" /></Idea>
               <Idea n={6} title="Live uncut demo" x={1250} y={710} on={1.65} note="Jubilee-style. One by one they come up and speak in their own way."><Pic src="idea-people" /></Idea>
-              <p className="cd9-m-sticky is-blue cd9-m-in" data-at={12.6} style={at(1796, 1020, 244, 226)}>That could work… but it’s still missing something.</p>
+              <p className="cd9-m-sticky is-blue cd9-m-in" data-at={7.6} style={at(1796, 1020, 244, 226)}>That could work… but it’s still missing something.</p>
 
               {/* 2. the video, pasted */}
-              <div className="cd9-m-card is-ref cd9-m-in" data-at={22} style={at(2080, 640, 680, 572)}>
+              <div className="cd9-m-card is-ref cd9-m-in" data-at={17} style={at(2080, 640, 680, 572)}>
                 <p className="cd9-m-head">Ruchir’s link, 2:14 AM</p>
                 <div className="cd9-m-media"><Pic src="mrbeast" /></div>
                 <p className="cd9-m-link">Last To Take Hand Off Lamborghini, Keeps It</p>
                 <p className="cd9-m-by">MrBeast · 204M views</p>
               </div>
-              <p className="cd9-m-sticky cd9-m-in" data-at={23.6} style={at(2530, 1140, 290, 190)}>What if we park a Porsche in the middle?</p>
+              <p className="cd9-m-sticky cd9-m-in" data-at={18.6} style={at(2530, 1140, 290, 190)}>What if we park a Porsche in the middle?</p>
 
               {/* 3. the two joined */}
               <svg className="cd9-m-wires" viewBox="0 0 4320 1330">
-                <path data-at={25.4} pathLength={1} d="M1840 860C2060 560 2500 420 2880 520" /><path data-at={25.9} pathLength={1} d="m2850 494 32 27-38 18" />
-                <path data-at={25.4} pathLength={1} d="M2760 860C2830 850 2810 760 2880 740" /><path data-at={25.9} pathLength={1} d="m2848 728 34 11-22 28" />
+                <path data-at={20.4} pathLength={1} d="M1840 860C2060 560 2500 420 2880 520" /><path data-at={20.9} pathLength={1} d="m2850 494 32 27-38 18" />
+                <path data-at={20.4} pathLength={1} d="M2760 860C2830 850 2810 760 2880 740" /><path data-at={20.9} pathLength={1} d="m2848 728 34 11-22 28" />
               </svg>
-              <div className="cd9-m-final cd9-m-in" data-at={27} style={at(2920, 190, 1360, 1040)}>
+              <div className="cd9-m-final cd9-m-in" data-at={22} style={at(2920, 190, 1360, 1040)}>
                 <p className="cd9-m-title">Wait. What if we put them together?</p>
                 <div className="cd9-m-sum">
-                  <figure className="cd9-m-in" data-at={27.7}><Pic src="idea-people" /><figcaption>The people</figcaption></figure>
-                  <span className="cd9-m-in" data-at={28.1}>+</span>
-                  <figure className="cd9-m-in" data-at={28.3}><Pic src="mrbeast" /><figcaption>The stakes</figcaption></figure>
+                  <figure className="cd9-m-in" data-at={22.7}><Pic src="idea-people" /><figcaption>The people</figcaption></figure>
+                  <span className="cd9-m-in" data-at={23.1}>+</span>
+                  <figure className="cd9-m-in" data-at={23.3}><Pic src="mrbeast" /><figcaption>The stakes</figcaption></figure>
                 </div>
-                <div className="cd9-m-film cd9-m-in" data-at={29.4}>
+                <div className="cd9-m-film cd9-m-in" data-at={24.4}>
                   <Pic src="idea-porsche" />
                 </div>
-                <p className="cd9-m-launch cd9-m-in" data-at={30.6}>Find six people who think they can beat Wispr Flow. Beat it, and take home a brand new Porsche 911.</p>
+                <p className="cd9-m-launch cd9-m-in" data-at={25.6}>Find six people who think they can beat Wispr Flow. Beat it, and take home a brand new Porsche 911.</p>
                 <i /><i /><i /><i />
               </div>
             </div>
@@ -182,7 +184,7 @@ export default function Cd9Mac({ label }: { label: string }) {
           <i className="cd9-m-panel" style={at(770, 1451, 922, 78)} />
 
           {/* the link, opened */}
-          <div className="cd9-m-yt" data-at={16.8} data-to={21.2}>
+          <div className="cd9-m-yt" data-at={11.8} data-to={16.2}>
             <p className="cd9-m-bar"><i /><i /><i /><span>youtube.com/watch?v=qIsgdOVGA04</span></p>
             <div className="cd9-m-player"><Pic src="mrbeast" /><span>15:08</span></div>
             <p className="cd9-m-video">Last To Take Hand Off Lamborghini, Keeps It<span>MrBeast · 204M views · 5 years ago</span></p>
@@ -191,7 +193,7 @@ export default function Cd9Mac({ label }: { label: string }) {
           <span className="cd9-m-pointer" style={at(1500, 1180, 0, 0)}><svg viewBox="0 0 20 20"><path d="M2 2l6 16 2.5-7L18 8z" /></svg><b>You</b></span>
 
           {/* the notch, opening into the message */}
-          <div className="cd9-m-island" data-at={13.8} data-to={16.8}>
+          <div className="cd9-m-island" data-at={8.8} data-to={11.8}>
             <div className="cd9-m-msg">
               <Slack />
               <p className="cd9-m-said"><span className="cd9-m-from">Ruchir in #launch-wispr<time>2:14 AM</time></span>Do check this out on YouTube<u>youtu.be/qIsgdOVGA04</u></p>
