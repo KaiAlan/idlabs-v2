@@ -218,6 +218,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
         src="/assets/cd5/local/macbook-air-2008.mp4" still="https://i.ytimg.com/vi/ffnspcID1lQ/maxresdefault.jpg"
         label="Steve Jobs unveils the first MacBook Air, 2008"
         line={<p data-reveal="" style={d0(1100, 22)}><T text="Watch Steve Jobs unveil the first MacBook Air." /></p>}
+        aha={<p>We call this the <em>“aha”</em> moment.</p>}
       />
 
       {/* 2. the clients */}
