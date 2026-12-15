@@ -215,7 +215,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
       {/* 1. /exp/cd-12 (2026-12-15, the user): the page opens on a launch, the whole screen, playing on a loop
           under the set's switching on (Cd12Open); its line a caption on it. The headline and its things gone */}
       <Cd12Open
-        src="/assets/cd5/local/macbook-air-2008.mp4" still="https://i.ytimg.com/vi/ffnspcID1lQ/maxresdefault.jpg"
+        src="/assets/cd5/local/macbook-air-2008.mp4" cut="/assets/cd5/local/macbook-air-2008-laptop.png" still="https://i.ytimg.com/vi/ffnspcID1lQ/maxresdefault.jpg"
         label="Steve Jobs unveils the first MacBook Air, 2008"
         line={<p data-reveal="" style={d0(1100, 22)}><T text="Watch Steve Jobs unveil the first MacBook Air." /></p>}
         aha={<p>We call this the <em>“aha”</em> moment.</p>}

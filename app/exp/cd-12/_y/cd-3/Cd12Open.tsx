@@ -1,18 +1,21 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { startStatic } from './cd9-static';
 import './cd12-open.css';
 
 /* The 'aha' at the film's end (2026-12-15, the user): the film doesn't loop by itself. At its last frame (the
    MacBook Air side on, flat on his hand) the set glitches (Cd5Switch's short glitch, 'cd9-glitch') and at its
-   turn the frame is x-rayed as the process's 'aha' (Cd9Aha): black and white and dark, the static over it, the
-   laptop alone in its colour, lit and glowing (its outline in the frame, LAPTOP, on a canvas over the film), a
-   hit and a shine (aha-hit.mp3, from the sfx library: a bass drop and a shine), and the caption "We call this
-   the 'aha' moment." It holds HOLD ms, glitches back, and the film plays from its start: round and round. */
-const HOLD = 2200;
-// the laptop in the last frame, px of the 1920×1080 film: from its left tip along the top to the right, back under
-const LAPTOP: [number, number][] = [[400, 645], [430, 606], [472, 587], [800, 576], [1294, 562], [1331, 577], [1322, 602], [1305, 637], [1110, 671], [600, 694], [506, 690], [420, 663]];
+   turn the frame is x-rayed as the process's 'aha' (Cd9Aha): black and white and dark, the static over it, a
+   vignette round the laptop, and the laptop alone lit: a red and blue split flashing off it, a scan crossing it
+   that leaves it in its colour, a sheen down its length, its glow breathing, the whole frame pushing in on it
+   (cd12-open.css). Its sound: a hit, a whoosh with the scan, a shine with the sheen (aha-hit.mp3, from the sfx
+   library). The caption "We call this the 'aha' moment." It holds HOLD ms, glitches back, and the film plays
+   from its start: round and round. 2026-12-15, the user (the first cut was poor, too short): the laptop is a
+   cutout of the last frame made from its pixels (GrabCut; local only, as the film), placed by LAP. */
+const HOLD = 4600;
+// the cutout's box in the frame, % of the film's width and height
+const LAP = { left: 19.948, top: 51.204, width: 49.896, height: 14.259 };
 const HIT = '/assets/cd12/aha-hit.mp3';
 
 /* /exp/cd-12 (2026-12-15, the user): the page opens on the film, the whole screen: Steve Jobs unveiling the
@@ -26,11 +29,10 @@ const HIT = '/assets/cd12/aha-hit.mp3';
    it, after the visitor's first click or key; till then it plays muted. While it is heard, 'cd11-watch' (true)
    so the set's own sound makes way (Cd5Sound), and back (false) when it stops or goes quiet. */
 
-export default function Cd12Open({ src, still, line, aha, label }: { src: string; still: string; line: ReactNode; aha: ReactNode; label: string }) {
+export default function Cd12Open({ src, still, cut, line, aha, label }: { src: string; still: string; cut: string; line: ReactNode; aha: ReactNode; label: string }) {
   const sec = useRef<HTMLElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const film = useRef<HTMLVideoElement>(null);
-  const lit = useRef<HTMLCanvasElement>(null);
   const noise = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -58,17 +60,10 @@ export default function Cd12Open({ src, still, line, aha, label }: { src: string
       window.dispatchEvent(new CustomEvent('cd9-glitch', { detail: d }));
       if (!d.played) apply();
     };
-    // the laptop alone, cut out of the frame showing, in the film's own pixels (the canvas is fitted as it is)
-    const cut = () => {
-      const c = lit.current!, w = v.videoWidth || 1920, h = v.videoHeight || 1080, k = w / 1920, x = c.getContext('2d')!;
-      c.width = w; c.height = h;
-      x.save(); x.beginPath();
-      LAPTOP.forEach(([a, b], i) => (i ? x.lineTo(a * k, b * k) : x.moveTo(a * k, b * k)));
-      x.closePath(); x.clip(); x.drawImage(v, 0, 0, w, h); x.restore();
-    };
     const enter = () => {
       phase = 'aha';
-      cut();
+      // on its very last frame, the one the cutout is of (a slow machine may have stopped a few frames short)
+      if (v.duration) v.currentTime = v.duration;
       el.dataset.aha = '';
       quiet = noise.current ? startStatic(noise.current, el) : null;
       if (soundOn() && active() && near) { hit.currentTime = 0; hit.play().catch(() => {}); }
@@ -117,11 +112,23 @@ export default function Cd12Open({ src, still, line, aha, label }: { src: string
     <section ref={sec} className="cd3-grid cd12-open" aria-label={label}>
       <div ref={box} className="cd12-open-film" aria-hidden="true">
         <div className="cd12-open-in">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={still} alt="" width={1280} height={720} draggable={false} />
-          <video ref={film} src={src} muted playsInline preload="auto" disablePictureInPicture
-            onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-          <canvas ref={lit} className="cd12-open-lit" />
+          {/* the film's own frame, 16:9, covering the screen: what is placed on it is placed on the film */}
+          <div className="cd12-open-frame">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={still} alt="" width={1280} height={720} draggable={false} />
+            <video ref={film} src={src} muted playsInline preload="auto" disablePictureInPicture
+              onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+            <i className="cd12-open-vig" />
+            <div className="cd12-open-lap" style={{ left: `${LAP.left}%`, top: `${LAP.top}%`, width: `${LAP.width}%`, height: `${LAP.height}%`, '--cut': `url("${cut}")` } as CSSProperties}>
+              {/* eslint-disable @next/next/no-img-element */}
+              <img className="cd12-lap-r" src={cut} alt="" draggable={false} />
+              <img className="cd12-lap-b" src={cut} alt="" draggable={false} />
+              <img className="cd12-lap" src={cut} alt="" draggable={false} onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = 'none'; }} />
+              {/* eslint-enable @next/next/no-img-element */}
+              <i className="cd12-lap-sheen" />
+              <i className="cd12-lap-scan" />
+            </div>
+          </div>
         </div>
         <canvas ref={noise} className="cd12-open-noise" />
       </div>
