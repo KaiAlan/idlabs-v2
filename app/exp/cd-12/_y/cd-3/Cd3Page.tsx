@@ -244,7 +244,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
             fixed={noteApart ? 'grid' : undefined}
             clips={noteApart ? CLIPS_BTS : CLIPS}
             head={
-              <p className="cd3-lead" data-reveal="" style={d0(0, 22)} data-p="0.8 0.3">
+              <p className="cd3-lead" data-reveal="" style={d0(120, 48)} data-p="0.8 0.3">
                 <T text="We’re the only company in the world" pics={cp} />{' '}
                 <T text="with the ability and track record to" from={7} />{' '}
                 <T text="guarantee" from={14} /><br className="cd12-br" />{' '}

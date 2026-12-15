@@ -45,11 +45,12 @@ export const stage = { rest: () => {}, draw: () => {} };
    (block). Also for /exp/cd-5's process lines (Cd3Beats). */
 export const clear = (el: HTMLElement) => { for (const k of ['opacity', 'visibility', 'translate', 'transform', 'filter']) el.style.removeProperty(k); };
 export const clearPart = (el: HTMLElement) => { el.style.removeProperty('opacity'); el.style.removeProperty('translate'); };
-export const wave = (list: HTMLElement[], e: number, x: number) => list.forEach((part, i) => {
+// k: the distances' scale (/exp/cd-12: the claim's, by its type size against the 48px they were set for)
+export const wave = (list: HTMLElement[], e: number, x: number, k = 1) => list.forEach((part, i) => {
   if (e >= 1 && x <= 0) { clearPart(part); return; }
   const a = easeOut(piece(e, i, list.length)), b = easeIn(piece(x, i, list.length));
   part.style.opacity = (a * (1 - b)).toFixed(3);
-  part.style.translate = `0 ${(RISE * (1 - a) - LIFT * b).toFixed(1)}px`;
+  part.style.translate = `0 ${((RISE * (1 - a) - LIFT * b) * k).toFixed(1)}px`;
 });
 export const block = (el: HTMLElement, e: number, x: number, drift: number, blur = BLUR) => {
   if (x > 0.998) x = 1; // a stage's last block ends a hair short of it (its run is 1 + OUT screens), blurred for good
@@ -89,11 +90,12 @@ export default function Cd3Stage() {
     // stage to match: 1 + RUN screens)
     stages.forEach(({ root, RUN }) => root.style.setProperty('--cd3-run', String(RUN)));
     // the claim is mounted anew with each gallery version
-    let claim: HTMLElement | null = null, claimParts: HTMLElement[] = [];
+    let claim: HTMLElement | null = null, claimParts: HTMLElement[] = [], claimK = 1;
     const findClaim = () => {
-      if (claim?.isConnected) return;
+      if (claim?.isConnected && claimK) return;
       claim = work.querySelector<HTMLElement>('.cd3-reel-head .cd3-lead');
       claimParts = claim ? [...claim.querySelectorAll<HTMLElement>(PARTS)] : [];
+      claimK = claim ? Math.min(1, parseFloat(getComputedStyle(claim).fontSize) / 48) : 1;
     };
 
     const solo = () => !!work.querySelector('.cd3-solo[data-on]:not([data-off])');
@@ -134,12 +136,14 @@ export default function Cd3Stage() {
       findClaim();
       const at = -work.getBoundingClientRect().top / H, l = clamp(at / LEAD);
       const s = solo() ? clamp((at - LEAD) / SOLO) : 0, x = clamp(s / 0.5); // the claim going out again
-      const e = clamp(l / CLAIM);
+      /* /exp/cd-12 (2026-12-15, the user: it came in too fast): over the whole way to its stop, from once the
+         clients have mostly gone, not its first three quarters (CLAIM), the glide being quickest at its start */
+      const e = clamp((l - 0.15) / 0.85);
       work.toggleAttribute('data-here', e > 0.85);
       work.style.setProperty('--gl', easeOut(solo() ? clamp((s - 0.35) / 0.6) : clamp((l - CLIPS_AT) / (1 - CLIPS_AT))).toFixed(3));
       if (!claim) return;
       block(claim, e, x, 0.5 * DRIFT * (1 - easeOut(e)) - DRIFT * s);
-      wave(claimParts, e, x);
+      wave(claimParts, e, x, claimK);
       claim.style.pointerEvents = x > 0.15 ? 'none' : '';
       claim.style.setProperty('--p', clamp((l - 0.5) / 0.5).toFixed(4));
     };
@@ -152,6 +156,7 @@ export default function Cd3Stage() {
 
     // on where both blocks fit the screen (measured as staged); the gallery re-lays itself out on a change
     const fit = () => {
+      claimK = 0; // (the claim measured again: its type size goes with the screen's)
       const was = staged();
       rest();
       html.classList.add('cd3-staged');
@@ -204,7 +209,11 @@ export default function Cd3Stage() {
       const done = () => { if (id !== playing) return; playing = 0; lastY = window.scrollY; gateAt = performance.now(); };
       gate = true; gateAt = Infinity;
       // a short way left takes less time
-      const duration = GLIDE * Math.max(0.45, Math.min(1.2, Math.abs(to - from) / window.innerHeight));
+      let duration = GLIDE * Math.max(0.45, Math.min(1.2, Math.abs(to - from) / window.innerHeight));
+      /* /exp/cd-12 (2026-12-15, the user: the claim came in too fast): the glide onto the claim's stop, and back up off
+         it, 1.7 times as long: its words come in with the scroll, so over the whole of it */
+      const claimAt = Math.round(work.getBoundingClientRect().top + window.scrollY + LEAD * window.innerHeight);
+      if (Math.abs(to - claimAt) <= NEAR || (to < from && Math.abs(from - claimAt) <= NEAR)) duration *= 1.7;
       // never left locked, should the glide be cut short without completing
       window.setTimeout(() => { if (alive && id === playing) { done(); later(); } }, duration * 1000 + 400);
       if (l) { l.scrollTo(to, { duration, easing: ease, lock: true, force: true, onComplete: done }); return; }
