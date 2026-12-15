@@ -31,6 +31,16 @@ const REJECTS: [string, string][] = [
   [`${LF}cartesia-fundraise-model-launch-2.webp`, 'A number on a slide'],
 ];
 
+// the toolbar's tools: move, frame, shape, pen, text, comment
+const TOOLS = [
+  'M4 2.5v10l3-3 2 4.5 1.6-.7-2-4.4H13z',
+  'M5 2v12M11 2v12M2 5h12M2 11h12',
+  'M3 3h10v10H3z',
+  'M8 2 4 9l4 5 4-5zM8 2v6',
+  'M3 3.5h10M8 3.5V13',
+  'M3 3h10v7H7l-3 3v-3H3z',
+];
+
 export default function Cd12Ideas() {
   const root = useRef<HTMLDivElement>(null);
 
@@ -49,12 +59,31 @@ export default function Cd12Ideas() {
       aria-label="A Figma board of launch ideas, hand-annotated: references, four thumbnails crossed out, one idea circled; around it, the creative director drawing at a table">
       {/* the Figma screen */}
       <div className="cd12-i-fig cd12-i-piece" style={{ '--n': 0 } as CSSProperties}>
+        {/* the toolbar: the window's dots, the tools (move on), the file, who's in it, share, zoom */}
         <div className="cd12-i-bar">
           <i className="cd12-i-dots"><b /><b /><b /></i>
-          <span className="cd12-i-tab">Wispr Flow — Launch</span>
-          <span className="cd12-i-tab is-on">Hooks, round 3</span>
+          <span className="cd12-i-tools">
+            {TOOLS.map((d, k) => <svg key={k} className={k === 0 ? 'is-on' : ''} viewBox="0 0 16 16" aria-hidden="true"><path d={d} /></svg>)}
+          </span>
+          <span className="cd12-i-file"><span>Wispr Flow — Launch /</span> Hooks, round 3</span>
+          <span className="cd12-i-who"><b style={{ '--c': '#f24e1e' } as CSSProperties}>A</b><b style={{ '--c': '#a259ff' } as CSSProperties}>J</b><b style={{ '--c': '#14ae5c' } as CSSProperties}>M</b></span>
+          <span className="cd12-i-share">Share</span>
           <span className="cd12-i-zoom">42%</span>
         </div>
+
+        {/* the layers, the board's frame selected */}
+        <div className="cd12-i-side is-layers">
+          <p className="cd12-i-head">Layers</p>
+          <ul>
+            <li className="is-on"><i>#</i>Hooks, round 3</li>
+            {['The founder’s story', 'Rejects', 'Sales call 3', 'Stickies', 'Questions'].map((t) => <li key={t} className="is-in"><i>▢</i>{t}</li>)}
+            {['Hooks, round 2', 'Hooks, round 1', 'Storyboard v2', 'Moodboard'].map((t) => <li key={t}><i>#</i>{t}</li>)}
+          </ul>
+        </div>
+
+        <div className="cd12-i-canvas">
+          <div className="cd12-i-sel">
+            <span className="cd12-i-name">Hooks, round 3</span>
         <div className="cd12-i-board">
           <p className="cd12-i-title">Exploring hooks : <em>Wispr Flow</em></p>
 
@@ -116,6 +145,23 @@ export default function Cd12Ideas() {
             <path className="is-keep" d="M556 174c94-7 196-5 284 3 7 58 5 116-3 181-100 7-202 5-306-3-6-60-4-122 4-179 34-3 72-4 114-3" pathLength={1} />
             <path className="is-keep is-late" d="M890 204c-10 28-28 44-56 48m14-12-14 12 16 4" pathLength={1} />
           </svg>
+        </div>
+            <i className="cd12-i-h is-tl" /><i className="cd12-i-h is-tr" /><i className="cd12-i-h is-bl" /><i className="cd12-i-h is-br" />
+            <span className="cd12-i-size">1920 × 960</span>
+          </div>
+        </div>
+
+        {/* the design panel, for the frame */}
+        <div className="cd12-i-side is-props">
+          <p className="cd12-i-tabs"><span className="is-on">Design</span><span>Prototype</span></p>
+          <p className="cd12-i-head">Frame</p>
+          <p className="cd12-i-row"><span><i>X</i>0</span><span><i>Y</i>0</span></p>
+          <p className="cd12-i-row"><span><i>W</i>1920</span><span><i>H</i>960</span></p>
+          <p className="cd12-i-head">Fill</p>
+          <p className="cd12-i-row"><span className="is-fill"><b />FBFBF9</span><span>100%</span></p>
+          <p className="cd12-i-head">Stroke <em>+</em></p>
+          <p className="cd12-i-head">Effects <em>+</em></p>
+          <p className="cd12-i-head">Export <em>+</em></p>
         </div>
       </div>
 

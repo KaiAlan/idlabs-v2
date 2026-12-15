@@ -1,7 +1,7 @@
 /* /exp/cd-12: the first card (Cd12Ideas). --k: a hundredth of the card's width (the card 100 x 56.25 of them);
    --b: a thousandth of the board's. Black, the board white, the pencil a soft black; the sticky notes' yellow
    the only colour. No shadows (2026-12-12, the user). */
-.cd12-i { --k: calc(var(--cw) / 100); --fw: 66; --b: calc(var(--k) * var(--fw) / 1000); --ink: #2b2b2b; position: absolute; inset: 0; background: #000; overflow: hidden; font-family: var(--sans); }
+.cd12-i { --k: calc(var(--cw) / 100); --fw: 78; --pw: 8.4; --bw: 56; --b: calc(var(--k) * var(--bw) / 1000); --ink: #2b2b2b; position: absolute; inset: 0; background: #000; overflow: hidden; font-family: var(--sans); }
 /* no frame round this card (2026-12-15, the user): its pieces straight on the page's dark, until the deck is
    dealt out into the board, where it is a card like the rest */
 .cd10:not([data-dealt]) .cd10-card:has(> .cd12-i) { background: none; border-radius: 0; overflow: visible; }
@@ -13,15 +13,55 @@
 .cd12-i-piece { opacity: 0; translate: 0 calc(1.2 * var(--k)); transition: opacity 0.5s, translate 0.8s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: calc(var(--n) * 120ms); }
 .cd12-i[data-in] .cd12-i-piece { opacity: 1; translate: 0 0; }
 
-/* the Figma screen, as the laptop's: the dark chrome over the canvas */
-.cd12-i-fig { position: absolute; left: calc(17 * var(--k)); top: calc(8.6 * var(--k)); width: calc(var(--fw) * var(--k)); border-radius: calc(0.6 * var(--k)); overflow: hidden; background: #2c2c2c; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); }
-.cd12-i-bar { height: calc(2.4 * var(--k)); display: flex; align-items: center; gap: calc(0.3 * var(--k)); padding-inline: calc(0.9 * var(--k)); font-size: calc(0.7 * var(--k)); color: #a8a8a8; }
-.cd12-i-dots { display: flex; gap: calc(0.38 * var(--k)); margin-right: calc(1 * var(--k)); }
-.cd12-i-dots b { width: calc(0.66 * var(--k)); aspect-ratio: 1; border-radius: 50%; background: #ff5f57; }
+/* the Figma screen (2026-12-15, the user: "can be much better"): the app as it is, dark: a toolbar, the
+   layers at the left, the design panel at the right, the canvas between with the board on it as the selected
+   frame (its name over it, the blue outline and handles, its size under it) */
+.cd12-i-fig { --ui: calc(0.62 * var(--k)); position: absolute; left: calc((100 - var(--fw)) / 2 * var(--k)); top: calc(7.4 * var(--k)); width: calc(var(--fw) * var(--k));
+  display: grid; grid-template-columns: calc(var(--pw) * var(--k)) 1fr calc(var(--pw) * var(--k)); grid-template-rows: auto 1fr;
+  border-radius: calc(0.6 * var(--k)); overflow: hidden; background: #2c2c2c; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+  font: 400 var(--ui)/1.2 var(--sans); color: #e6e6e6; }
+.cd12-i-bar { grid-column: 1 / -1; height: calc(2.5 * var(--k)); display: flex; align-items: center; gap: calc(0.5 * var(--k)); padding-inline: calc(0.8 * var(--k)); border-bottom: 1px solid rgb(255 255 255 / 0.08); white-space: nowrap; }
+.cd12-i-dots { display: flex; gap: calc(0.36 * var(--k)); margin-right: calc(0.5 * var(--k)); }
+.cd12-i-dots b { width: calc(0.62 * var(--k)); aspect-ratio: 1; border-radius: 50%; background: #ff5f57; }
 .cd12-i-dots b + b { background: #febc2e; } .cd12-i-dots b + b + b { background: #28c840; }
-.cd12-i-tab { padding: calc(0.4 * var(--k)) calc(0.9 * var(--k)); border-radius: calc(0.3 * var(--k)); white-space: nowrap; }
-.cd12-i-tab.is-on { background: #3a3a3a; color: #f0f0f0; }
-.cd12-i-zoom { margin-left: auto; }
+.cd12-i-tools { display: flex; gap: calc(0.15 * var(--k)); }
+.cd12-i-tools svg { width: calc(1.55 * var(--k)); height: calc(1.55 * var(--k)); padding: calc(0.38 * var(--k)); border-radius: calc(0.25 * var(--k)); fill: none; stroke: #d8d8d8; stroke-width: 1.2; stroke-linejoin: round; }
+.cd12-i-tools svg.is-on { background: #0d99ff; stroke: #fff; }
+.cd12-i-file { flex: 1; text-align: center; color: #f2f2f2; }
+.cd12-i-file span { color: #9a9a9a; }
+.cd12-i-who { display: flex; }
+.cd12-i-who b { width: calc(1.35 * var(--k)); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--c); border: 1.5px solid #2c2c2c; margin-left: calc(-0.3 * var(--k)); font-weight: 500; font-size: calc(0.56 * var(--k)); color: #fff; }
+.cd12-i-share { padding: calc(0.3 * var(--k)) calc(0.75 * var(--k)); border-radius: calc(0.3 * var(--k)); background: #0d99ff; color: #fff; font-weight: 500; }
+.cd12-i-zoom { color: #c4c4c4; }
+
+/* the panels */
+.cd12-i-side { padding: calc(0.7 * var(--k)) calc(0.7 * var(--k)); overflow: hidden; white-space: nowrap; }
+.cd12-i-side.is-layers { border-right: 1px solid rgb(255 255 255 / 0.08); }
+.cd12-i-side.is-props { border-left: 1px solid rgb(255 255 255 / 0.08); }
+.cd12-i-head { display: flex; justify-content: space-between; margin: calc(0.4 * var(--k)) 0 calc(0.5 * var(--k)) !important; font-weight: 500; color: #f2f2f2; }
+.cd12-i-head em { font-style: normal; color: #9a9a9a; }
+.cd12-i-side ul { padding: 0; list-style: none; }
+.cd12-i-side li { display: flex; align-items: center; gap: calc(0.45 * var(--k)); padding: calc(0.32 * var(--k)) calc(0.4 * var(--k)); border-radius: calc(0.2 * var(--k)); color: #c8c8c8; overflow: hidden; text-overflow: ellipsis; }
+.cd12-i-side li i { font-style: normal; width: calc(0.7 * var(--k)); color: #8c8c8c; text-align: center; }
+.cd12-i-side li.is-on { background: rgb(13 153 255 / 0.28); color: #fff; }
+.cd12-i-side li.is-on i { color: #7cc4ff; }
+.cd12-i-side li.is-in { padding-left: calc(1.4 * var(--k)); background: rgb(13 153 255 / 0.1); border-radius: 0; }
+.cd12-i-tabs { display: flex; gap: calc(0.9 * var(--k)); padding-bottom: calc(0.55 * var(--k)); margin-bottom: calc(0.4 * var(--k)) !important; border-bottom: 1px solid rgb(255 255 255 / 0.08); color: #9a9a9a; }
+.cd12-i-tabs .is-on { color: #f2f2f2; font-weight: 500; }
+.cd12-i-side.is-props .cd12-i-head { margin-top: calc(0.9 * var(--k)) !important; }
+.cd12-i-row { display: grid; grid-template-columns: 1fr 1fr; gap: calc(0.35 * var(--k)); margin-bottom: calc(0.35 * var(--k)) !important; }
+.cd12-i-row span { display: flex; align-items: center; gap: calc(0.4 * var(--k)); padding: calc(0.3 * var(--k)) calc(0.4 * var(--k)); border-radius: calc(0.2 * var(--k)); background: #383838; }
+.cd12-i-row i { font-style: normal; color: #8c8c8c; }
+.cd12-i-row .is-fill b { width: calc(0.7 * var(--k)); aspect-ratio: 1; border-radius: 2px; background: #fbfbf9; }
+
+/* the canvas, the board on it selected */
+.cd12-i-canvas { display: flex; justify-content: center; padding: calc(2.4 * var(--k)) 0 calc(2.6 * var(--k)); background: #1e1e1e; }
+.cd12-i-sel { position: relative; width: calc(var(--bw) * var(--k)); outline: 1px solid #0d99ff; }
+.cd12-i-name { position: absolute; left: 0; bottom: calc(100% + 0.35 * var(--k)); color: #0d99ff; }
+.cd12-i-h { position: absolute; z-index: 1; width: calc(0.5 * var(--k)); aspect-ratio: 1; background: #fff; border: 1px solid #0d99ff; translate: -50% -50%; }
+.cd12-i-h.is-tl { left: 0; top: 0; } .cd12-i-h.is-tr { left: 100%; top: 0; }
+.cd12-i-h.is-bl { left: 0; top: 100%; } .cd12-i-h.is-br { left: 100%; top: 100%; }
+.cd12-i-size { position: absolute; left: 50%; top: calc(100% + 0.55 * var(--k)); translate: -50% 0; padding: calc(0.12 * var(--k)) calc(0.4 * var(--k)); border-radius: calc(0.2 * var(--k)); background: #0d99ff; color: #fff; font-size: calc(0.56 * var(--k)); }
 
 /* the board: paper white, everything placed in its units */
 .cd12-i-board { position: relative; aspect-ratio: 2; background: #fbfbf9; color: var(--ink); overflow: hidden; }
@@ -32,31 +72,32 @@
 .cd12-i-at > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cd12-i-at.is-grey > img { filter: grayscale(1) contrast(1.05); }
 
-.cd12-i-title { position: absolute; left: 0; right: 0; top: calc(14 * var(--b)); text-align: center; font: 400 calc(32 * var(--b))/1 'Nothing You Could Do', cursive; letter-spacing: 0.04em; text-transform: uppercase; }
+.cd12-i-title { position: absolute; left: 0; right: 0; top: calc(14 * var(--b)); text-align: center; font: 400 calc(34 * var(--b))/1 'Nothing You Could Do', cursive; letter-spacing: 0.04em; text-transform: uppercase; }
 .cd12-i-title em { font-style: normal; text-transform: none; letter-spacing: 0; }
-.cd12-i-hand { width: calc(var(--w, 300) * var(--b)); font: 400 calc(13 * var(--b))/1.35 'Nothing You Could Do', cursive; }
-.cd12-i-hand.is-head { font-size: calc(22 * var(--b)); }
+.cd12-i-hand { width: calc(var(--w, 300) * var(--b)); font: 400 calc(14 * var(--b))/1.35 'Nothing You Could Do', cursive; }
+.cd12-i-hand.is-head { font-size: calc(24 * var(--b)); }
 .cd12-i-hand.is-box { padding: calc(6 * var(--b)) calc(8 * var(--b)); border: 1px solid var(--ink); }
-.cd12-i-hand.is-small { font-size: calc(11.5 * var(--b)); }
+.cd12-i-hand.is-small { font-size: calc(12.5 * var(--b)); }
 .cd12-i-hand.is-caps { text-transform: uppercase; letter-spacing: 0.06em; font-size: calc(11 * var(--b)); }
 .cd12-i-hand u { text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 
 /* the rejects: frames as a player's thumbnails, a title under each */
 .cd12-i-thumb { display: flex; flex-direction: column; background: #ecebe7; color: #3a3a3a; }
 .cd12-i-thumb > img { height: 74%; flex: none; }
-.cd12-i-thumb span { padding: calc(5 * var(--b)); font-size: calc(7.5 * var(--b)); line-height: 1.25; }
+.cd12-i-thumb span { padding: calc(5 * var(--b)); font-size: calc(8.5 * var(--b)); line-height: 1.25; }
 /* the keeper: big, dark, its title under it */
 .cd12-i-keep { background: #111; }
 .cd12-i-keep > img { filter: grayscale(0.2); }
 .cd12-i-keep p { position: absolute; left: 0; top: calc(100% + 16 * var(--b)); width: 120%; font-size: calc(11 * var(--b)); line-height: 1.2; color: #1e1e1e; }
-.cd12-i-meta { font-size: calc(8.5 * var(--b)); color: #8a8a8a; }
+.cd12-i-meta { font-size: calc(9.5 * var(--b)); color: #8a8a8a; }
 
 /* sticky notes, two stacked */
-.cd12-i-sticky { padding: calc(8 * var(--b)); background: #efe3a6; font: 400 calc(9.5 * var(--b))/1.35 'Nothing You Could Do', cursive; text-transform: uppercase; letter-spacing: 0.04em; }
+.cd12-i-sticky { padding: calc(8 * var(--b)); background: #efe3a6; font: 400 calc(10.5 * var(--b))/1.35 'Nothing You Could Do', cursive; text-transform: uppercase; letter-spacing: 0.04em; }
 .cd12-i-sticky.is-back { background: #e6d896; }
+.cd12-i-sticky.is-back p { visibility: hidden; } /* under the front one, so only its paper shows */
 .cd12-i-sticky ul { margin-top: calc(4 * var(--b)); padding-left: calc(10 * var(--b)); list-style: '• '; }
 
-.cd12-i-asks { position: absolute; left: calc(535 * var(--b)); top: calc(418 * var(--b)); padding: 0; list-style: none; font: 400 calc(12 * var(--b))/1.45 'Nothing You Could Do', cursive; }
+.cd12-i-asks { position: absolute; left: calc(535 * var(--b)); top: calc(418 * var(--b)); padding: 0; list-style: none; font: 400 calc(13.5 * var(--b))/1.45 'Nothing You Could Do', cursive; }
 .cd12-i-asks li::before { content: '– '; }
 
 /* the pencil: notes drawn as the board fills, the crosses and the circle as the line gets there */
@@ -76,19 +117,22 @@
 
 /* the creative director: a tall shot over the screen's left edge, a 4:5 one over its foot at the right */
 .cd12-i-shot { position: absolute; z-index: 2; display: block; object-fit: cover; }
-.cd12-i-shot.is-a { left: calc(8.8 * var(--k)); top: calc(14.5 * var(--k)); width: calc(14.3 * var(--k)); aspect-ratio: 9 / 16; }
-.cd12-i-shot.is-b { left: calc(74.9 * var(--k)); top: calc(28.4 * var(--k)); width: calc(17.5 * var(--k)); aspect-ratio: 4 / 5; }
+.cd12-i-shot.is-a { left: calc(4.2 * var(--k)); top: calc(17 * var(--k)); width: calc(14.3 * var(--k)); aspect-ratio: 9 / 16; }
+.cd12-i-shot.is-b { left: calc(79 * var(--k)); top: calc(30 * var(--k)); width: calc(17.5 * var(--k)); aspect-ratio: 4 / 5; }
 
 .cd12-i[data-still] *, .cd12-i[data-still] *::before { transition: none !important; }
 
 /* phones (the card 4:3, 100 x 75 of --k): the screen wider, the shots smaller at its corners */
 @media (max-width: 760px) {
-  .cd12-i { --fw: 90; }
+  .cd12-i { --fw: 90; --pw: 0; --bw: 86; }
+  .cd12-i-side, .cd12-i-tools, .cd12-i-who, .cd12-i-file span, .cd12-i-name, .cd12-i-size, .cd12-i-h { display: none; }
+  .cd12-i-canvas { padding: calc(2 * var(--k)) 0; }
+  .cd12-i-fig { font-size: 7px; grid-template-columns: 1fr; }
   .cd10:not([data-dealt]) .cd12-i { scale: 1; }
   .cd12-i-fig { left: calc(5 * var(--k)); top: calc(7 * var(--k)); }
-  .cd12-i-bar { height: 16px; font-size: 7px; }
+  .cd12-i-bar { height: 16px; }
   .cd12-i-dots b { width: 5px; }
-  .cd12-i-tab:not(.is-on) { display: none; }
+  .cd12-i-share { padding: 1px 5px; }
   .cd12-i-shot.is-a { left: calc(2 * var(--k)); top: calc(38 * var(--k)); width: calc(17 * var(--k)); }
   .cd12-i-shot.is-b { left: calc(74 * var(--k)); top: calc(46 * var(--k)); width: calc(22 * var(--k)); }
 }
