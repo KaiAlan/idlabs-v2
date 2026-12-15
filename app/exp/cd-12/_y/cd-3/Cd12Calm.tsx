@@ -18,7 +18,7 @@ export default function Cd12Calm() {
        the page for a moment, the grain and the tracking band crackling with it (Cd5Tv reads __tvBurst), the hiss
        swelling (Cd5Sound, 'cd12-burst'); the change itself at its height. Dark specks over the white, light ones
        over the dark. A change asked for during one is played at its height, or right after it. */
-    const DUR = 720, TURN = 0.42;
+    const DUR = 460, TURN = 0.5; // (2026-12-16, the user: quicker and smoother, fewer dark specks)
     const cv = document.createElement('canvas');
     cv.className = 'cd12-burst';
     cv.setAttribute('aria-hidden', 'true');
@@ -37,8 +37,8 @@ export default function Cd12Calm() {
       for (let y = 0, i = 0; y < cv.height; y++) {
         const row = 0.75 + Math.random() * 0.5; // rows a little uneven, as a tube's
         for (let x = 0; x < cv.width; x++, i++) {
-          const r = Math.random() ** 3 * row * k;
-          const v = dark ? Math.min(255, (r * 255) | 0) : Math.max(0, 255 - ((r * 230) | 0));
+          const r = Math.random() ** 4 * row * k;
+          const v = dark ? Math.min(255, (r * 220) | 0) : Math.max(0, 255 - ((r * 150) | 0));
           px[i] = 0xff000000 | (v << 16) | (v << 8) | v;
         }
       }
@@ -48,12 +48,12 @@ export default function Cd12Calm() {
       const t = (now - t0) / DUR;
       if (!done && t >= TURN && want !== null) { root.toggleAttribute('data-tv-calm', want); done = true; want = null; }
       if (t >= 1) { cv.style.display = 'none'; w.__tvBurst = 0; t0 = 0; braf = 0; kick(); return; }
-      const env = t < 0.3 ? Math.sin((t / 0.3) * Math.PI / 2) : t < 0.5 ? 1 : Math.cos(((t - 0.5) / 0.5) * Math.PI / 2) ** 1.5;
+      const env = Math.sin(Math.PI * t) ** 2; // in and out in one smooth swell, no hold
       w.__tvBurst = env;
       const dark = 'cd10Dark' in root.dataset;
       cv.dataset.dark = dark ? '1' : '';
       snow(dark, 0.6 + 0.4 * env);
-      cv.style.opacity = ((dark ? 0.5 : 0.62) * env * (0.85 + Math.random() * 0.3)).toFixed(3);
+      cv.style.opacity = ((dark ? 0.42 : 0.45) * env * (0.92 + Math.random() * 0.16)).toFixed(3);
       braf = requestAnimationFrame(burst);
     };
     const ask = (calm: boolean) => {
