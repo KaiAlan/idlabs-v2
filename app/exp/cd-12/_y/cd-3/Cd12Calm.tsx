@@ -6,24 +6,64 @@ import { useEffect } from 'react';
    as ever elsewhere. Quiet from the claim and the gallery until "Our Creative Process"; as ever through the
    process and the deck; quiet again once the deck is dealt out into its board, through the two years, the
    videos and the founders' note; as ever from Join. Sets html[data-tv-calm], which the set's picture (Cd5Tv),
-   its hiss (Cd5Sound) and the deck's static (cd10-stack.css) ease down to, through a short glitch. Read from where things are on
+   its hiss (Cd5Sound) and the deck's static (cd10-stack.css) ease down to, through a burst of its hiss. Read from where things are on
    the screen, every scroll. */
 export default function Cd12Calm() {
   useEffect(() => {
     const root = document.documentElement;
     let raf = 0;
     const top = (s: string) => document.querySelector(s)?.getBoundingClientRect().top ?? Infinity;
-    /* the change through the set's short glitch (Cd5Switch, 'cd9-glitch'; 2026-12-15, the user: as an old set's
-       signal drops and comes back, not out of nowhere), in the page's white where it is white and black where
-       it is dark; the change itself at the glitch's turn. Asked again shortly if the set is mid-glitch */
-    let want: boolean | null = null, retry = 0, first = true;
+    /* the change through a burst of the set's own hiss (2026-12-15, the user: not the torn strips, the base kind of
+       glitch, as an old set's signal fades into snow and comes back), on the wall clock: the snow thickening over
+       the page for a moment, the grain and the tracking band crackling with it (Cd5Tv reads __tvBurst), the hiss
+       swelling (Cd5Sound, 'cd12-burst'); the change itself at its height. Dark specks over the white, light ones
+       over the dark. A change asked for during one is played at its height, or right after it. */
+    const DUR = 720, TURN = 0.42;
+    const cv = document.createElement('canvas');
+    cv.className = 'cd12-burst';
+    cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    const g = cv.getContext('2d')!;
+    let img = g.createImageData(1, 1), px = new Uint32Array(img.data.buffer);
+    const fit = () => {
+      cv.width = Math.ceil(window.innerWidth / 3); cv.height = Math.ceil(window.innerHeight / 3);
+      img = g.createImageData(cv.width, cv.height); px = new Uint32Array(img.data.buffer);
+    };
+    fit();
+    const w = window as unknown as { __tvBurst?: number };
+    let want: boolean | null = null, first = true, t0 = 0, done = false, braf = 0;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const snow = (dark: boolean, k: number) => {
+      for (let y = 0, i = 0; y < cv.height; y++) {
+        const row = 0.75 + Math.random() * 0.5; // rows a little uneven, as a tube's
+        for (let x = 0; x < cv.width; x++, i++) {
+          const r = Math.random() ** 3 * row * k;
+          const v = dark ? Math.min(255, (r * 255) | 0) : Math.max(0, 255 - ((r * 230) | 0));
+          px[i] = 0xff000000 | (v << 16) | (v << 8) | v;
+        }
+      }
+      g.putImageData(img, 0, 0);
+    };
+    const burst = (now: number) => {
+      const t = (now - t0) / DUR;
+      if (!done && t >= TURN && want !== null) { root.toggleAttribute('data-tv-calm', want); done = true; want = null; }
+      if (t >= 1) { cv.style.display = 'none'; w.__tvBurst = 0; t0 = 0; braf = 0; kick(); return; }
+      const env = t < 0.3 ? Math.sin((t / 0.3) * Math.PI / 2) : t < 0.5 ? 1 : Math.cos(((t - 0.5) / 0.5) * Math.PI / 2) ** 1.5;
+      w.__tvBurst = env;
+      const dark = 'cd10Dark' in root.dataset;
+      cv.dataset.dark = dark ? '1' : '';
+      snow(dark, 0.6 + 0.4 * env);
+      cv.style.opacity = ((dark ? 0.5 : 0.62) * env * (0.85 + Math.random() * 0.3)).toFixed(3);
+      braf = requestAnimationFrame(burst);
+    };
     const ask = (calm: boolean) => {
-      if (want === calm) return;
       want = calm;
-      window.clearTimeout(retry);
-      const d = { apply: () => { root.toggleAttribute('data-tv-calm', calm); want = null; }, played: false, short: true, light: !('cd10Dark' in root.dataset) };
-      window.dispatchEvent(new CustomEvent('cd9-glitch', { detail: d }));
-      if (!d.played) { want = null; retry = window.setTimeout(kick, 150); }
+      if (t0) return; // one on: changed at its height, or looked at again after it
+      if (still) { root.toggleAttribute('data-tv-calm', calm); want = null; return; }
+      t0 = performance.now(); done = false;
+      cv.style.display = 'block';
+      window.dispatchEvent(new CustomEvent('cd12-burst', { detail: { ms: DUR } }));
+      braf = requestAnimationFrame(burst);
     };
     const check = () => {
       raf = 0;
@@ -45,9 +85,10 @@ export default function Cd12Calm() {
     first = false;
     window.addEventListener('scroll', kick, { passive: true });
     window.addEventListener('resize', kick);
+    window.addEventListener('resize', fit);
     // the deck deals itself out on its own frames, after the scroll: looked at again a little later too
     const slow = window.setInterval(kick, 400);
-    return () => { cancelAnimationFrame(raf); window.clearTimeout(retry); window.clearInterval(slow); window.removeEventListener('scroll', kick); window.removeEventListener('resize', kick); root.removeAttribute('data-tv-calm'); };
+    return () => { cancelAnimationFrame(raf); cancelAnimationFrame(braf); cv.remove(); w.__tvBurst = 0; window.removeEventListener('resize', fit); window.clearInterval(slow); window.removeEventListener('scroll', kick); window.removeEventListener('resize', kick); root.removeAttribute('data-tv-calm'); };
   }, []);
   return null;
 }

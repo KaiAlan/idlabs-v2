@@ -292,7 +292,9 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
          grain and the tracking band faint, no crackle, no torn strips, the roll's tear a hair; eased in and out */
       cz += (('tvCalm' in root.dataset ? 1 : 0) - cz) * 0.04;
       const lv = level(now);
-      crack = Math.min(1, Math.max(0, (lv - 1.15) / 1.2)) * (1 - 0.9 * cz);
+      // (and Cd12Calm's burst between the two: the crackle at full, whatever the calm)
+      const bz = (window as unknown as { __tvBurst?: number }).__tvBurst ?? 0;
+      crack = Math.max(Math.min(1, Math.max(0, (lv - 1.15) / 1.2)) * (1 - 0.9 * cz), bz);
       const busy = crack > 0.15;
       if (tube && frame % (busy ? 2 : 5) === 0) drawGrain();
       if (frame % (busy ? 2 : 4) === 0) drawBand(now);

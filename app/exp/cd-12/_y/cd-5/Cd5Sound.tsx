@@ -186,6 +186,15 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       const hush = () => { if (!alive) { watch.disconnect(); return; } quiet.gain.setTargetAtTime('tvCalm' in root.dataset ? 0.3 : 1, ctx.currentTime, 0.5); };
       hush();
       watch.observe(root, { attributes: true, attributeFilter: ['data-tv-calm'] });
+      // Cd12Calm's burst: the hiss swelling for it, then down to where the page now is
+      const swell = (e: Event) => {
+        if (!alive) { window.removeEventListener('cd12-burst', swell); return; }
+        const ms = (e as CustomEvent<{ ms: number }>).detail.ms, t = ctx.currentTime;
+        quiet.gain.cancelScheduledValues(t);
+        quiet.gain.setTargetAtTime(1.9, t, ms / 1000 / 8);
+        window.setTimeout(hush, ms * 0.55);
+      };
+      window.addEventListener('cd12-burst', swell);
       s.connect(g); g.connect(quiet); quiet.connect(set);
       s.start(t, Math.random() * 5);
       /* its loudness for the tube's texture (hiss.ts, Cd5Tv): an analyser on the bed as recorded (before
