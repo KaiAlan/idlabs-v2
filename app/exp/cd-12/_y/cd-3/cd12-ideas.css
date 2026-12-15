@@ -2,6 +2,11 @@
    --b: a thousandth of the board's. Black, the board white, the pencil a soft black; the sticky notes' yellow
    the only colour. No shadows (2026-12-12, the user). */
 .cd12-i { --k: calc(var(--cw) / 100); --fw: 66; --b: calc(var(--k) * var(--fw) / 1000); --ink: #2b2b2b; position: absolute; inset: 0; background: #000; overflow: hidden; font-family: var(--sans); }
+/* no frame round this card (2026-12-15, the user): its pieces straight on the page's dark, until the deck is
+   dealt out into the board, where it is a card like the rest */
+.cd10:not([data-dealt]) .cd10-card:has(> .cd12-i) { background: none; border-radius: 0; overflow: visible; }
+.cd10:not([data-dealt]) .cd10-card:has(> .cd12-i)::after, .cd10:not([data-dealt]) .cd10-card:has(> .cd12-i) .cd10-veil { display: none; }
+.cd10:not([data-dealt]) .cd12-i { background: none; overflow: visible; scale: 1.15; } /* the room the frame took */
 .cd12-i p, .cd12-i ul { margin: 0; }
 
 /* laid down in turn as the line comes in */
@@ -77,6 +82,7 @@
 /* phones (the card 4:3, 100 x 75 of --k): the screen wider, the shots smaller at its corners */
 @media (max-width: 760px) {
   .cd12-i { --fw: 90; }
+  .cd10:not([data-dealt]) .cd12-i { scale: 1; }
   .cd12-i-fig { left: calc(5 * var(--k)); top: calc(7 * var(--k)); }
   .cd12-i-bar { height: 16px; font-size: 7px; }
   .cd12-i-dots b { width: 5px; }
