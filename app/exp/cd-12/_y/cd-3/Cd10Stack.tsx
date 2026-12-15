@@ -16,28 +16,30 @@ type End = 'ring' | 'boards' | 'growth' | 'reel';
 /* /exp/cd-12 (2026-12-15, the user: the board a little chaotic): each of the twelve boards nudged off the grid
    (across and down, in its own width and height) and turned a little (deg) once dealt */
 const JIT: [number, number, number][] = [
-  [-0.03, 0.04, -2.2], [0.04, -0.03, 1.4], [-0.02, 0.05, 2.6], [0.03, -0.02, -1.6],
-  [0.05, 0.02, 1.8], [-0.04, -0.04, -2.8], [0.02, 0.05, 1.1], [-0.03, 0.01, -1.9],
-  [0.03, -0.05, 2.3], [-0.05, 0.03, -1.2], [0.04, 0.04, 2.9], [-0.02, -0.03, -2.4],
+  [-0.018, 0.024, -1.2], [0.024, -0.018, 0.8], [-0.012, 0.030, 1.4], [0.018, -0.012, -0.9],
+  [0.030, 0.012, 1.0], [-0.024, -0.024, -1.5], [0.012, 0.030, 0.6], [-0.018, 0.006, -1.0],
+  [0.018, -0.030, 1.3], [-0.030, 0.018, -0.7], [0.024, 0.024, 1.6], [-0.012, -0.018, -1.3],
 ];
 /* the stray stills: where they end (across and down the board, -0.5 to 0.5 of its width and height), their size
    (of a board's), their turn (deg), the board they slide out from behind, whether they end over the boards, and the
    picture: our own stills and launch frames */
 const STRAYS: [number, number, number, number, number, 0 | 1, string][] = [
-  [-0.25, -0.17, 0.62, -6, 0, 0, '/assets/cd/fishaudio-rig.jpg'],
-  [0.0, -0.18, 0.4, 4, 1, 1, '/assets/launches/frames/wispr-flow-feature-release-2.webp'],
-  [0.25, -0.16, 0.55, -3, 2, 0, '/assets/cd/matic-lab.jpg'],
-  [-0.24, 0.17, 0.46, 5, 4, 1, '/assets/launches/frames/fish-audio-seed-raise-1.webp'],
-  [0.01, 0.16, 0.7, -4, 5, 0, '/assets/cd/idlabs-sketch.jpg'],
-  [0.26, 0.18, 0.38, 7, 6, 1, '/assets/launches/frames/polyai-product-demo-3.webp'],
-  [-0.45, -0.36, 0.5, -8, 0, 1, '/assets/cd/akai-bts.jpg'],
-  [0.46, -0.04, 0.6, 6, 7, 1, '/assets/cd/pocketfm-pitch.jpg'],
-  [-0.46, 0.22, 0.42, 4, 8, 1, '/assets/launches/frames/cartesia-fundraise-model-launch-3.webp'],
-  [0.46, 0.4, 0.4, -5, 11, 1, '/assets/cd/wispr-bts.jpg'],
-  [-0.12, -0.44, 0.44, 3, 1, 1, '/assets/launches/frames/gamma-100m-arr-announcement-1.webp'],
-  [0.36, -0.45, 0.58, -6, 3, 1, '/assets/cd/playerzero-grey.jpg'],
-  [-0.34, 0.44, 0.4, 5, 8, 1, '/assets/cd/matic-bts.jpg'],
-  [0.12, 0.45, 0.48, -3, 10, 1, '/assets/launches/frames/matic-robots-launch-2.webp'],
+  // (2026-12-15, the user: too chaotic; arranged): six at the gaps' crossings, peeking out from behind the boards
+  [-0.25, -0.17, 0.48, -3, 0, 0, '/assets/cd/fishaudio-rig.jpg'],
+  [0.0, -0.17, 0.44, 2, 1, 0, '/assets/launches/frames/wispr-flow-feature-release-2.webp'],
+  [0.25, -0.17, 0.48, -2, 2, 0, '/assets/cd/matic-lab.jpg'],
+  [-0.25, 0.17, 0.44, 3, 4, 0, '/assets/launches/frames/fish-audio-seed-raise-1.webp'],
+  [0.0, 0.17, 0.5, -2, 5, 0, '/assets/cd/idlabs-sketch.jpg'],
+  [0.25, 0.17, 0.44, 3, 6, 0, '/assets/launches/frames/polyai-product-demo-3.webp'],
+  // and eight round the frame's edge, over the boards' outer corners, small
+  [-0.47, -0.17, 0.38, -4, 0, 1, '/assets/cd/akai-bts.jpg'],
+  [0.47, -0.17, 0.4, 3, 3, 1, '/assets/cd/pocketfm-pitch.jpg'],
+  [-0.47, 0.17, 0.4, 3, 8, 1, '/assets/launches/frames/cartesia-fundraise-model-launch-3.webp'],
+  [0.47, 0.17, 0.38, -3, 11, 1, '/assets/cd/wispr-bts.jpg'],
+  [-0.12, -0.47, 0.36, 2, 1, 1, '/assets/launches/frames/gamma-100m-arr-announcement-1.webp'],
+  [0.38, -0.47, 0.38, -3, 3, 1, '/assets/cd/playerzero-grey.jpg'],
+  [-0.38, 0.47, 0.36, 3, 8, 1, '/assets/cd/matic-bts.jpg'],
+  [0.12, 0.47, 0.38, -2, 10, 1, '/assets/launches/frames/matic-robots-launch-2.webp'],
 ];
 // along the curve (0 to 6, the boards' places): where the line leaves the first board, the launches, the turn
 const C_FROM = 0.28, C_TURN = 6;

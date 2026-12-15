@@ -258,4 +258,4 @@ html[data-cd10-dark] .cd10[data-jolt='r'] :is(.cd10-say, .cd10-under) { margin-l
 /* shapes as well as sizes (the user): some square, some 4:3, some 3:4 */
 .cd12-x:nth-of-type(4n + 2) { height: calc(var(--cw) * 0.82); }
 .cd12-x:nth-of-type(4n + 3) { height: calc(var(--cw) * 0.75); }
-.cd12-x:nth-of-type(5n) { height: calc(var(--cw) * 1.2); }
+.cd12-x:nth-of-type(5n) { height: calc(var(--cw) * 0.9); }
