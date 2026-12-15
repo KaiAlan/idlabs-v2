@@ -578,16 +578,16 @@ export function Wall() {
 }
 
 // a stretch of one of our clips, round and round (seconds: from, to); played and paused with its card
-function Reel({ name, from, to, label }: { name: string; from: number; to: number; label?: string }) {
+function Reel({ name, from, to, label, dir = CD }: { name: string; from: number; to: number; label?: string; dir?: string }) {
   const back = (v: HTMLVideoElement) => { if (v.currentTime < from - 0.1 || v.currentTime >= to) v.currentTime = from; };
   return (
-    <video className="cd10-film" src={`${CD}${name}.mp4`} poster={`${CD}${name}.jpg`} muted loop playsInline preload="metadata" aria-label={label}
+    <video className="cd10-film" src={`${dir}${name}.mp4`} poster={`${dir}${name}.jpg`} muted loop playsInline preload="metadata" aria-label={label}
       onPlay={(e) => back(e.currentTarget)} onTimeUpdate={(e) => back(e.currentTarget)} />
   );
 }
 
-// on set: the crew at the Porsche, until the scene's own film lands (after 7.5s the shot leaves them)
-export const OnSet = () => <Reel name="wispr-bts" from={0} to={7.5} label="On the Wispr Flow set: the crew round the Porsche" />;
+// on set: the scene's own film (cd-12, 2026-12-15, the user: scene 3, shot 1; HDR to SDR, no sound), the whole 10s round
+export const OnSet = () => <Reel name="scene3-shot1" dir="/assets/cd12/" from={0} to={10.04} label="On the Wispr Flow set: the Porsche on the white stage, the crew and the challengers round it" />;
 
 // the Ads Library: forty frames from the launches, filling in one after another
 const FRAMES = [
