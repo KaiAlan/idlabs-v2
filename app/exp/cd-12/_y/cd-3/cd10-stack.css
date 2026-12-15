@@ -251,3 +251,7 @@ html[data-cd10-dark] .cd10[data-jolt='r'] :is(.cd10-say, .cd10-under) { margin-l
 .cd12-edit-screen { position: absolute; left: 0; top: 0; width: 1600px; height: 1000px; transform-origin: 0 0; overflow: hidden; background: #111; }
 /* the screen's light: a little softer and dimmer than the clip, as the picture's own screen */
 .cd12-edit-screen > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.9) contrast(0.95) saturate(0.95) blur(0.6px); }
+
+/* /exp/cd-12: the board's stray stills (Cd10Stack STRAYS), a card's box scaled down; some printed, a pale edge */
+.cd12-x { position: absolute; left: 50%; top: var(--mid); width: var(--cw); height: var(--ch); visibility: hidden; object-fit: cover; border-radius: calc(var(--cw) * 0.009); pointer-events: none; will-change: transform; }
+.cd12-x:nth-child(3n) { border: calc(var(--cw) * 0.03) solid #e8e6df; border-radius: 0; }

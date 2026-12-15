@@ -13,6 +13,32 @@ import './cd10-stack.css';
    type, a hairline down from each to the months, the turning point at the top in orange. Drawn as the stack's
    boards used to climb: by the scroll. */
 type End = 'ring' | 'boards' | 'growth' | 'reel';
+/* /exp/cd-12 (2026-12-15, the user: the board a little chaotic): each of the twelve boards nudged off the grid
+   (across and down, in its own width and height) and turned a little (deg) once dealt */
+const JIT: [number, number, number][] = [
+  [-0.03, 0.04, -2.2], [0.04, -0.03, 1.4], [-0.02, 0.05, 2.6], [0.03, -0.02, -1.6],
+  [0.05, 0.02, 1.8], [-0.04, -0.04, -2.8], [0.02, 0.05, 1.1], [-0.03, 0.01, -1.9],
+  [0.03, -0.05, 2.3], [-0.05, 0.03, -1.2], [0.04, 0.04, 2.9], [-0.02, -0.03, -2.4],
+];
+/* the stray stills: where they end (across and down the board, -0.5 to 0.5 of its width and height), their size
+   (of a board's), their turn (deg), the board they slide out from behind, whether they end over the boards, and the
+   picture: our own stills and launch frames */
+const STRAYS: [number, number, number, number, number, 0 | 1, string][] = [
+  [-0.25, -0.17, 0.42, -6, 0, 0, '/assets/cd/fishaudio-rig.jpg'],
+  [0.0, -0.18, 0.34, 4, 1, 1, '/assets/launches/frames/wispr-flow-feature-release-2.webp'],
+  [0.25, -0.16, 0.4, -3, 2, 0, '/assets/cd/matic-lab.jpg'],
+  [-0.24, 0.17, 0.36, 5, 4, 1, '/assets/launches/frames/fish-audio-seed-raise-1.webp'],
+  [0.01, 0.16, 0.44, -4, 5, 0, '/assets/cd/idlabs-sketch.jpg'],
+  [0.26, 0.18, 0.34, 7, 6, 1, '/assets/launches/frames/polyai-product-demo-3.webp'],
+  [-0.45, -0.36, 0.4, -8, 0, 1, '/assets/cd/akai-bts.jpg'],
+  [0.46, -0.04, 0.42, 6, 7, 1, '/assets/cd/pocketfm-pitch.jpg'],
+  [-0.46, 0.22, 0.38, 4, 8, 1, '/assets/launches/frames/cartesia-fundraise-model-launch-3.webp'],
+  [0.44, 0.38, 0.36, -5, 11, 1, '/assets/cd/idlabs-blender-blockout.jpg'],
+  [-0.12, -0.44, 0.36, 3, 1, 1, '/assets/launches/frames/gamma-100m-arr-announcement-1.webp'],
+  [0.36, -0.45, 0.38, -6, 3, 1, '/assets/cd/playerzero-grey.jpg'],
+  [-0.34, 0.44, 0.36, 5, 8, 1, '/assets/cd/matic-bts.jpg'],
+  [0.12, 0.45, 0.4, -3, 10, 1, '/assets/launches/frames/matic-robots-launch-2.webp'],
+];
 // along the curve (0 to 6, the boards' places): where the line leaves the first board, the launches, the turn
 const C_FROM = 0.28, C_TURN = 6;
 // between two stops: along, across (share of the way from one's offset to the next's), and a nudge: as a pen's (Cd9Timeline)
@@ -108,6 +134,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       node, veil: node.querySelector<HTMLElement>('.cd10-veil')!, reject: node.querySelector<HTMLElement>('.cd9-r, .cd12-i'),
       film: node.querySelector<HTMLElement>('.cd9-h-film'), time: node.querySelector<HTMLElement>('.cd3-ph-time span'), reel: node.querySelector('video'), on: false,
     }));
+    const strays = q('.cd12-x');
     const says = q('.cd10-say'), unders = q('.cd10-under'), firsts = q('.cd10-first'), panels = q('.cd10-panel');
     const last = el.querySelector<HTMLElement>('.cd10-words')!, after = el.querySelector<HTMLElement>('.cd10-years')!;
     const frame1 = el.querySelector<HTMLElement>('.cd10-frame')!, frame2 = el.querySelector<HTMLElement>('.cd10-frame2')!;
@@ -167,7 +194,8 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       const card = deck[0].node, ratio = card.offsetWidth / card.offsetHeight, cols = small ? 3 : 4, rows = 12 / cols;
       const head = Math.max(small ? 64 : 70, H * 0.105), foot = H - Math.max(72, H * 0.1); // clear of the wordmark and the tabs
       // a: the line, the frame under it
-      const gap = small ? 8 : Math.round(W * 0.013), pad = small ? 10 : Math.round(W * 0.018);
+      // (/exp/cd-12: wider apart, room for the stray frames between them)
+      const gap = small ? 12 : Math.round(W * 0.026), pad = small ? 14 : Math.round(W * 0.03);
       const aTop = head + last.offsetHeight + H * 0.045;
       const tw = Math.min((W * (small ? 0.92 : 0.9) - 2 * pad - (cols - 1) * gap) / cols, ((foot - aTop - 2 * pad - (rows - 1) * gap) / rows) * ratio), th = tw / ratio;
       const w = cols * tw + (cols - 1) * gap + 2 * pad, h = rows * th + (rows - 1) * gap + 2 * pad;
@@ -341,8 +369,8 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       const size = b1 ? (b1.tw / cw) * K : (ring.w * W) / cw;
       const slot = (n: number): [number, number] => {
         if (b1) {
-          const c = n % b1.cols, r = Math.floor(n / b1.cols), rows = 12 / b1.cols;
-          return [bx + (c - (b1.cols - 1) / 2) * (b1.tw + b1.gap) * K, by + (r - (rows - 1) / 2) * (b1.th + b1.gap) * K - cy];
+          const c = n % b1.cols, r = Math.floor(n / b1.cols), rows = 12 / b1.cols, [jx, jy] = b1.reel ? [0, 0] : JIT[n % 12];
+          return [bx + ((c - (b1.cols - 1) / 2) * (b1.tw + b1.gap) + jx * b1.tw) * K, by + ((r - (rows - 1) / 2) * (b1.th + b1.gap) + jy * b1.th) * K - cy];
         }
         const [x, y] = ring.at[n % ring.at.length]; return [((x - 50) / 100) * W, (y / 100) * H - cy];
       };
@@ -367,7 +395,8 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
           x = tx * t; y = mix(y * g + (H * 0.5 - cy) * draw, ty, t); s = mix(s * g, size, t);
           veil *= 1 - t;
         }
-        c.node.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+        const tilt = z > 0 && b1 && !b1.reel ? JIT[(before.length + k) % 12][2] * smooth(clamp((z - 0.14 - (N - 1 - k) * 0.065) / 0.22)) : 0;
+        c.node.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${s.toFixed(4)})${tilt ? ` rotate(${tilt.toFixed(2)}deg)` : ''}`;
         // gone up into their places, the cards no longer lie on one another: the dealt ones over the deck
         c.node.style.visibility = o > 0 && d <= 1 ? 'visible' : 'hidden';
         c.node.style.opacity = o.toFixed(3);
@@ -400,8 +429,22 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         const extra = k === before.length;
         if (extra && !b1) return show(n, 0);
         const t = 1 - (1 - clamp((z - 0.72 - k * 0.055) / 0.1)) ** 3, [x, y] = slot(extra ? 11 : k);
-        n.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${(size * mix(0.84, 1, t)).toFixed(4)})`;
+        const tilt = b1 && !b1.reel ? JIT[extra ? 11 : k][2] : 0;
+        n.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${(size * mix(0.84, 1, t)).toFixed(4)}) rotate(${tilt}deg)`;
         show(n, t);
+      });
+      /* /exp/cd-12 (2026-12-15, the user: more frames in the box, a little chaotic): stray stills between the boards,
+         each slid out from behind a board once the deal is nearly done, some ending over the boards' corners;
+         carried by the same zoom as the boards when they get small */
+      strays.forEach((n, i) => {
+        const [u, v, f, r, from, over] = STRAYS[i];
+        if (!b1 || b1.reel) { n.style.visibility = 'hidden'; return; }
+        const e = smooth(clamp((z - 0.78 - i * 0.01) / 0.14));
+        if (e <= 0) { n.style.visibility = 'hidden'; return; }
+        const [sx, sy] = slot(from), ex = bx + u * b1.w * K, ey = by + v * b1.h * K - cy;
+        n.style.visibility = 'visible';
+        n.style.zIndex = over && e > 0.7 ? '15' : '0';
+        n.style.transform = `translate(-50%, -50%) translate3d(${mix(sx, ex, e).toFixed(1)}px, ${mix(sy, ey, e).toFixed(1)}px, 0) scale(${(size * f * mix(0.6, 1, e)).toFixed(4)}) rotate(${(r * e).toFixed(2)}deg)`;
       });
       show(last, clamp((z - 0.86) / 0.05));
       rise(last.querySelector('[data-reveal]'), z >= 0.9);
@@ -528,6 +571,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         ))}
         <i className="cd10-frame" aria-hidden="true"><span>Months 1–2</span></i>
         <i className="cd10-frame2" aria-hidden="true"><span>02 Months</span><span>24 Months</span></i>
+        {STRAYS.map(([, , , , , , src], k) => <img key={k} className="cd12-x" src={src} alt="" loading="lazy" draggable={false} aria-hidden="true" />)}
         {before.map((b, k) => <div key={k} className="cd10-first" aria-hidden="true">{b}</div>)}
         <div className="cd10-first" aria-hidden="true">{launch}</div>
         <div className="cd10-words">{words}</div>
