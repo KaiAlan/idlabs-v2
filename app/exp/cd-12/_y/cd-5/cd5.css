@@ -228,6 +228,10 @@ html[data-tv-done] .tv-switch { opacity: 1; pointer-events: auto; transition: op
 @media (prefers-reduced-motion: reduce) { .tv-switch { opacity: 1; pointer-events: auto; } }
 /* the plain site has no set to hear: the sound's switch goes with it */
 html[data-tv-off] .tv-sound { display: none; }
+/* /exp/cd-12: the sound's button, the power button's twin just left of it (Cd5Sound); gone with the set too */
+.tv-switch.tv-sound-btn { right: 72px; }
+.tv-sound-btn .tv-switch-cap svg { stroke-linejoin: round; }
+html[data-tv-off] .tv-sound-btn { display: none; }
 /* the glitch between them, over everything */
 .tv-glitch {
   position: fixed; inset: 0; z-index: 70; width: 100%; height: 100%; display: none;

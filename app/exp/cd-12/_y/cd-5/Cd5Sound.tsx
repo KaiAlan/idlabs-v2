@@ -405,7 +405,7 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
     };
     const unlock = (ev: Event) => {
       // the toggle's own click is the toggle's (else this turns it on and the click straight off)
-      if (!want || (ev.target as Element | null)?.closest?.('.tv-sound')) return;
+      if (!want || (ev.target as Element | null)?.closest?.('.tv-sound-btn')) return;
       // the set's switch as the first click: no power click over its glitch, the set's sound only
       if (!started && (ev.target as Element | null)?.closest?.('.tv-switch')) {
         started = true;
@@ -465,8 +465,15 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
   }, []);
 
   return (
-    <button type="button" className="tv-sound" aria-pressed={on} onClick={() => api.current?.toggle()}>
-      {on ? 'Sound on' : 'Sound off'}
+    /* /exp/cd-12 (2026-12-15, the user): a button as the set's power button (Cd5Switch, cd5.css .tv-switch), just
+       left of it, in place of the words at the top right: a speaker, its waves while on, crossed out while off */
+    <button type="button" className="tv-switch tv-sound-btn" aria-label="Sound" title={on ? 'Sound on' : 'Sound off'} aria-pressed={on} onClick={() => api.current?.toggle()}>
+      <span className="tv-switch-cap">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" />
+          {on ? <path d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /> : <path d="M15.5 9.5l5 5M20.5 9.5l-5 5" />}
+        </svg>
+      </span>
     </button>
   );
 }

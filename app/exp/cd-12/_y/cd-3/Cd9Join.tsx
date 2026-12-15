@@ -46,7 +46,7 @@ export default function Cd9Join({ href, drawn = false }: { href: string; drawn?:
 
   // the key's clack: a few ms of noise through a band, and a low knock of the panel under it
   const clack = (down: boolean) => {
-    if (!document.querySelector('.tv-sound[aria-pressed="true"]')) return;
+    if (!document.querySelector('.tv-sound-btn[aria-pressed="true"]')) return;
     const c = (ac.current ??= new AudioContext()), t = c.currentTime;
     const len = Math.round(c.sampleRate * 0.03), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.16));

@@ -15,7 +15,6 @@
   font: 400 clamp(22px, 3.3svh, 32px)/1.3 var(--cd-serif); letter-spacing: 0;
 }
 html.cd3-staged .cd3-pin > .cd12-open { pointer-events: none; }
-/* the wordmark and the sound's word light on the film, while it is the block on screen (Cd3Stage's data-on) */
+/* the wordmark light on the film, while it is the block on screen (Cd3Stage's data-on) */
 html:has(.cd12-open[data-on]) .cd.cd3 .cd-mark { mix-blend-mode: normal; color: rgb(244 242 236 / 0.92); }
-html:has(.cd12-open[data-on]) .tv-sound { color: rgb(244 242 236 / 0.85); }
-.cd.cd3 .cd-mark, .tv-sound { transition: color 0.4s; }
+.cd.cd3 .cd-mark { transition: color 0.4s; }
