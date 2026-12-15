@@ -179,7 +179,14 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       s.buffer = buf.bed; s.loop = true;
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(LEVEL.bed, t + 1.5);
-      s.connect(g); g.connect(set);
+      /* /exp/cd-12 (2026-12-15, the user): the hiss down to a third where the page is quiet (html[data-tv-calm],
+         Cd12Calm), eased */
+      const quiet = ctx.createGain();
+      const watch = new MutationObserver(() => hush());
+      const hush = () => { if (!alive) { watch.disconnect(); return; } quiet.gain.setTargetAtTime('tvCalm' in root.dataset ? 0.3 : 1, ctx.currentTime, 0.5); };
+      hush();
+      watch.observe(root, { attributes: true, attributeFilter: ['data-tv-calm'] });
+      s.connect(g); g.connect(quiet); quiet.connect(set);
       s.start(t, Math.random() * 5);
       /* its loudness for the tube's texture (hiss.ts, Cd5Tv): an analyser on the bed as recorded (before
          its fade), each read against a slow average of itself; only while it is heard */

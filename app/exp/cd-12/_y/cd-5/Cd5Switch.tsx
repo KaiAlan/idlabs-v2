@@ -80,7 +80,9 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
 
   // apply: in place of switching the set, what happens at the glitch's turn (/exp/cd-9's 'aha' x-ray,
   // Cd9Aha), the set staying as it is; false if the glitch can't play now
-  const flip = (target?: boolean, apply?: () => void, short = false) => {
+  // light (/exp/cd-12, 2026-12-15, the user): the short one in the page's white, not black, where the page is
+  // white: the same lines, their tones turned over
+  const flip = (target?: boolean, apply?: () => void, short = false, light = false) => {
     const dur = short ? SHORT : DUR, turn = short ? SHORT_FLIP : FLIP;
     if (busy.current) return false;
     const root = document.documentElement;
@@ -185,6 +187,7 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
       if (short) {
         const k = t < 0.35 ? t / 0.35 : t < 0.55 ? 1 : (1 - t) / 0.45;
         lines(k >= 1 ? 1 : k * 0.75, k >= 1 ? 0.3 : 0.15);
+        if (light) for (let i = 0; i < px.length; i++) if (px[i]) px[i] = 0xff000000 | (~px[i] & 0xffffff);
         x.putImageData(img, 0, 0);
         return;
       }
@@ -207,8 +210,8 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
   // set when it will play, so the caller can do it at once otherwise
   useEffect(() => {
     const on = (ev: Event) => {
-      const d = (ev as CustomEvent<{ apply: () => void; played: boolean; short?: boolean }>).detail;
-      d.played = flip(undefined, d.apply, d.short);
+      const d = (ev as CustomEvent<{ apply: () => void; played: boolean; short?: boolean; light?: boolean }>).detail;
+      d.played = flip(undefined, d.apply, d.short, d.light);
     };
     window.addEventListener('cd9-glitch', on);
     return () => window.removeEventListener('cd9-glitch', on);

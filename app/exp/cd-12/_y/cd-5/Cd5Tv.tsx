@@ -224,7 +224,7 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
     const bImg = b.createImageData(bW, bH);
 
     // crack: how hard the hiss is crackling now (hiss.ts: 0 its usual, 1 its loudest crackles)
-    let crack = 0;
+    let crack = 0, cz = 0; // cz: how quiet (0 as ever, 1 quiet)
     const drawGrain = () => {
       for (let i = 0; i < px.length; i++) {
         const v = (205 - 55 * crack + Math.random() * (50 + 55 * crack)) | 0; // light specks (the page stays white, 2026-12-03), darker ones on a crackle
@@ -288,15 +288,22 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
       /* the texture played to the base hiss (2026-12-04, the user: the look matched to the sound;
          hiss.ts): calm at its usual, on a crackle the grain darker and redrawn every other frame, its
          layer a shade stronger, and the tracking band busier */
+      /* /exp/cd-12 (2026-12-15, the user): quiet through some of the page (html[data-tv-calm], Cd12Calm): the
+         grain and the tracking band faint, no crackle, no torn strips, the roll's tear a hair; eased in and out */
+      cz += (('tvCalm' in root.dataset ? 1 : 0) - cz) * 0.04;
       const lv = level(now);
-      crack = Math.min(1, Math.max(0, (lv - 1.15) / 1.2));
+      crack = Math.min(1, Math.max(0, (lv - 1.15) / 1.2)) * (1 - 0.9 * cz);
       const busy = crack > 0.15;
       if (tube && frame % (busy ? 2 : 5) === 0) drawGrain();
       if (frame % (busy ? 2 : 4) === 0) drawBand(now);
       // the grain's layer: 0.12 at its usual, up to 0.20 on a crackle (/exp/cd-9, 2026-12-12, the user:
       // calmer; it was 0.17 to 0.25)
-      const op = (0.12 + 0.08 * crack).toFixed(2);
+      const op = ((0.12 + 0.08 * crack) * (1 - 0.6 * cz)).toFixed(3);
       if (gc.style.opacity !== op) gc.style.opacity = op;
+      const bo = (0.6 * (1 - 0.75 * cz)).toFixed(3);
+      if (band.current!.style.opacity !== bo) band.current!.style.opacity = bo;
+      const ro = (1 - 0.7 * cz).toFixed(3);
+      if (rEl.style.opacity !== ro) rEl.style.opacity = ro;
       const H = window.innerHeight;
       const away = -0.4 * H; // the band's centre, above the window
       if (!('tvUp' in root.dataset)) { put(away, mapH, mapAmp, false); return; }
@@ -307,10 +314,10 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
       const dt = last ? now - last : 0;
       last = now;
       // the loudest crackles: a thin strip torn for a moment, as the hiss spits
-      if (!burst && lv >= 2.3 && Math.random() < 0.3) {
+      if (!burst && cz < 0.5 && lv >= 2.3 && Math.random() < 0.3) {
         burst = { end: now + 50 + Math.random() * 80, y: H * (0.05 + Math.random() * 0.9), h: Math.round(2 + Math.random() * 4), amp: 3 + Math.random() * 4 };
       }
-      if (glitch && !burst && Math.random() < dt / GLITCH_EVERY) {
+      if (glitch && !burst && cz < 0.5 && Math.random() < dt / GLITCH_EVERY) {
         burst = { end: now + 90 + Math.random() * 220, y: H * (0.05 + Math.random() * 0.9), h: Math.round(14 + Math.random() * 70), amp: GLITCH_PX * (0.5 + Math.random() * 0.5) };
       }
       if (burst) {
@@ -322,7 +329,7 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
       }
       // no band: the map left still, above the window, so nothing under the bend changes for it
       if (!rolling) { put(away, Math.round(ROLL * H), ROLL_PX, false); return; }
-      put(y + (ROLL * H) / 2, Math.round(ROLL * H), ROLL_PX, frame % 6 === 0);
+      put(y + (ROLL * H) / 2, Math.round(ROLL * H), cz > 0.5 ? 1 : ROLL_PX, frame % 6 === 0);
     };
     raf = requestAnimationFrame(tick);
 

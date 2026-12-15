@@ -169,7 +169,9 @@ html[data-cd10-dark] .cd9-t-rule line { stroke: #5c5c5a; }
 html[data-cd10-dark] .cd9-t-drop { stroke: #4c4c4a; }
 html[data-cd10-dark] .cd9-v-side::before { background: linear-gradient(90deg, rgb(255 255 255 / 0.06), transparent); }
 html[data-cd10-dark] .cd9-v-side[data-side='r']::before { background: linear-gradient(270deg, rgb(255 255 255 / 0.06), transparent); }
-.cd10-hiss { position: absolute; inset: 0; z-index: 40; display: none; width: 100%; height: 100%; pointer-events: none; opacity: 0.8; }
+.cd10-hiss { position: absolute; inset: 0; z-index: 40; display: none; width: 100%; height: 100%; pointer-events: none; opacity: 0.8; transition: opacity 1s; }
+/* /exp/cd-12: faint where the page is quiet (Cd12Calm) */
+html[data-tv-calm] .cd10-hiss { opacity: 0.2; }
 html[data-cd10-dark] .cd10-hiss { display: block; }
 html[data-cd10-dark] .cd10[data-jolt] :is(.cd10-say, .cd10-under) { filter: drop-shadow(2px 0 0 rgb(255 40 60 / 0.55)) drop-shadow(-2px 0 0 rgb(40 160 255 / 0.55)); }
 html[data-cd10-dark] .cd10[data-jolt='l'] :is(.cd10-say, .cd10-under) { margin-left: -4px; }

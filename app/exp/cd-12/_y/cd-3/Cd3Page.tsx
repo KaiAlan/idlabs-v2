@@ -21,6 +21,8 @@ import { Aside, Mark } from './Cd10Notes';
 import Cd9Rejects from './Cd9Rejects';
 import Cd12Ideas from './Cd12Ideas';
 import Cd12Ads from './Cd12Ads';
+import Cd12Calm from './Cd12Calm';
+import Cd12Credits from './Cd12Credits';
 import Cd9Mac from './Cd9Mac';
 import Cd9Board from './Cd9Board';
 import Cd9Aha, { ahaGlitch } from './Cd9Aha';
@@ -204,6 +206,8 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
       {noteApart && <Cd3Beats />}
       <Cd9Aha />
       <Cd11Rest />
+      {/* /exp/cd-12: the set's hiss and glitches quiet through two stretches (Cd12Calm) */}
+      <Cd12Calm />
       <a className="wordmark cd-mark" href="/" aria-label="Identity Labs home">
         <span>Identity</span>
         <span className="wm-space"> </span>
@@ -352,6 +356,9 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
 
       {/* /exp/cd-9 (2026-12-12, the user): Join, a video deck's push button, right above the footer (Cd5Page) */}
       <Cd9Join href="/careers/creative-director" drawn={stack} />
+
+      {/* /exp/cd-12 (2026-12-15, the user): a founders' note after Join, as a film's end credits, round and round (Cd12Credits) */}
+      <Cd12Credits />
     </main>
   );
 }
