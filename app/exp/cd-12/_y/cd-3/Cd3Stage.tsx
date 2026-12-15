@@ -77,7 +77,7 @@ export default function Cd3Stage() {
     /* /exp/cd-11 (2026-12-14, the user): two stages, the film between them in the page's own scroll
        (Cd11Watch): the headline and the clients; then the two lines after the film, and the claim */
     const stages = roots.map((root) => {
-      const scenes = [...root.querySelectorAll<HTMLElement>('.cd3-hero, .cd3-clients, .cd3-say, .cd11-say')].map((el) => ({
+      const scenes = [...root.querySelectorAll<HTMLElement>('.cd12-open, .cd3-hero, .cd3-clients, .cd3-say, .cd11-say')].map((el) => ({
         el,
         parts: [...el.querySelectorAll<HTMLElement>(PARTS)],
         things: [...el.querySelectorAll<HTMLElement>('.cd3-props img')],
@@ -116,6 +116,13 @@ export default function Cd3Stage() {
         const e = i === 0 && k === 0 ? 1 : clamp((t + 1 - IN0) / (IN1 - IN0)), x = clamp(t / OUT);
         el.toggleAttribute('data-on', e > 0.85 && x < 0.15);
         block(el, e, x, rising ? 0 : k === 0 || t > 0 ? -DRIFT * t : -0.5 * DRIFT * Math.max(t, -1));
+        /* /exp/cd-12: the opening film, the whole screen, isn't blurred nor moved up off it (the page would show
+           under it): it fades and settles back as the clients come */
+        if (el.classList.contains('cd12-open') && e > 0 && x < 1) {
+          el.style.filter = 'none';
+          el.style.opacity = (1 - easeOut(x)).toFixed(3);
+          el.style.transform = x > 0 ? `scale(${(1 - 0.06 * easeOut(x)).toFixed(4)})` : 'none';
+        }
         if (e <= 0 || x >= 1) return;
         wave(parts, e, x);
         wave(things.filter((im) => im.hasAttribute('data-on')), e, x);
@@ -150,6 +157,7 @@ export default function Cd3Stage() {
       html.classList.add('cd3-staged');
       // the headline by its text, not its section's overflow: the things thrown about don't count
       const ok = scenes.every(({ el }) => {
+        if (el.classList.contains('cd12-open')) return true; // (the film: the screen, whatever its size)
         const text = el.querySelector<HTMLElement>('.cd3-hero-in');
         return text ? text.offsetHeight <= el.clientHeight : el.scrollHeight <= el.clientHeight + 1;
       });

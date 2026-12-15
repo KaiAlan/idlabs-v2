@@ -431,34 +431,7 @@ html:not([data-theme]) :is(.opt-tabs[aria-label='Clients options'], .opt-tabs-op
 .cd.cd3 .cd3-clients.cd3-clients-mid { grid-template-rows: auto auto; align-content: center; padding-top: 0; padding-bottom: 0; }
 html[data-cd3-names='center'] .cd.cd3 .cd3-clients.cd3-clients-mid > .cd3-label { margin-top: 0; }
 
-/* /exp/cd-11 (2026-12-14, the user): "You'll lead launches…" the screen's main line, large; the companies under it
-   as their logos, small and grey, two rows of seven (the names at the line's own size read as a second
-   paragraph). The same list as before (CdClients), its logos always showing: the size is the list's type size,
-   each logo the same area of ink. A name stays for screen readers. */
-.cd11-lead {
-  margin: 0; max-width: 17em; text-align: center; text-wrap: balance;
-  font: 400 clamp(38px, min(calc(60 * var(--u)), 8.6svh), 96px)/1.14 var(--cd-serif); letter-spacing: -0.015em; color: var(--ink);
-}
-html[data-cd3-names='center'] .cd.cd3 .cd-names.cd3-names {
-  --cd-name: clamp(20px, calc(21 * var(--u)), 34px); line-height: 1;
-  display: flex; flex-wrap: wrap; justify-content: center; row-gap: calc(var(--cd-name) * 1.9); padding: 0;
-  width: min(calc(var(--cd-name) * 48), 100%); margin-top: clamp(48px, 9.5svh, 112px);
-}
-html[data-cd3-names='center'] .cd3-names > li { flex: 0 0 calc(100% / 7); height: 1.7em; padding: 0; display: grid; place-items: center; }
-.cd.cd3 .cd3-names .cd-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); filter: none; }
-.cd.cd3 .cd3-names .cd-comma { display: none; }
-html[data-cd3-names='center'] .cd3-names .cd-logo { position: relative; left: auto; top: auto; translate: none; opacity: 0.5; transition: opacity 200ms ease; }
-html[data-cd3-names='center'] .cd3-names[data-active] .cd-logo { opacity: 0.22; }
-html[data-cd3-names='center'] .cd3-names[data-active] li[data-on] .cd-logo { opacity: 1;animation: none; } /* (too small for the boil) */
-@media (max-width: 1000px) {
-  html[data-cd3-names='center'] .cd.cd3 .cd-names.cd3-names { width: min(calc(var(--cd-name) * 36), 100%); }
-  html[data-cd3-names='center'] .cd3-names > li { flex-basis: 20%; }
-}
-@media (max-width: 760px) {
-  .cd11-lead { font-size: clamp(34px, 9.4vw, 52px); }
-  html[data-cd3-names='center'] .cd.cd3 .cd-names.cd3-names { --cd-name: clamp(17px, 4.7vw, 26px); row-gap: calc(var(--cd-name) * 1.6); width: 100%; }
-  html[data-cd3-names='center'] .cd3-names > li { flex-basis: calc(100% / 3); }
-}
+/* (/exp/cd-11's large line and logos for the clients gone: cd-12 has cd-10's label and names) */
 
 /* the joined reels: solo, the claim mid-screen, the band rising in once it has gone; tall, the claim
    small at the top, the room going to the band */

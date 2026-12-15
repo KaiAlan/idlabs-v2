@@ -25,11 +25,12 @@ import Cd9Aha, { ahaGlitch } from './Cd9Aha';
 import Cd9Timeline from './Cd9Timeline';
 import Cd9Voices from './Cd9Voices';
 import Cd9Join from './Cd9Join';
-import Cd11Watch from './Cd11Watch';
+import Cd12Open from './Cd12Open';
 import Cd11Rest from './Cd11Rest';
 import { CLAIM_PICS } from './Cd3Icons';
 import '../cd/cd.css';
 import './cd3.css';
+import './cd11-watch.css'; // (/exp/cd-11's lines after its film, .cd11-say, and Cd11Rest's [data-rest]; Cd11Watch itself unused here)
 
 /* /exp/cd-3 (2026-11-27): the Creative Director page, editorial (the cd-33 to cd-35 frames). Big type on
    a 12-column grid: Season Mix at display size, two tones (grey for the set-up, ink for the point), IBM
@@ -40,7 +41,7 @@ import './cd3.css';
    /exp/cd's (shopify.design's); the film opens from an inset as it rises. Lenis smooth scroll (the root
    layout). Press G for the grid. */
 
-const SHOWN = ['SpaceX', 'OpenAI', 'Andreessen Horowitz', 'Sequoia', 'Lightspeed', 'Cursor', 'Kleiner Perkins', 'Airwallex', 'Deel', 'Lovable', 'Gamma', 'Pocket FM', 'Wispr Flow', 'Matic']
+const SHOWN = ['SpaceX', 'OpenAI', 'Andreessen Horowitz', 'Sequoia', 'Lightspeed', 'Cursor', 'Kleiner Perkins', 'Deel', 'Lovable', 'Airwallex', 'Gamma', 'Pocket FM', 'Wispr Flow', 'Matic']
   .map((n) => CLIENTS.find((c) => c.name === n)!);
 /* /exp/cd-6's order (the names from the left, two thirds wide): the long names first, so the lines come
    out near even (2026-12-03, the user found the ragged lines poor) */
@@ -210,26 +211,21 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
       {/* the headline and the clients take turns on one pinned screen (Cd3Stage) */}
       <div className="cd3-stage">
       <div className="cd3-pin">
-      {/* 1. the headline, at the foot of the first screen */}
-      <section className="cd3-grid cd3-hero" data-r="0 -0.6">
-        <div className="cd3-span cd3-hero-in">
-        <h1 className="cd3-display" data-reveal="" style={d0(300, 34)}>
-          <span className="cd3-soft"><T text="If a film director and a product marketer had a child," /></span>{' '}
-          <span className="cd3-hl"><T text="you’d probably get a Creative Director at Identity Labs." from={11} /></span>
-        </h1>
-        {/* the creative director's things, falling onto the headline */}
-        <Cd3Props />
-        </div>
-      </section>
+      {/* 1. /exp/cd-12 (2026-12-15, the user): the page opens on a launch, the whole screen, playing on a loop
+          under the set's switching on (Cd12Open); its line a caption on it. The headline and its things gone */}
+      <Cd12Open
+        src="/assets/cd5/local/macbook-air-2008.mp4" still="https://i.ytimg.com/vi/ffnspcID1lQ/maxresdefault.jpg"
+        label="Steve Jobs unveils the first MacBook Air, 2008"
+        line={<p data-reveal="" style={d0(1100, 22)}><T text="Watch Steve Jobs unveil the first MacBook Air." /></p>}
+      />
 
       {/* 2. the clients */}
       <section className={`cd3-grid cd3-clients${noteApart ? ' cd3-clients-mid' : ''}`} aria-labelledby="cd3-clients-label" data-step="">
-        {/* /exp/cd-11 (2026-12-14, the user): what you'll do leads, large; who for, their logos small
-            under it (cd3.css .cd11-lead; the label over them gone) */}
-        <h2 id="cd3-clients-label" className="cd11-lead cd3-span" data-reveal="" style={d0(0, 34)}>
-          <T text="You’ll lead launches for some of the biggest companies in the world." />
-        </h2>
-        <CdClients clients={noteApart && names === 'left' ? SHOWN_LEFT : SHOWN} end="." className="cd3-names cd3-span" delay={450} />
+        {/* /exp/cd-12 (2026-12-15, the user): cd-10's, the label and the names */}
+        <p id="cd3-clients-label" className="cd3-label cd3-span" data-reveal="fade" style={d0(0, 18)}>
+          <T text="We only work with category-defining companies." />
+        </p>
+        <CdClients clients={noteApart && names === 'left' ? SHOWN_LEFT : SHOWN} end="." className="cd3-names cd3-span" delay={150} />
         {!noteApart && (
           <p className="cd3-label cd3-note" data-reveal="fade" style={d0(200, 10)}>
             <T text={`${NOTE} ${NOTE_INK}`} />
@@ -237,18 +233,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
         )}
       </section>
 
-      </div>
-      </div>
-
-      {/* 2a. /exp/cd-11 (2026-12-14, the user): a launch to watch, played by a click */}
-      <Cd11Watch
-        id="ffnspcID1lQ" title="Steve Jobs unveils the first MacBook Air, 2008" still="https://i.ytimg.com/vi/ffnspcID1lQ/maxres1.jpg"
-        line={<p className="cd11-watch-line" data-reveal="" style={d0(0, 22)}><T text="Watch Steve Jobs unveil the first MacBook Air." /></p>}
-      />
-      {/* 2b. what the film was (2026-12-14, the user): two lines taking turns on a pinned screen of their own, as
-          the headline and the clients do, the claim after them (Cd3Stage); "aha" in the wordmark's italic */}
-      <div className="cd3-stage">
-      <div className="cd3-pin">
+      {/* 2b. /exp/cd-11's two lines after its film, on the same pinned screen (cd-12: the film is the opening) */}
       <section className="cd3-grid cd11-say" aria-label="The aha moment">
         <p className="cd3-lead cd3-span" data-reveal="" style={d0(0, 22)}>
           <T text="We call that an" /><br /><em><T text="“aha”" from={4} /></em> <T text="moment." from={5} />
