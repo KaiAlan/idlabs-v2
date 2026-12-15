@@ -11,6 +11,7 @@ import './cd12-credits.css';
 
 const HOLD = 3, FADE = 0.8; // s: the last card held, then the roll fading before it starts over
 const SPEED = 72; // px a second: a film's credits, a little quicker for a page
+const WAIT = 1; // s: held at its start once it fills the screen, before it rolls (2026-12-16, the user: start from just the label and the first lines, not partway through)
 
 const Row = ({ role, children }: { role: string; children: ReactNode }) => (
   <div className="cd12-cr-row"><dt>{role}</dt><dd>{children}</dd></div>
@@ -28,20 +29,21 @@ export default function Cd12Credits() {
     let y = 0, from = 0, to = 0, raf = 0, then = 0, seen = false;
     const size = () => {
       const H = el.clientHeight;
-      from = H * 0.58; // the note just begun as it comes in: its label a little past the middle, the first lines under it (the user: not a blank screen, not too much)
+      from = H * 0.645; // the note just begun as it comes in: its label a little past the middle, the first lines under it (the user: not a blank screen, not too much)
       to = H / 2 - (last.offsetTop + last.offsetHeight / 2); // the last card at rest in the middle
     };
     const put = () => { roll.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0)`; };
     /* round and round (the user): the last card held a moment, the roll fading out, and in again from the
        start; `rest`: how long it has been held or fading, s */
-    let rest = 0;
+    let rest = 0, wait = 0;
     const tick = (now: number) => {
       const dt = then ? Math.min(0.1, (now - then) / 1000) : 0;
       then = now;
-      if (y > to) y = Math.max(to, y - SPEED * dt);
+      if (wait < WAIT) wait += dt;
+      else if (y > to) y = Math.max(to, y - SPEED * dt);
       else {
         rest += dt;
-        if (rest >= HOLD + FADE) { rest = 0; y = from; roll.style.opacity = ''; }
+        if (rest >= HOLD + FADE) { rest = 0; wait = 0; y = from; roll.style.opacity = ''; }
         else if (rest >= HOLD) roll.style.opacity = (1 - (rest - HOLD) / FADE).toFixed(3);
       }
       put();
@@ -52,11 +54,12 @@ export default function Cd12Credits() {
     y = from;
     put();
     const io = new IntersectionObserver(([e]) => {
-      seen = e.intersectionRatio >= 0.5;
+      // it rolls once the section fills the screen, and keeps rolling while half of it shows
+      seen = e.intersectionRatio >= (raf ? 0.5 : 0.97);
       // gone back above it: from the start, next time
-      if (!e.isIntersecting && e.boundingClientRect.top > 0) { y = from; rest = 0; roll.style.opacity = ''; put(); }
+      if (!e.isIntersecting && e.boundingClientRect.top > 0) { y = from; rest = 0; wait = 0; roll.style.opacity = ''; put(); }
       if (seen && !raf) raf = requestAnimationFrame(tick);
-    }, { threshold: [0, 0.5] });
+    }, { threshold: [0, 0.5, 0.97] });
     io.observe(el);
     let alive = true;
     document.fonts.ready.then(() => { if (alive) { const was = y === from; size(); if (was) { y = from; put(); } } });
