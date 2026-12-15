@@ -14,8 +14,12 @@ export function startStatic(c: HTMLCanvasElement, box: HTMLElement) {
     gl = requestAnimationFrame(glitch);
     if (now - lastG < 33 || !px || !img) return;
     lastG = now;
-    const burst = now < burstUntil;
-    if (!burst && now >= nextBurst) {
+    /* /exp/cd-12 (2026-12-16, the user): where the page is quiet (html[data-tv-calm], Cd12Calm), the specks alone:
+       no rolling band, no bursts, no torn hairlines */
+    const calm = 'tvCalm' in document.documentElement.dataset;
+    const burst = !calm && now < burstUntil;
+    if (calm) nextBurst = Math.max(nextBurst, now + 1500);
+    if (!burst && !calm && now >= nextBurst) {
       burstUntil = now + 120 + Math.random() * 100;
       nextBurst = now + 1500 + Math.random() * 3000;
       box.dataset.jolt = Math.random() < 0.5 ? 'l' : 'r';
@@ -29,12 +33,12 @@ export function startStatic(c: HTMLCanvasElement, box: HTMLElement) {
     }
     // the rolling band: a few rows lighter, moving down the screen over 7s
     const band = ((now / 7000) % 1) * (Hc + 120) - 60;
-    for (let r = Math.max(0, band | 0); r < Math.min(Hc, (band + 42) | 0); r++) {
+    if (!calm) for (let r = Math.max(0, band | 0); r < Math.min(Hc, (band + 42) | 0); r++) {
       const o = r * W, a = 10 * Math.sin(((r - band) / 42) * Math.PI);
       for (let i = 0; i < W; i++) if (!px[o + i]) px[o + i] = grey(200, a);
     }
     // hairlines torn across: one or two, now and then; a burst's many, brighter
-    const lines = burst ? 8 + ((Math.random() * 14) | 0) : Math.random() < 0.55 ? 1 + ((Math.random() * 3) | 0) : 0;
+    const lines = calm ? 0 : burst ? 8 + ((Math.random() * 14) | 0) : Math.random() < 0.55 ? 1 + ((Math.random() * 3) | 0) : 0;
     for (let k = 0; k < lines; k++) {
       const r = (Math.random() * Hc) | 0, s0 = (Math.random() * W * 0.8) | 0, len = (W * (0.08 + Math.random() * (burst ? 0.8 : 0.35))) | 0;
       const v = 150 + ((Math.random() * 100) | 0), a = burst ? 120 + Math.random() * 110 : 40 + Math.random() * 60;
