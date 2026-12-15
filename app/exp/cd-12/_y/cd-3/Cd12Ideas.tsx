@@ -84,7 +84,7 @@ export default function Cd12Ideas() {
             <Pic src={`${CD}playerzero-rally.jpg`} />
             <p>Sales call 3 — the prospect&rsquo;s face when it clicks</p>
           </At>
-          <p className="cd12-i-meta" style={{ '--x': 535, '--y': 384 } as CSSProperties}>The aha, on camera · 0:00 – 0:03</p>
+          <p className="cd12-i-meta" style={{ '--x': 535, '--y': 394 } as CSSProperties}>The aha, on camera · 0:00 – 0:03</p>
 
           {/* two stickies pointing at it */}
           <At x={874} y={60} w={112} h={124} n={9} r={4} className="cd12-i-sticky is-back"><p>Hook → sales call 3</p></At>
@@ -102,21 +102,18 @@ export default function Cd12Ideas() {
             <path className="is-note" d="M266 132c18-22 66-14 70 22 4 34-38 52-64 38-22-12-26-40-6-56" pathLength={1} />
             <path className="is-note" d="M343 118c-20 6-32 16-38 30m4-14-4 14 14-2" pathLength={1} />
             <path className="is-note" d="M398 246c-8 14-18 24-30 30m2-12-2 12 12-2" pathLength={1} />
-            <path className="is-note" d="M508 100c22 50 26 140 12 260" pathLength={1} />
             {/* crossing out the rejects */}
             {REJECTS.map((_, k) => {
               const x = 535 + k * 82;
               return (
                 <g key={k} style={{ '--m': k } as CSSProperties}>
-                  {['is-halo', ''].map((h) => [
-                    <path key={`${h}1`} className={`is-cut ${h}`} d={`M${x - 4} 56C${x + 24} 92 ${x + 54} 128 ${x + 82} 164`} pathLength={1} />,
-                    <path key={`${h}2`} className={`is-cut is-2 ${h}`} d={`M${x + 80} 54C${x + 52} 92 ${x + 26} 128 ${x - 4} 166`} pathLength={1} />,
-                  ])}
+                  <path className="is-cut" d={`M${x + 9} 71C${x + 26} 86 ${x + 48} 106 ${x + 67} 124`} pathLength={1} />
+                  <path className="is-cut is-2" d={`M${x + 66} 70C${x + 50} 88 ${x + 28} 108 ${x + 10} 126`} pathLength={1} />
                 </g>
               );
             })}
             {/* the keeper circled, the stickies' arrow to it */}
-            <path className="is-keep" d="M690 176c-118-6-190 26-184 102 6 70 104 98 200 94 104-4 154-46 142-106-12-58-86-90-190-84" pathLength={1} />
+            <path className="is-keep" d="M556 174c94-7 196-5 284 3 7 58 5 116-3 181-100 7-202 5-306-3-6-60-4-122 4-179 34-3 72-4 114-3" pathLength={1} />
             <path className="is-keep is-late" d="M890 204c-10 28-28 44-56 48m14-12-14 12 16 4" pathLength={1} />
           </svg>
         </div>
