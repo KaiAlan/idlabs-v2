@@ -10,7 +10,7 @@ import './cd12-credits.css';
    of it laid out still. The words are stand-ins (the user: dummy content for now). */
 
 const HOLD = 3, FADE = 0.8; // s: the last card held, then the roll fading before it starts over
-const SPEED = 72; // px a second: a film's credits, a little quicker for a page
+const SPEED = 62; // px a second: a film's credits (2026-12-16, the user: very slightly slower, from 72)
 const WAIT = 1; // s: held at its start once it fills the screen, before it rolls (2026-12-16, the user: start from just the label and the first lines, not partway through)
 
 const Row = ({ role, children }: { role: string; children: ReactNode }) => (
