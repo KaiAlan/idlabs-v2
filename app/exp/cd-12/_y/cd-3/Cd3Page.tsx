@@ -16,10 +16,11 @@ import Cd3Gallery from './Cd3Gallery';
 import Cd3Beats from './Cd3Beats';
 import Cd9Strip from './Cd9Strip';
 import Cd9Meet from './Cd9Meet';
-import Cd10Stack, { Ads, Edit, OnSet, Room, Table, Wall } from './Cd10Stack';
+import Cd10Stack, { Edit, OnSet, Room, Table, Wall } from './Cd10Stack';
 import { Aside, Mark } from './Cd10Notes';
 import Cd9Rejects from './Cd9Rejects';
 import Cd12Ideas from './Cd12Ideas';
+import Cd12Ads from './Cd12Ads';
 import Cd9Mac from './Cd9Mac';
 import Cd9Board from './Cd9Board';
 import Cd9Aha, { ahaGlitch } from './Cd9Aha';
@@ -308,7 +309,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
           { say: <Line n={3} text="You find inspiration in *unexpected* places." note="it’s 2am" />, under: <p>{STORY}</p>, node: <Room>{laptop}</Room>, hold: 0.7 },
           { say: <Line n={4} text="You build the whole second by second storyboard *from scratch*" note="all 18 frames" />, under: <p>The storyboard has to tell the story of a product an entire company has bet its success on.</p>, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
           { say: <Line n={5} text="You’re on set working *hands on* with the production team" note="the fun part" />, under: <p>This is where the storyboard comes to life.</p>, node: <OnSet />, hold: 0.55 },
-          { say: <Line n={6} text="You’re in the Meta *Ads Library*" note="every single ad" />, under: <p>You’re pulling every ad a client has ever run, cross-referencing with their top-performing organic posts, finding which narratives actually converted — and turning those into 40 new assets.</p>, node: <Ads /> },
+          { say: <Line n={6} text="You’re in the Meta *Ads Library*" note="every single ad" />, under: <p>You’re pulling every ad a client has ever run, cross-referencing with their top-performing organic posts, finding which narratives actually converted — and turning those into 40 new assets.</p>, node: <Cd12Ads /> },
           { say: <Line n={7} text="You’re up at *2am* briefing the editing team" note="2am, again" />, under: <p>The founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22.</p>, node: <Edit />, hold: 0.55 },
         ]} />
         ) : (
