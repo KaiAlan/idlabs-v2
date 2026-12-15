@@ -304,7 +304,7 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
       if (gc.style.opacity !== op) gc.style.opacity = op;
       const bo = (0.6 * (1 - 0.75 * cz)).toFixed(3);
       if (band.current!.style.opacity !== bo) band.current!.style.opacity = bo;
-      const ro = (1 - 0.7 * cz).toFixed(3);
+      const ro = (1 - cz).toFixed(3); // (2026-12-16, the user: no band at all where it is quiet)
       if (rEl.style.opacity !== ro) rEl.style.opacity = ro;
       const H = window.innerHeight;
       const away = -0.4 * H; // the band's centre, above the window
@@ -331,7 +331,8 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
       }
       // no band: the map left still, above the window, so nothing under the bend changes for it
       if (!rolling) { put(away, Math.round(ROLL * H), ROLL_PX, false); return; }
-      put(y + (ROLL * H) / 2, Math.round(ROLL * H), cz > 0.5 ? 1 : ROLL_PX, frame % 6 === 0);
+      if (cz > 0.5) { put(away, Math.round(ROLL * H), ROLL_PX, false); return; }
+      put(y + (ROLL * H) / 2, Math.round(ROLL * H), ROLL_PX, frame % 6 === 0);
     };
     raf = requestAnimationFrame(tick);
 
