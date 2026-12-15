@@ -243,3 +243,11 @@ html[data-cd10-dark] .cd10[data-jolt='r'] :is(.cd10-say, .cd10-under) { margin-l
   .cd12-climb-stop[data-side='down'] p { top: -0.7em; left: 9px; }
 }
 @media (prefers-reduced-motion: reduce) { .cd12-climb-stop :is(i, p), .cd12-climb-drop { transition: none; } }
+
+/* /exp/cd-12: the edit suite, our cut on its screen (Edit, Cd10Stack) */
+.cd12-edit { overflow: hidden; background: #0b0a09; }
+.cd12-edit-stage { position: absolute; left: 0; top: 0; width: 2048px; height: 1152px; transform: scale(var(--s, 0.5)); transform-origin: 0 0; }
+.cd12-edit-stage > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cd12-edit-screen { position: absolute; left: 0; top: 0; width: 1600px; height: 1000px; transform-origin: 0 0; overflow: hidden; background: #111; }
+/* the screen's light: a little softer and dimmer than the clip, as the picture's own screen */
+.cd12-edit-screen > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.9) contrast(0.95) saturate(0.95) blur(0.6px); }

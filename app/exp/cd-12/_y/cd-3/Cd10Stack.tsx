@@ -605,14 +605,35 @@ export function Ads() {
   );
 }
 
-// the edit: one of ours, cut in Resolve, the line's three cues flagged on its timeline
-const CUES: [string, number][] = [['0:03', 0.41], ['0:08', 0.57], ['0:22', 0.91]]; // where across the card
+// the edit (/exp/cd-12, 2026-12-15, the user: their picture of the edit suite at night, our cut on its screen):
+// the picture with its screen cut out (public/assets/cd12/edit-room.webp: the hand, the shoulder, the lamp,
+// the note and the flower kept in front), and our clip in Resolve behind it, put into the screen's
+// perspective (MAP: a 1600 x 1000 box onto the screen's four corners, in the picture's 2048 x 1152 pixels).
+// The stage is the picture's size, scaled to the card.
+const MAP = 'matrix3d(0.43820679, 0.047893095, 0, 7.6255539e-05, -0.0010073855, 0.41568035, 0, 2.3633678e-06, 0, 0, 1, 0, 422, 297, 0, 1)';
 export function Edit() {
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = stage.current, card = el?.parentElement;
+    if (!el || !card) return;
+    // as a cover: the card filled (phones' cards are 4:3), the picture centred
+    const fit = () => {
+      const w = card.clientWidth, h = card.clientHeight, k = Math.max(w / 2048, h / 1152);
+      el.style.setProperty('--s', String(k));
+      el.style.left = `${((w - 2048 * k) / 2).toFixed(1)}px`;
+      el.style.top = `${((h - 1152 * k) / 2).toFixed(1)}px`;
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(card);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <div className="cd10-edit" role="img" aria-label="A launch film being cut, with three cues flagged: 0:03, 0:08 and 0:22">
-      {/* (the stretch on the timeline; the rest goes to the grade and the sound) */}
-      <Reel name="idlabs-edit-cut" from={9.6} to={12.2} />
-      {CUES.map(([t, x]) => <span key={t} className="cd10-cue" style={{ '--at': x } as CSSProperties}><b>{t}</b></span>)}
+    <div className="cd12-edit" role="img" aria-label="Two of the team in the edit suite at night, one pointing at a launch film being cut on the screen">
+      <div className="cd12-edit-stage" ref={stage}>
+        <div className="cd12-edit-screen" style={{ transform: MAP }}><Reel name="idlabs-edit-cut" from={9.6} to={12.2} /></div>
+        <img src="/assets/cd12/edit-room.webp" alt="" loading="lazy" draggable={false} />
+      </div>
     </div>
   );
 }
