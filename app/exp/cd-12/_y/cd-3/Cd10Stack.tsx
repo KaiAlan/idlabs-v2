@@ -24,20 +24,20 @@ const JIT: [number, number, number][] = [
    (of a board's), their turn (deg), the board they slide out from behind, whether they end over the boards, and the
    picture: our own stills and launch frames */
 const STRAYS: [number, number, number, number, number, 0 | 1, string][] = [
-  [-0.25, -0.17, 0.42, -6, 0, 0, '/assets/cd/fishaudio-rig.jpg'],
-  [0.0, -0.18, 0.34, 4, 1, 1, '/assets/launches/frames/wispr-flow-feature-release-2.webp'],
-  [0.25, -0.16, 0.4, -3, 2, 0, '/assets/cd/matic-lab.jpg'],
-  [-0.24, 0.17, 0.36, 5, 4, 1, '/assets/launches/frames/fish-audio-seed-raise-1.webp'],
-  [0.01, 0.16, 0.44, -4, 5, 0, '/assets/cd/idlabs-sketch.jpg'],
-  [0.26, 0.18, 0.34, 7, 6, 1, '/assets/launches/frames/polyai-product-demo-3.webp'],
-  [-0.45, -0.36, 0.4, -8, 0, 1, '/assets/cd/akai-bts.jpg'],
-  [0.46, -0.04, 0.42, 6, 7, 1, '/assets/cd/pocketfm-pitch.jpg'],
-  [-0.46, 0.22, 0.38, 4, 8, 1, '/assets/launches/frames/cartesia-fundraise-model-launch-3.webp'],
-  [0.44, 0.38, 0.36, -5, 11, 1, '/assets/cd/idlabs-blender-blockout.jpg'],
-  [-0.12, -0.44, 0.36, 3, 1, 1, '/assets/launches/frames/gamma-100m-arr-announcement-1.webp'],
-  [0.36, -0.45, 0.38, -6, 3, 1, '/assets/cd/playerzero-grey.jpg'],
-  [-0.34, 0.44, 0.36, 5, 8, 1, '/assets/cd/matic-bts.jpg'],
-  [0.12, 0.45, 0.4, -3, 10, 1, '/assets/launches/frames/matic-robots-launch-2.webp'],
+  [-0.25, -0.17, 0.62, -6, 0, 0, '/assets/cd/fishaudio-rig.jpg'],
+  [0.0, -0.18, 0.4, 4, 1, 1, '/assets/launches/frames/wispr-flow-feature-release-2.webp'],
+  [0.25, -0.16, 0.55, -3, 2, 0, '/assets/cd/matic-lab.jpg'],
+  [-0.24, 0.17, 0.46, 5, 4, 1, '/assets/launches/frames/fish-audio-seed-raise-1.webp'],
+  [0.01, 0.16, 0.7, -4, 5, 0, '/assets/cd/idlabs-sketch.jpg'],
+  [0.26, 0.18, 0.38, 7, 6, 1, '/assets/launches/frames/polyai-product-demo-3.webp'],
+  [-0.45, -0.36, 0.5, -8, 0, 1, '/assets/cd/akai-bts.jpg'],
+  [0.46, -0.04, 0.6, 6, 7, 1, '/assets/cd/pocketfm-pitch.jpg'],
+  [-0.46, 0.22, 0.42, 4, 8, 1, '/assets/launches/frames/cartesia-fundraise-model-launch-3.webp'],
+  [0.46, 0.4, 0.4, -5, 11, 1, '/assets/cd/wispr-bts.jpg'],
+  [-0.12, -0.44, 0.44, 3, 1, 1, '/assets/launches/frames/gamma-100m-arr-announcement-1.webp'],
+  [0.36, -0.45, 0.58, -6, 3, 1, '/assets/cd/playerzero-grey.jpg'],
+  [-0.34, 0.44, 0.4, 5, 8, 1, '/assets/cd/matic-bts.jpg'],
+  [0.12, 0.45, 0.48, -3, 10, 1, '/assets/launches/frames/matic-robots-launch-2.webp'],
 ];
 // along the curve (0 to 6, the boards' places): where the line leaves the first board, the launches, the turn
 const C_FROM = 0.28, C_TURN = 6;
