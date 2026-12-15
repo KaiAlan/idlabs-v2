@@ -12,7 +12,6 @@ import Cd3Clapper from './Cd3Clapper';
 import Cd3Intro from './Cd3Intro';
 import { INTROS } from './intro';
 import Cd3Names from './Cd3Names';
-import Cd3Gallery from './Cd3Gallery';
 import Cd3Beats from './Cd3Beats';
 import Cd9Strip from './Cd9Strip';
 import Cd9Meet from './Cd9Meet';
@@ -233,46 +232,23 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
         )}
       </section>
 
-      {/* 2b. /exp/cd-11's two lines after its film, on the same pinned screen (cd-12: the film is the opening) */}
-      <section className="cd3-grid cd11-say" aria-label="The aha moment">
-        <p className="cd3-lead cd3-span" data-reveal="" style={d0(0, 22)}>
-          <T text="We call that an" /><br /><em><T text="“aha”" from={4} /></em> <T text="moment." from={5} />
-        </p>
-        <p className="cd3-lead cd3-span cd11-sub" data-reveal="" style={d0(0, 22)}>
-          <T text="The instant a product’s hidden value becomes obvious." from={6} />
-        </p>
-      </section>
-      <section className="cd3-grid cd11-say cd11-say-need" aria-label="Who we need">
-        <p className="cd3-lead cd3-span" data-reveal="" style={d0(0, 22)}>
-          <T text="We need skilled creatives who can take a project concept from a founder, find an" />{' '}
-          <em><T text="“aha”" from={15} /></em>{' '}
-          <T text="moment, and articulate it through a project designed to go viral." from={16} />
-        </p>
-      </section>
       </div>
       </div>
 
-      {/* 3. the claim and the gallery */}
-      <section className="cd3-grid cd3-work" aria-label="Behind the scenes" data-step="">
-        {/* the claim, pinned at the top of the screen with the clips as a reel turning past under it
-            (Cd3Reel), or the collage bursting out of one card (Cd3Burst), by the tabs; /exp/cd's gallery
-            under it on phones */}
-        <div className="cd3-span cd3-gallery">
-          <Cd3Gallery
-            fixed={noteApart ? 'grid' : undefined}
-            clips={noteApart ? CLIPS_BTS : CLIPS}
-            head={
-              <p className="cd3-lead" data-reveal="" style={d0(0, 22)} data-p="0.8 0.3">
-                {/* the breaks (.cd3-br) are for the centred settings: the lines as /exp/cd-2's */}
-                <T text="We’re the only company in the world" pics={cp} /><br className="cd3-br" />{' '}
-                <T text="with the ability and track record to" from={7} /><br className="cd3-br" />{' '}
-                <T text="guarantee" from={14} />{' '}
-                <a href="/launches"><T text="10M views on any launch we do" from={15} tone="ink" breakAt={5} pics={cp} /></a>
-                <T text=". Our creative process is" from={22} /><br className="cd3-br" />{' '}
-                <T text="downstream of this." from={27} />
-              </p>
-            }
-          />
+      {/* 3. /exp/cd-12 (2026-12-15, the user's layout): the claim small, in two lines over one big film, its
+          foot past the screen's (a grey stand-in until the film lands). It rises in as the clients go, to a stop
+          with it whole (Cd3Stage: the claim, .cd3-reel-head .cd3-lead; the gap before it its LEAD) */}
+      <section className="cd3-grid cd3-work cd12-claim" aria-label="Behind the scenes" data-step="">
+        <div className="cd12-claim-gap" aria-hidden="true" />
+        <div className="cd3-span cd12-claim-screen">
+          <div className="cd3-reel-head">
+            <p className="cd3-lead cd12-claim-line" data-reveal="" style={d0(0, 22)}>
+              <T text="We’re the only company in the world with the ability and track record to guarantee" />{' '}
+              <a href="/launches"><T text="10M views on any launch we do" from={15} /></a>
+              <T text=". Our creative process is downstream of this." from={22} />
+            </p>
+          </div>
+          <div className="cd12-claim-film" role="img" aria-label="A film of our process, to come" />
         </div>
       </section>
 
