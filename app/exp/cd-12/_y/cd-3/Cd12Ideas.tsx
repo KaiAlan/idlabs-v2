@@ -25,8 +25,10 @@ const Pic = ({ src }: { src: string }) => <img src={src} alt="" loading="lazy" d
 
 // the rejected thumbnails: a reference frame each, a title under it as a player's
 const REJECTS: [string, string][] = [
+  [`${CD}wispr-opening.jpg`, 'Founder at a desk, talking'],
   [`${LF}gamma-100m-arr-announcement-3.webp`, 'Open on the logo'],
   [`${LF}polyai-product-demo-2.webp`, 'Show all 14 features'],
+  [`${CD}matic-studio.jpg`, 'Two people, one laptop'],
   [`${LF}matic-robots-launch-4.webp`, 'Meet your AI teammate'],
   [`${LF}cartesia-fundraise-model-launch-2.webp`, 'A number on a slide'],
 ];
@@ -87,37 +89,33 @@ export default function Cd12Ideas() {
         <div className="cd12-i-board">
           <p className="cd12-i-title">Exploring hooks : <em>Wispr Flow</em></p>
 
-          {/* the founder's story: a collage, its notes */}
-          <p className="cd12-i-hand is-head" style={{ '--x': 130, '--y': 72 } as CSSProperties}>The founder&rsquo;s story</p>
-          <At x={135} y={112} w={120} h={160} n={1}><Pic src={`${CD}idlabs-moodboard.jpg`} /></At>
-          <At x={232} y={140} w={110} h={84} n={2} className="is-grey"><Pic src={`${CD}wispr-opening.jpg`} /></At>
-          <At x={215} y={238} w={150} h={98} n={3}><Pic src={`${CD}matic-studio.jpg`} /></At>
-          <At x={128} y={290} w={104} h={80} n={4} className="is-grey"><Pic src={`${CD}fishaudio-rig.jpg`} /></At>
-          <At x={378} y={292} w={92} h={112} n={5} className="is-grey"><Pic src={`${CD}idlabs-sketch.jpg`} /></At>
-          <p className="cd12-i-hand is-box" style={{ '--x': 345, '--y': 84, '--w': 140 } as CSSProperties}>Founder at a desk, talking. We&rsquo;ve all been on that call</p>
-          <p className="cd12-i-hand" style={{ '--x': 382, '--y': 200, '--w': 104 } as CSSProperties}>Two people, one laptop, smiling. Seen it.</p>
-          <p className="cd12-i-hand is-small" style={{ '--x': 130, '--y': 398, '--w': 150 } as CSSProperties}>Greys, blacks, one warm light.<br /><u>Keep it minimal</u></p>
-          <p className="cd12-i-hand is-caps" style={{ '--x': 252, '--y': 352, '--w': 120 } as CSSProperties}>No logo till 0:22</p>
+          {/* 2026-12-15 (the user: the board "needs to be better"): two halves, plain to read. At the left the
+              hooks we'd seen before, six as a player's thumbnails, each crossed; the look under them. At the
+              right the one kept, big and circled, its sticky note on its corner, the questions under it. */}
+          <p className="cd12-i-hand is-head" style={{ '--x': 40, '--y': 62 } as CSSProperties}>Seen it.</p>
+          <p className="cd12-i-hand is-grey" style={{ '--x': 136, '--y': 72, '--w': 200 } as CSSProperties}>no, no, no…</p>
+          {REJECTS.map(([src, t], k) => (
+            <At key={t} x={40 + (k % 3) * 150} y={104 + Math.floor(k / 3) * 132} w={136} h={112} n={1 + k} className="cd12-i-thumb">
+              <Pic src={src} /><span>{t}</span>
+            </At>
+          ))}
 
-          {/* the rejects, crossed */}
-          <div className="cd12-i-rejects">
-            {REJECTS.map(([src, t], k) => (
-              <At key={t} x={535 + k * 82} y={64} w={76} h={92} n={3 + k} className="cd12-i-thumb">
-                <Pic src={src} /><span>{t}</span>
-              </At>
-            ))}
-          </div>
+          {/* the look */}
+          <p className="cd12-i-hand is-small" style={{ '--x': 40, '--y': 384, '--w': 190 } as CSSProperties}>Greys, blacks, one warm light.<br /><u>Keep it minimal</u></p>
+          <span className="cd12-i-swatch" style={{ '--x': 40, '--y': 438, '--c': '#1b1b1b' } as CSSProperties} />
+          <span className="cd12-i-swatch" style={{ '--x': 72, '--y': 438, '--c': '#8a8a86' } as CSSProperties} />
+          <span className="cd12-i-swatch" style={{ '--x': 104, '--y': 438, '--c': '#e0873a' } as CSSProperties} />
+          <p className="cd12-i-hand is-caps is-box" style={{ '--x': 262, '--y': 392, '--w': 150 } as CSSProperties}>No logo till 0:22</p>
 
-          {/* the keeper, big, as a player */}
-          <At x={535} y={188} w={290} h={162} n={8} className="cd12-i-keep">
+          {/* the keeper */}
+          <p className="cd12-i-hand is-head" style={{ '--x': 510, '--y': 62 } as CSSProperties}>The one.</p>
+          <At x={510} y={112} w={370} h={208} n={8} className="cd12-i-keep">
             <Pic src={`${CD}playerzero-rally.jpg`} />
             <p>Sales call 3 — the prospect&rsquo;s face when it clicks</p>
           </At>
-          <p className="cd12-i-meta" style={{ '--x': 535, '--y': 394 } as CSSProperties}>The aha, on camera · 0:00 – 0:03</p>
-
-          {/* two stickies pointing at it */}
-          <At x={874} y={60} w={112} h={124} n={9} r={4} className="cd12-i-sticky is-back"><p>Hook → sales call 3</p></At>
-          <At x={864} y={72} w={112} h={124} n={10} r={-2} className="cd12-i-sticky"><p>Hook → sales call 3</p><ul><li>Open on his face</li><li>Demo link in tweet 1</li><li>Logo on the drop</li></ul></At>
+          <p className="cd12-i-meta" style={{ '--x': 510, '--y': 362 } as CSSProperties}>The aha, on camera · 0:00 – 0:03</p>
+          <At x={866} y={238} w={118} h={122} n={9} r={7} className="cd12-i-sticky is-back"><p>Hook → sales call 3</p></At>
+          <At x={858} y={230} w={118} h={122} n={10} r={-3} className="cd12-i-sticky"><p>Hook → sales call 3</p><ul><li>Open on his face</li><li>Demo link in tweet 1</li><li>Logo on the drop</li></ul></At>
 
           <ul className="cd12-i-asks">
             <li>is this the aha?</li>
@@ -127,23 +125,20 @@ export default function Cd12Ideas() {
 
           {/* the pencil */}
           <svg className="cd12-i-pencil" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
-            {/* round the collage, and its arrows */}
-            <path className="is-note" d="M266 132c18-22 66-14 70 22 4 34-38 52-64 38-22-12-26-40-6-56" pathLength={1} />
-            <path className="is-note" d="M343 118c-20 6-32 16-38 30m4-14-4 14 14-2" pathLength={1} />
-            <path className="is-note" d="M398 246c-8 14-18 24-30 30m2-12-2 12 12-2" pathLength={1} />
+            <path className="is-note" d="M40 96c34-3 66-4 92-1" pathLength={1} />
             {/* crossing out the rejects */}
             {REJECTS.map((_, k) => {
-              const x = 535 + k * 82;
+              const x = 40 + (k % 3) * 150, y = 104 + Math.floor(k / 3) * 132;
               return (
                 <g key={k} style={{ '--m': k } as CSSProperties}>
-                  <path className="is-cut" d={`M${x + 9} 71C${x + 26} 86 ${x + 48} 106 ${x + 67} 124`} pathLength={1} />
-                  <path className="is-cut is-2" d={`M${x + 66} 70C${x + 50} 88 ${x + 28} 108 ${x + 10} 126`} pathLength={1} />
+                  <path className="is-cut" d={`M${x + 12} ${y + 10}C${x + 44} ${y + 30} ${x + 88} ${y + 56} ${x + 124} ${y + 72}`} pathLength={1} />
+                  <path className="is-cut is-2" d={`M${x + 122} ${y + 8}C${x + 92} ${y + 30} ${x + 46} ${y + 56} ${x + 14} ${y + 74}`} pathLength={1} />
                 </g>
               );
             })}
-            {/* the keeper circled, the stickies' arrow to it */}
-            <path className="is-keep" d="M556 174c94-7 196-5 284 3 7 58 5 116-3 181-100 7-202 5-306-3-6-60-4-122 4-179 34-3 72-4 114-3" pathLength={1} />
-            <path className="is-keep is-late" d="M890 204c-10 28-28 44-56 48m14-12-14 12 16 4" pathLength={1} />
+            {/* the keeper circled */}
+            <path className="is-keep" d="M530 101c110-8 228-7 360 2 8 72 7 146-2 222-122 7-246 6-372-2-7-74-6-148 3-220 40-3 86-4 136-3" pathLength={1} />
+            <path className="is-note" d="M510 96c32-3 62-4 88-1" pathLength={1} />
           </svg>
         </div>
             <i className="cd12-i-h is-tl" /><i className="cd12-i-h is-tr" /><i className="cd12-i-h is-bl" /><i className="cd12-i-h is-br" />
