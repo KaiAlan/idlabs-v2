@@ -19,6 +19,72 @@ const HOLD = 7000; // (2026-12-15, the user: held longer, 4.6s then 7s)
 const LAP = { left: 19.948, top: 51.204, width: 49.896, height: 14.259 };
 const HIT = '/assets/cd12/aha-hit.mp3';
 
+/* The 'aha' as a note (2026-12-16, the user, the glitch's 'aha' not liked; the default now, the glitch's at
+   ?open=glitch): no glitch, all smooth. The film, at its own size (no drift), stops at STOP, the frame where
+   Steve Jobs, small on the stage, holds the laptop and the screen behind him shows it in his hand. Over 1.4s the
+   frame goes black and white and faded but for a box round Steve (2026-12-16, the user: a '+' at each corner, thin
+   lines joining them), drawn over the film's last 1.6s, the film still playing (PRE), traced as one stroke; the colour only inside it. Zooming,
+   the box closes in to the laptop in his hand, the colour with it (BOX0 to BOX). A red arrow draws from under the note to it, the note "We call that the 'aha' moment"
+   comes up word by word as the frame zooms in on him (0.5s after the stop: not held as a still), the picture
+   dimming a touch under it; it rests there, the note kept up. The box, the arrow and the note are drawn on the screen over the
+   film (track(), each frame, where the laptop is now), so they stay thin and small through the zoom. (2026-12-16, the user, a video on film's 'gate weave') Stopped, the frame
+   is never quite still: it weaves as a film frame in a projector's gate, After Effects' wiggle(12, 2) on its
+   position (2px at 1080), and flickers, wiggle(14, .2) on its exposure (in stops); WEAVE. On a tall screen, where the
+   film's cover would leave him off its left, the frame first pans him into view. Scrolled away and back
+   (2026-12-16, the user), it all starts again: the film from its start. */
+const STOP = 264.5 / (30000 / 1001); // frame 264 of the clip (0:30.8 of the keynote film), the envelope still flying on the screen
+const ON = { x: 355 / 1920, y: 832 / 1080, h: 0.3 }; // his middle, and his height, in fractions of the frame
+const PRE = 1.6, ZOOM_AT = 200, ZOOM_MS = 1250, NOTE_AT = ZOOM_AT + ZOOM_MS; // the box drawn faint over the film's last 1.6s; the blackout at the stop; the zoom after it, the box closing in with it; the arrow and the note once it has landed (2026-12-16, the user)
+const WEAVE = { f: 12, px: 2, ef: 14, stops: 0.2, from: 1000 }; // the flicker from when the grey has settled
+/* the box, in the 1920x1080 frame's px (2026-12-16, the user): drawn round Steve on the stage PRE s before the stop,
+   the film still playing; held there; zooming, it closes in to the laptop in his hand, the colour with it */
+const BOX0 = { x0: 274, y0: 662, x1: 450, y1: 992 }, BOX = { x0: 326, y0: 758, x1: 414, y1: 832 };
+const ARROW = { w: 74, h: 54, head: 9 };
+/* the mouse's drift in the note's form (2026-12-16, the user missed it: it had gone with the start's 8% zoom): 5% bigger
+   than the screen, moved at most 1.6% toward the pointer (cd12-open.css has the same for the film and the drawn layer) */
+const DRIFT = { scale: 1.05, move: 0.016 }; // the arrow's tail from its tip, and its head's strokes, in screen px
+/* an easing from a speed: rising as (u/a)^1.5 to its top at a, then easing off to nothing at 1 along half a cosine
+   (soft: its slowing itself gentle at both ends);
+   summed (a table of 256) and scaled to end at 1 */
+function whoop(a: number) {
+  const N = 256, acc = new Float64Array(N + 1);
+  for (let i = 1; i <= N; i++) {
+    const u = (i - 0.5) / N, v = u <= a ? (u / a) ** 1.5 : 0.5 + 0.5 * Math.cos((Math.PI * (u - a)) / (1 - a));
+    acc[i] = acc[i - 1] + v;
+  }
+  for (let i = 0; i <= N; i++) acc[i] /= acc[N];
+  return (u: number) => { if (u <= 0) return 0; if (u >= 1) return 1; const x = u * N, i = Math.floor(x); return acc[i] + (acc[i + 1] - acc[i]) * (x - i); };
+}
+/* van Wijk and Nuij's zoom and pan between two views (middle ux, uy and width w, the same units): the path seen as
+   at an even speed; as d3-interpolate's interpolateZoom, rho √2. Returns t (0..1) to [ux, uy, w] */
+function zoomPath(ux0: number, uy0: number, w0: number, ux1: number, uy1: number, w1: number, rho = Math.SQRT2) {
+  const r2 = rho * rho, r4 = r2 * r2, dx = ux1 - ux0, dy = uy1 - uy0, d2 = dx * dx + dy * dy;
+  if (d2 < 1e-12) { const S = Math.log(w1 / w0) / rho; return (t: number) => [ux0 + t * dx, uy0 + t * dy, w0 * Math.exp(rho * t * S)]; }
+  const d1 = Math.sqrt(d2);
+  const b0 = (w1 * w1 - w0 * w0 + r4 * d2) / (2 * w0 * r2 * d1), b1 = (w1 * w1 - w0 * w0 - r4 * d2) / (2 * w1 * r2 * d1);
+  const q0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), q1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1), S = (q1 - q0) / rho;
+  return (t: number) => {
+    const s = t * S, c0 = Math.cosh(q0), u = (w0 / (r2 * d1)) * (c0 * Math.tanh(rho * s + q0) - Math.sinh(q0));
+    return [ux0 + u * dx, uy0 + u * dy, (w0 * c0) / Math.cosh(rho * s + q0)];
+  };
+}
+// a CSS cubic-bezier(x1, y1, x2, y2) as a function of 0..1 (x solved by Newton's method, then bisection)
+function bezier(x1: number, y1: number, x2: number, y2: number) {
+  const f = (a: number, b: number, t: number) => 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t;
+  const df = (a: number, b: number, t: number) => 3 * a * (1 - t) * (1 - t) + 6 * (b - a) * t * (1 - t) + 3 * (1 - b) * t * t;
+  return (u: number) => {
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    let t = u;
+    for (let i = 0; i < 6; i++) { const d = df(x1, x2, t); if (Math.abs(d) < 1e-6) break; t -= (f(x1, x2, t) - u) / d; }
+    if (t < 0 || t > 1 || Math.abs(f(x1, x2, t) - u) > 1e-4) { let lo = 0, hi = 1; t = u; for (let i = 0; i < 30; i++) { if (f(x1, x2, t) < u) lo = t; else hi = t; t = (lo + hi) / 2; } }
+    return f(y1, y2, t);
+  };
+}
+// smooth noise in -1..1, as AE's wiggle: a random value every 1/f s, eased between (k: which of a few)
+const rnd = (i: number, k: number) => { const t = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return (t - Math.floor(t)) * 2 - 1; };
+const wig = (t: number, f: number, k: number) => { const x = t * f, i = Math.floor(x), u = x - i, e = u * u * (3 - 2 * u); return rnd(i, k) + (rnd(i + 1, k) - rnd(i, k)) * e; };
+
 /* /exp/cd-12 (2026-12-15, the user): the page opens on the film, the whole screen: Steve Jobs unveiling the
    first MacBook Air. The set's switching on plays over it (Cd5Page, Cd5Tv); as the picture comes up
    (html[data-tv-up]) it starts, muted, and loops. Its line, a caption on it. With a mouse it sits a little
@@ -30,7 +96,7 @@ const HIT = '/assets/cd12/aha-hit.mp3';
    it, after the visitor's first click or key; till then it plays muted. While it is heard, 'cd11-watch' (true)
    so the set's own sound makes way (Cd5Sound), and back (false) when it stops or goes quiet. */
 
-export default function Cd12Open({ src, still, cut, line, aha, label }: { src: string; still: string; cut: string; line: ReactNode; aha: ReactNode; label: string }) {
+export default function Cd12Open({ src, still, cut, stop, line, aha, note, label }: { src: string; still: string; cut: string; stop: string; line: ReactNode; aha: ReactNode; note: string; label: string }) {
   const sec = useRef<HTMLElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const film = useRef<HTMLVideoElement>(null);
@@ -38,16 +104,21 @@ export default function Cd12Open({ src, still, cut, line, aha, label }: { src: s
 
   useEffect(() => {
     const el = sec.current!, f = box.current!, v = film.current!, html = document.documentElement;
+    const glitchy = new URLSearchParams(location.search).get('open') === 'glitch';
+    el.dataset.mode = glitchy ? 'glitch' : 'note';
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     let raf = 0, mx = 0, my = 0, sx = 0, sy = 0, up = html.hasAttribute('data-tv-up'), near = true, heard = false;
-    let phase: 'play' | 'aha' = 'play', hold = 0, quiet: (() => void) | null = null;
+    let phase: 'play' | 'aha' | 'pre' | 'held' = 'play', hold = 0, quiet: (() => void) | null = null;
+    const timers: number[] = [];
     const hit = new Audio(HIT); hit.preload = 'auto'; hit.volume = 0.9;
     const soundOn = () => !!document.querySelector('.tv-sound-btn[aria-pressed="true"]') && !html.hasAttribute('data-tv-off');
     const active = () => (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? false;
     // playing while the picture is up and the block is there (Cd3Stage hides it once it has gone)
     const want = () => {
       const on = up && near && el.style.visibility !== 'hidden' && !document.hidden;
+      const out = !near || el.style.visibility === 'hidden';
+      if (out !== gone) { gone = out; if (gone && !glitchy && (phase === 'held' || v.currentTime > 0.5)) reset(); }
       v.muted = !(soundOn() && active());
       v.volume = Math.min(1, Math.max(0, parseFloat(el.style.opacity || '1'))); // (fading with the film as the clients come)
       if (on && v.paused && phase === 'play' && !v.ended) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
@@ -66,7 +137,7 @@ export default function Cd12Open({ src, still, cut, line, aha, label }: { src: s
       // on its very last frame, the one the cutout is of (a slow machine may have stopped a few frames short)
       if (v.duration) v.currentTime = v.duration;
       el.dataset.aha = '';
-      quiet = noise.current ? startStatic(noise.current, el) : null;
+      quiet = noise.current ? startStatic(noise.current, el, { loud: true }) : null;
       if (soundOn() && active() && near) { hit.currentTime = 0; hit.play().catch(() => {}); }
       hold = window.setTimeout(() => glitch(leave), HOLD);
     };
@@ -77,15 +148,188 @@ export default function Cd12Open({ src, still, cut, line, aha, label }: { src: s
       v.currentTime = 0;
       want();
     };
-    const ended = () => { if (phase === 'play') glitch(enter); };
+    const ended = () => { if (phase === 'play' && glitchy) glitch(enter); };
+    /* the note's, every frame while held (track): the frame's pan (a tall screen) and zoom, eased here, not by CSS,
+       so the box, the arrow and the note can be drawn on the screen over it (thin, small, the same size zoomed or
+       not: drawn on the film, the zoom had blown them up), each frame where the laptop is now; the weave with them */
+    const fr = f.querySelector<HTMLElement>('.cd12-open-frame')!, inner = f.querySelector<HTMLElement>('.cd12-open-in')!;
+    const over = el.querySelector<HTMLElement>('.cd12-open-over')!, boxEl = el.querySelector<HTMLElement>('.cd12-open-box')!;
+    const noteEl = el.querySelector<HTMLElement>('.cd12-open-note')!;
+    const [shaft, headA, headB] = Array.from(el.querySelectorAll<SVGPathElement>('.cd12-open-arrow path'));
+    let G = { W: 0, H: 0, Fw: 0, Fh: 0, hx: 0, tx: 0, ty: 0, S: 1 }, preAt = 0, heldAt = 0, zoomAt = 0, nw = 0, nh = 0, narrow = false;
+    const hue = el.querySelector<HTMLElement>('.cd12-open-hue')!, flick = el.querySelector<HTMLElement>('.cd12-open-flick')!;
+    const last = new Map<string, string>();
+    const set = (e: HTMLElement, k: 'transform' | 'clipPath' | 'cssText', val: string) => {
+      const key = e.className + k;
+      if (last.get(key) !== val) { last.set(key, val); e.style[k] = val; }
+    };
+    const place = () => {
+      const W = inner.clientWidth, H = inner.clientHeight, Fw = fr.offsetWidth, Fh = (Fw * 9) / 16;
+      const room = (S: number) => [Math.max(0, (S * Fw - W) / 2), Math.max(0, (S * Fh - H) / 2)];
+      // held: him at least a fifth in from the left, the frame still covering the screen
+      const [rx] = room(1), at = W / 2 + (ON.x - 0.5) * Fw;
+      const hx = Math.min(rx, Math.max(0, 0.22 * W - at));
+      // zoomed: him two thirds of the screen's height, a little left of its middle
+      const S = Math.min(2.6, Math.max(1.6, (0.66 * H) / (ON.h * Fh)));
+      const [zx, zy] = room(S);
+      const tx = Math.min(zx, Math.max(-zx, 0.44 * W - W / 2 - S * (ON.x - 0.5) * Fw));
+      const ty = Math.min(zy, Math.max(-zy, 0.52 * H - H / 2 - S * (ON.y - 0.5) * Fh));
+      G = { W, H, Fw, Fh, hx, tx, ty, S };
+      // the note's width; its size measured once it shows (track), not each frame (a read each frame made the
+      // browser lay out each frame)
+      el.style.setProperty('--note-w', `${Math.max(170, Math.min(560, W - 32))}px`);
+      nw = 0;
+    };
+    /* the camera's easing (2026-12-16, the user, after a few: 'starts slow, gets faster toward the end, then stops
+       right: whoooop'; then 'no need to brake super hard'): its speed built up through the first two thirds of the
+       time (as u squared), at its fastest late, then eased off to nothing over the last third, softly, no
+       overshoot (whoop). A
+       cubic-bezier can't put the top speed that late and brake that short: whoop() is the speed itself, summed.
+       The order: the box drawn faint over the film's last 1.6s; at the stop the blackout (0.8s, the box coming up
+       full); then the zoom; once it has landed, the arrow, then the note */
+    const ease = whoop(0.62), panEase = bezier(0.2, 0, 0, 1), boxEase = bezier(0.37, 0, 0.63, 1);
+    const track = (now: number) => {
+      const { W, H, Fw, Fh, hx, tx, ty, S } = G, t = now / 1000, still = phase === 'held';
+      // (the pan, a tall screen's, from the box's drawing, so he is there for it; the zoom once stopped)
+      const p = panEase((now - preAt) / 1000), z = zoomAt ? ease((now - zoomAt) / ZOOM_MS) : 0;
+      /* the zoom (2026-12-16, the user: research the easing, correct it): the camera's path van Wijk and Nuij's
+         ('Smooth and efficient zooming and panning', InfoVis 2003; d3.interpolateZoom's, flyTo's), its pan and zoom
+         solved together for a speed seen as even (the picture's flow on the screen), rho √2; the time along it
+         eased (ease), as d3 and Mapbox do, for its start and end (the path alone starts and stops at once). The
+         view: its middle and width in the film's 1920x1080 px; from the held view (panned) to the zoomed one */
+      const fk = Fw / 1920, ox0 = hx * p;
+      const [cx, cy, vw] = zoomPath(960 - ox0 / fk, 540, W / fk, 960 - tx / (S * fk), 540 - ty / (S * fk), W / (S * fk))(z);
+      const sc = W / (vw * fk), ox = (960 - cx) * sc * fk, oy = (540 - cy) * sc * fk;
+      // (each written only when it changes: a write each frame, of the same, is work for nothing)
+      set(fr, 'transform', `translate(${ox.toFixed(2)}px, ${oy.toFixed(2)}px) scale(${sc.toFixed(4)})`);
+      // the zoom on its own layer while it moves (so it is only scaled, not redrawn); off when it lands, redrawn sharp once
+      const moving = z > 0 && z < 1;
+      if (moving !== 'zooming' in el.dataset) { if (moving) el.dataset.zooming = ''; else delete el.dataset.zooming; }
+      // the weave: the film's frame off by a pixel or two (and what is drawn over it, so the box keeps to the laptop)
+      const k = still ? (WEAVE.px * Fh) / 1080 : 0, gx = wig(t, WEAVE.f, 1) * k, gy = wig(t, WEAVE.f, 2) * k;
+      inner.style.transform = `translate(${gx.toFixed(2)}px, ${gy.toFixed(2)}px)`;
+      // (what is drawn over it on whole pixels, the weave too: its 1px lines else fall between pixels and fade)
+      over.style.transform = `translate(${Math.round(gx)}px, ${Math.round(gy)}px)`;
+      if (still && now - heldAt > WEAVE.from) {
+        if (!('weave' in el.dataset)) el.dataset.weave = '';
+        // the flicker: a black layer over the frame, its opacity each frame (cheap: no picture refiltered), about
+        // the ±0.2 stops (0 to 0.18 dark, about its middle)
+        flick.style.opacity = (0.09 + 0.09 * wig(t, WEAVE.ef, 3)).toFixed(3);
+      }
+      /* the box now (2026-12-16, the user: closing in from every corner, not the bottom alone). On the film, from
+         round Steve to round the laptop, on its own clock: over the zoom's first 60%, eased in and out (sine), while
+         the camera, starting slow, has hardly moved: so all four corners are seen to close in. (Kept to the zoom's
+         own progress, it hardly shrank on the screen: the zoom grew the laptop as fast as the box closed.) Then the
+         zoom carries it in with the laptop. The colour clipped to it */
+      const bz = zoomAt ? boxEase((now - zoomAt) / (ZOOM_MS * 0.6)) : 0, L = (a: number, b: number) => a + (b - a) * bz;
+      const B = { x0: L(BOX0.x0, BOX.x0), y0: L(BOX0.y0, BOX.y0), x1: L(BOX0.x1, BOX.x1), y1: L(BOX0.y1, BOX.y1) };
+      if (still) set(hue, 'clipPath', `inset(${(B.y0 / 10.8).toFixed(3)}% ${(100 - B.x1 / 19.2).toFixed(3)}% ${(100 - B.y1 / 10.8).toFixed(3)}% ${(B.x0 / 19.2).toFixed(3)}%)`);
+      const X = (x: number) => W / 2 + ox + sc * (x / 1920 - 0.5) * Fw, Y = (y: number) => H / 2 + oy + sc * (y / 1080 - 0.5) * Fh;
+      const rx0 = X(B.x0), ry0 = Y(B.y0), rx1 = X(B.x1), ry1 = Y(B.y1);
+      const bx = Math.round(rx0), by = Math.round(ry0), bw = Math.round(rx1) - bx, bh = Math.round(ry1) - by;
+      set(boxEl, 'cssText', `left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px`);
+      if (!still) return; // (before the stop, the box alone)
+      /* the note and the arrow. Beside the box: the arrow's tip just off its right side, a little below its middle,
+         its tail up and to the right (ARROW, a fixed small size), the note's foot just over the tail, clear of the
+         box. Where the screen's edge leaves no room beside it (a phone, zoomed), the note above the box instead and
+         the arrow from under the note's end down to the box's side, so the two stay joined. Kept on the screen */
+      if (!nw) {
+        nw = noteEl.offsetWidth; nh = noteEl.offsetHeight;
+        // beside or above, chosen once by where the box ends (zoomed), so the note doesn't jump mid-zoom
+        narrow = W / 2 + tx + S * (BOX.x1 / 1920 - 0.5) * Fw + 16 + nw > W - 16;
+      }
+      let tipX = bx + bw + 9, tipY = by + bh * 0.55, sx0 = tipX + ARROW.w, sy0 = tipY - ARROW.h;
+      let nx = Math.max(sx0 - nw * 0.3, bx + bw + 16), ny = sy0 - 12;
+      if (narrow) {
+        nx = Math.min(Math.max(16, bx), W - 16 - nw); ny = Math.max(nh + 64, by - 16);
+        tipY = by + Math.min(bh * 0.4, 46); sx0 = Math.min(W - 14, Math.max(tipX + 24, nx + nw * 0.8)); sy0 = ny + 10;
+      }
+      nx = Math.max(16, Math.min(nx, W - 16 - nw)); ny = Math.max(nh + 64, ny);
+      /* (the mouse's drift, as the film's and the drawn layer's, cd12-open.css: 5% bigger, moved at most 1.6% toward the
+         pointer; the note on its own, so carried here) */
+      const dk = fine ? DRIFT.scale : 1, ddx = fine ? sx * DRIFT.move * W : 0, ddy = fine ? sy * DRIFT.move * H : 0;
+      const qx = W / 2 + dk * (nx - W / 2) + ddx, qy = H / 2 + dk * (ny - H / 2) + ddy;
+      noteEl.style.transform = `translate(${(qx + gx).toFixed(1)}px, ${(qy - nh).toFixed(1)}px)`;
+      // the arrow's line: a hand's curve, down from the tail and round into the tip; its open head, along its end
+      const aw = sx0 - tipX, ah = tipY - sy0;
+      const c1x = sx0 + 2, c1y = sy0 + ah * 0.62, c2x = tipX + aw * 0.42, c2y = tipY + 3;
+      shaft.setAttribute('d', `M ${sx0.toFixed(1)} ${sy0.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${tipX.toFixed(1)} ${tipY.toFixed(1)}`);
+      const dx = tipX - c2x, dy = tipY - c2y, dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl;
+      const arm = (a: number) => { const c = Math.cos(a), s2 = Math.sin(a); return [tipX - (ux * c - uy * s2) * ARROW.head, tipY - (ux * s2 + uy * c) * ARROW.head]; };
+      const [ax, ay] = arm(0.6), [bx2, by2] = arm(-0.6);
+      headA.setAttribute('d', `M ${ax.toFixed(1)} ${ay.toFixed(1)} L ${tipX.toFixed(1)} ${tipY.toFixed(1)}`);
+      headB.setAttribute('d', `M ${tipX.toFixed(1)} ${tipY.toFixed(1)} L ${bx2.toFixed(1)} ${by2.toFixed(1)}`);
+    };
+    // the box drawn round him, PRE s before the stop, the film still playing
+    const pre = () => {
+      phase = 'pre';
+      place();
+      preAt = performance.now();
+      track(preAt);
+      el.dataset.pre = '';
+    };
+    const held = () => {
+      phase = 'held';
+      v.pause();
+      v.currentTime = STOP;
+      place();
+      heldAt = performance.now();
+      if (!zoomAt) zoomAt = heldAt + ZOOM_AT;
+      track(heldAt);
+      el.dataset.held = '';
+      timers.push(window.setTimeout(() => { el.dataset.note = ''; }, NOTE_AT));
+      timers.push(window.setTimeout(() => { el.dataset.zoom = ''; }, ZOOM_AT));
+    };
+    // Skip (2026-12-16, the user): straight to the end, stopped, zoomed, the box on the laptop, the arrow and the note
+    // up, none of it drawn or eased in (data-skip holds the transitions off)
+    const skip = () => {
+      if (phase === 'held' && 'zoom' in el.dataset) return;
+      timers.forEach(window.clearTimeout); timers.length = 0;
+      v.pause(); v.currentTime = STOP;
+      phase = 'held';
+      place();
+      const now = performance.now();
+      preAt = now - 10000; heldAt = now - (ZOOM_AT + ZOOM_MS + 50); zoomAt = heldAt;
+      el.dataset.skip = ''; el.dataset.pre = ''; el.dataset.held = ''; el.dataset.note = ''; el.dataset.zoom = '';
+      track(now);
+    };
+    /* the box's and the stop's cues, by the film's time: checked at each of its frames as it is shown
+       (requestVideoFrameCallback: the stop on the very frame; a check at the page's own frames could run late, a
+       busy page's late enough for the film to be seen to jump back), and at the page's frames too */
+    const cue = (t: number) => {
+      if (phase === 'play' && t >= STOP - PRE) pre();
+      if (phase === 'pre' && t >= STOP - 0.02) held();
+    };
+    type VF = HTMLVideoElement & { requestVideoFrameCallback?: (cb: (now: number, m: { mediaTime: number }) => void) => number; cancelVideoFrameCallback?: (h: number) => void };
+    const vv = v as VF;
+    let vfh = 0;
+    const onVF = (_n: number, m: { mediaTime: number }) => { cue(m.mediaTime); vfh = vv.requestVideoFrameCallback!(onVF); };
+    if (!glitchy && vv.requestVideoFrameCallback) vfh = vv.requestVideoFrameCallback(onVF);
+    const skipBtn = el.querySelector<HTMLButtonElement>('.cd12-open-skip')!;
+    if (!glitchy) skipBtn.addEventListener('click', skip);
+    const onResize = () => { if (phase === 'held') place(); };
+    // gone (scrolled past, Cd3Stage hiding it): back to the start, unseen, for when it comes back
+    let gone = false;
+    const reset = () => {
+      timers.forEach(window.clearTimeout); timers.length = 0;
+      zoomAt = 0;
+      delete el.dataset.skip; delete el.dataset.pre; delete el.dataset.held; delete el.dataset.note; delete el.dataset.zoom; delete el.dataset.weave;
+      inner.style.transform = ''; over.style.transform = ''; fr.style.transform = ''; hue.style.clipPath = ''; flick.style.opacity = ''; last.clear(); delete el.dataset.zooming;
+      phase = 'play';
+      v.currentTime = 0;
+    };
+    if (!glitchy) window.addEventListener('resize', onResize);
     v.addEventListener('ended', ended);
     const move = (e: PointerEvent) => { mx = (e.clientX / window.innerWidth) * 2 - 1; my = (e.clientY / window.innerHeight) * 2 - 1; };
     const frame = () => {
       raf = requestAnimationFrame(frame);
       want();
+      // the note's stop: within a frame of it, still there
+      if (!glitchy && !v.paused) cue(v.currentTime); // (where the frame's own callback isn't, or misses)
+      if ((phase === 'pre' || phase === 'held') && !gone) track(performance.now());
       if (fine && (Math.abs(mx - sx) > 0.0005 || Math.abs(my - sy) > 0.0005)) {
         sx += (mx - sx) * 0.08; sy += (my - sy) * 0.08;
-        f.style.setProperty('--mx', sx.toFixed(4)); f.style.setProperty('--my', sy.toFixed(4));
+        el.style.setProperty('--mx', sx.toFixed(4)); el.style.setProperty('--my', sy.toFixed(4));
       }
     };
     const mo = new MutationObserver(() => { up = html.hasAttribute('data-tv-up'); want(); });
@@ -106,7 +350,7 @@ export default function Cd12Open({ src, still, cut, line, aha, label }: { src: s
     io.observe(el);
     if (fine) window.addEventListener('pointermove', move, { passive: true });
     document.addEventListener('visibilitychange', want);
-    return () => { v.removeEventListener('ended', ended); window.clearTimeout(hold); quiet?.(); hit.pause(); btn.disconnect(); for (const g of ['pointerdown', 'keydown', 'touchend']) window.removeEventListener(g, touched); if (heard) window.dispatchEvent(new CustomEvent('cd11-watch', { detail: false })); mo.disconnect(); io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); document.removeEventListener('visibilitychange', want); };
+    return () => { if (vfh) vv.cancelVideoFrameCallback?.(vfh); skipBtn.removeEventListener('click', skip); timers.forEach(window.clearTimeout); window.removeEventListener('resize', onResize); v.removeEventListener('ended', ended); window.clearTimeout(hold); quiet?.(); hit.pause(); btn.disconnect(); for (const g of ['pointerdown', 'keydown', 'touchend']) window.removeEventListener(g, touched); if (heard) window.dispatchEvent(new CustomEvent('cd11-watch', { detail: false })); mo.disconnect(); io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); document.removeEventListener('visibilitychange', want); };
   }, []);
 
   return (
@@ -120,6 +364,14 @@ export default function Cd12Open({ src, still, cut, line, aha, label }: { src: s
             <video ref={film} src={src} muted playsInline preload="auto" disablePictureInPicture
               onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             <i className="cd12-open-vig" />
+            {/* the note's: the stopped frame itself as a still over the film (a seek lands a frame or two off,
+                browser to browser: the still is the very frame his cutout is of), the same in colour inside
+                the box, the box, the arrow to it, the note */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="cd12-open-stop" src={stop} alt="" width={1920} height={1080} draggable={false} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="cd12-open-hue" src={stop} alt="" width={1920} height={1080} draggable={false} />
+            <i className="cd12-open-flick" />
             <div className="cd12-open-lap" style={{ left: `${LAP.left}%`, top: `${LAP.top}%`, width: `${LAP.width}%`, height: `${LAP.height}%`, '--cut': `url("${cut}")` } as CSSProperties}>
               {/* eslint-disable @next/next/no-img-element */}
               <img className="cd12-lap-r" src={cut} alt="" draggable={false} />
@@ -133,6 +385,21 @@ export default function Cd12Open({ src, still, cut, line, aha, label }: { src: s
         </div>
         <canvas ref={noise} className="cd12-open-noise" />
       </div>
+      {/* drawn on the screen over the film, where the laptop is each frame (track): the box, its corners' '+'s, the
+          arrow (its line, then its open head, a stroke each side) */}
+      <div className="cd12-open-over" aria-hidden="true">
+        <div className="cd12-open-box"><i /><i /><i /><i /><span /><span /><span /><span /></div>
+        <svg className="cd12-open-arrow"><path pathLength={1} /><path pathLength={1} /><path pathLength={1} /></svg>
+      </div>
+      {/* the note, on the screen too, word by word, the "aha" set apart */}
+      <div className="cd12-open-note">
+        <p>{note.split(' ').map((w, i) => (
+          <span key={i} style={{ '--i': i } as CSSProperties}>{/aha/.test(w) ? <em>{w}</em> : w}{' '}</span>
+        ))}</p>
+      </div>
+      <button type="button" className="cd12-open-skip">Skip</button>
+      {/* once it has all played, the cue to go on (2026-12-16, the user: subtle, as Skip) */}
+      <p className="cd12-open-scroll" aria-hidden="true">Scroll</p>
       <div className="cd12-open-cap">
         <div className="cd12-open-say">{line}</div>
         <div className="cd12-open-aha">{aha}</div>
