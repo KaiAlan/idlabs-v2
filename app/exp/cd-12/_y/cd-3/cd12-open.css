@@ -159,22 +159,15 @@ html:has(.cd12-open[data-on]) .cd.cd3 .cd-mark { mix-blend-mode: normal; color: 
 .cd12-open-box > span:nth-of-type(2) { left: calc(100% - 1px); top: 0; }
 .cd12-open-box > span:nth-of-type(3) { left: calc(100% - 1px); top: calc(100% - 1px); }
 .cd12-open-box > span:nth-of-type(4) { left: 0; top: calc(100% - 1px); }
-.cd12-open[data-pre] .cd12-open-box > span { opacity: 1; }
-.cd12-open[data-pre] .cd12-open-box > span:nth-of-type(1) { transition-delay: 0s; }
-.cd12-open[data-pre] .cd12-open-box > span:nth-of-type(2) { transition-delay: 0.08s; }
-.cd12-open[data-pre] .cd12-open-box > span:nth-of-type(3) { transition-delay: 0.16s; }
-.cd12-open[data-pre] .cd12-open-box > span:nth-of-type(4) { transition-delay: 0.24s; }
-.cd12-open-box > i { position: absolute; background: rgb(255 255 255 / 0.8); box-shadow: 0 0 1px rgb(255 255 255 / 0.5); transition: scale 0.3s linear; }
-.cd12-open-box > i:nth-child(1) { left: 0; right: 0; top: 0; height: 1px; scale: 0 1; transform-origin: 0 0; }
-.cd12-open-box > i:nth-child(2) { top: 0; bottom: 0; right: 0; width: 1px; scale: 1 0; transform-origin: 0 0; }
-.cd12-open-box > i:nth-child(3) { left: 0; right: 0; bottom: 0; height: 1px; scale: 0 1; transform-origin: 100% 0; }
-.cd12-open-box > i:nth-child(4) { top: 0; bottom: 0; left: 0; width: 1px; scale: 1 0; transform-origin: 0 100%; }
+/* (2026-12-16, the user) the four sides at once, each from its own middle out to both its ends (0.9s, eased out);
+   the '+'s as the lines reach the corners */
+.cd12-open-box > i { position: absolute; background: rgb(255 255 255 / 0.8); box-shadow: 0 0 1px rgb(255 255 255 / 0.5); transform-origin: 50% 50%; transition: scale 0.9s cubic-bezier(0.25, 0.8, 0.3, 1); }
+.cd12-open-box > i:nth-child(1) { left: 0; right: 0; top: 0; height: 1px; scale: 0 1; }
+.cd12-open-box > i:nth-child(2) { top: 0; bottom: 0; right: 0; width: 1px; scale: 1 0; }
+.cd12-open-box > i:nth-child(3) { left: 0; right: 0; bottom: 0; height: 1px; scale: 0 1; }
+.cd12-open-box > i:nth-child(4) { top: 0; bottom: 0; left: 0; width: 1px; scale: 1 0; }
 .cd12-open[data-pre] .cd12-open-box > i { scale: 1; }
-/* (traced clockwise as one stroke: top, right, bottom, left, 0.3s each, linear, each as the last ends) */
-.cd12-open[data-pre] .cd12-open-box > i:nth-child(1) { transition-delay: 0.25s; }
-.cd12-open[data-pre] .cd12-open-box > i:nth-child(2) { transition-delay: 0.55s; }
-.cd12-open[data-pre] .cd12-open-box > i:nth-child(3) { transition-delay: 0.85s; }
-.cd12-open[data-pre] .cd12-open-box > i:nth-child(4) { transition-delay: 1.15s; }
+.cd12-open[data-pre] .cd12-open-box > span { opacity: 1; transition-delay: 0.7s; }
 /* the arrow (2026-12-16, the user: drawn better, a better arrow, smaller, thinner), as if by hand: its line drawn
    at a hand's pace (cubic-bezier(0.6, 0, 0.4, 1): slow off the mark, quick in the middle, soft into the tip, near
    a hand's own bell of speed), then its open head, a stroke each side. Easings (the user asked them researched):

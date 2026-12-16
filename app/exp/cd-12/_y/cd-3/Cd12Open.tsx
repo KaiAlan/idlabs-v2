@@ -187,7 +187,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
        cubic-bezier can't put the top speed that late and brake that short: whoop() is the speed itself, summed.
        The order: the box drawn faint over the film's last 1.6s; at the stop the blackout (0.8s, the box coming up
        full); then the zoom; once it has landed, the arrow, then the note */
-    const ease = whoop(0.62), panEase = bezier(0.2, 0, 0, 1), boxEase = bezier(0.37, 0, 0.63, 1);
+    const ease = whoop(0.62), panEase = bezier(0.2, 0, 0, 1);
     const track = (now: number) => {
       const { W, H, Fw, Fh, hx, tx, ty, S } = G, t = now / 1000, still = phase === 'held';
       // (the pan, a tall screen's, from the box's drawing, so he is there for it; the zoom once stopped)
@@ -216,16 +216,16 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
         // the ±0.2 stops (0 to 0.18 dark, about its middle)
         flick.style.opacity = (0.09 + 0.09 * wig(t, WEAVE.ef, 3)).toFixed(3);
       }
-      /* the box now (2026-12-16, the user: closing in from every corner, not the bottom alone). On the film, from
-         round Steve to round the laptop, on its own clock: over the zoom's first 60%, eased in and out (sine), while
-         the camera, starting slow, has hardly moved: so all four corners are seen to close in. (Kept to the zoom's
-         own progress, it hardly shrank on the screen: the zoom grew the laptop as fast as the box closed.) Then the
-         zoom carries it in with the laptop. The colour clipped to it */
-      const bz = zoomAt ? boxEase((now - zoomAt) / (ZOOM_MS * 0.6)) : 0, L = (a: number, b: number) => a + (b - a) * bz;
-      const B = { x0: L(BOX0.x0, BOX.x0), y0: L(BOX0.y0, BOX.y0), x1: L(BOX0.x1, BOX.x1), y1: L(BOX0.y1, BOX.y1) };
-      if (still) set(hue, 'clipPath', `inset(${(B.y0 / 10.8).toFixed(3)}% ${(100 - B.x1 / 19.2).toFixed(3)}% ${(100 - B.y1 / 10.8).toFixed(3)}% ${(B.x0 / 19.2).toFixed(3)}%)`);
-      const X = (x: number) => W / 2 + ox + sc * (x / 1920 - 0.5) * Fw, Y = (y: number) => H / 2 + oy + sc * (y / 1080 - 0.5) * Fh;
-      const rx0 = X(B.x0), ry0 = Y(B.y0), rx1 = X(B.x1), ry1 = Y(B.y1);
+      /* the box now (2026-12-16, the user: closing in from every corner; then, in sync with the zoom): on the zoom's
+         own progress, each corner on the screen straight from where it is round Steve (unzoomed) to where it lands
+         round the laptop (zoomed), starting and landing with the zoom. The colour clipped to it, the box taken back
+         onto the film */
+      const X0 = (x: number) => W / 2 + ox0 + (x / 1920 - 0.5) * Fw, Y0 = (y: number) => H / 2 + (y / 1080 - 0.5) * Fh;
+      const X1 = (x: number) => W / 2 + tx + S * (x / 1920 - 0.5) * Fw, Y1 = (y: number) => H / 2 + ty + S * (y / 1080 - 0.5) * Fh;
+      const L = (a: number, b: number) => a + (b - a) * z;
+      const rx0 = L(X0(BOX0.x0), X1(BOX.x0)), ry0 = L(Y0(BOX0.y0), Y1(BOX.y0)), rx1 = L(X0(BOX0.x1), X1(BOX.x1)), ry1 = L(Y0(BOX0.y1), Y1(BOX.y1));
+      const FX = (sx2: number) => ((sx2 - W / 2 - ox) / (sc * Fw) + 0.5) * 100, FY = (sy2: number) => ((sy2 - H / 2 - oy) / (sc * Fh) + 0.5) * 100;
+      if (still) set(hue, 'clipPath', `inset(${FY(ry0).toFixed(3)}% ${(100 - FX(rx1)).toFixed(3)}% ${(100 - FY(ry1)).toFixed(3)}% ${FX(rx0).toFixed(3)}%)`);
       const bx = Math.round(rx0), by = Math.round(ry0), bw = Math.round(rx1) - bx, bh = Math.round(ry1) - by;
       set(boxEl, 'cssText', `left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px`);
       if (!still) return; // (before the stop, the box alone)
