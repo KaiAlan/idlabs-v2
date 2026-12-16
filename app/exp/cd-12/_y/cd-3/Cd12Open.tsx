@@ -31,13 +31,17 @@ const HIT = '/assets/cd12/aha-hit.mp3';
    one; then: not heard under the rest, and too short for the box's whole closing): one sound the zoom's length, a
    whoosh building through it (the sfx library's cinematic-whoosh-reverse-4, the 1.25s up to its peak) into the
    click as the box lands (BigSoundBank's 'iPhone - Camera', #0448, Joseph Sardin, CC0: its first shot, its harsh
-   top and rumble taken off), the click the loudest (zoom-shutter.m4a, its peak at -0.3dBFS); started with the zoom */
+   top and rumble taken off), the click the loudest (zoom-shutter.m4a, its peak at -0.3dBFS); started with the zoom.
+   Then (the user: the camera burst opening a reel, its voice leaking in: recreated, louder) the click a burst, the
+   first three frames of BigSoundBank's 'SLR camera in burst mode #2' (#2391, a Canon EOS in burst, CC0), 0.47s,
+   compressed and over a quieter whoosh (7dB under it); the applause ducked to a third round it (cheerTick); the
+   iPhone's click at ?shutter=iphone (zoom-shutter-iphone.m4a) */
 const SHUTTER = '/assets/cd12/zoom-shutter.m4a', SHUTTER_VOL = 1;
 /* (the user: then the box shut to nothing and open again with the click, quick, a shutter's blink; the click quicker)
    the click sped up 1.7x (its pitch kept), at CLICK_AT in the sound; the box's blink (data-snap, cd12-open.css, 0.25s)
    started so it is shut on it */
 const CLICK_AT = 1253, SNAP_SHUT = 110;
-const CHEER = '/assets/cd12/cheer.m4a', CHEER_AT = 7.4, CHEER_REST = 0.6, TAIL = 500;
+const CHEER = '/assets/cd12/cheer.m4a', CHEER_AT = 7.4, CHEER_VOL = 0.55, CHEER_REST = 0.6, TAIL = 500; // (CHEER_VOL: 2026-12-16, the user: the applause too much, turned down)
 
 /* The 'aha' as a note (2026-12-16, the user, the glitch's 'aha' not liked; the default now, the glitch's at
    ?open=glitch): no glitch, all smooth. The film, at its own size (no drift), stops at STOP, the frame where
@@ -135,8 +139,9 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     /* ?shutter=reel (2026-12-16, to compare, the user's question): the same whoosh into the camera's burst at the start
        of an Instagram reel the user gave (0:00.02-0.48, its first hit on the click's moment); local only (licence
        unknown, public/assets/cd5/local, git-ignored): where it is missing, no sound */
-    const shot = new Audio(new URLSearchParams(location.search).get('shutter') === 'reel' ? '/assets/cd5/local/reel/zoom-shutter-reel.m4a' : SHUTTER); shot.preload = 'auto'; shot.volume = SHUTTER_VOL;
-    let cheered = false, tailAt = 0, restAt = 0;
+    const shutterQ = new URLSearchParams(location.search).get('shutter');
+    const shot = new Audio(shutterQ === 'reel' ? '/assets/cd5/local/reel/zoom-shutter-reel.m4a' : shutterQ === 'iphone' ? '/assets/cd12/zoom-shutter-iphone.m4a' : SHUTTER); shot.preload = 'auto'; shot.volume = SHUTTER_VOL;
+    let cheered = false, tailAt = 0, restAt = 0, clickAt = 0;
     // the cheer's player: fetched now, decoded and started once the browser lets sound (a context made before the
     // visitor's first click would sit suspended)
     const cheerBytes = fetch(CHEER).then((r) => r.arrayBuffer()).catch(() => null);
@@ -162,7 +167,9 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       if (actx && actx.state === 'suspended' && heardNow) actx.resume().catch(() => {});
       if (!csrc) cheerStart();
       if (!cgain || !actx) return;
-      const lv = heardNow ? op * (restAt && performance.now() > restAt ? CHEER_REST : 1) : 0;
+      // (ducked to a third round the shutter's click, so it is heard)
+      const nowT = performance.now(), duck = clickAt && nowT > clickAt - 200 && nowT < clickAt + 500 ? 0.33 : 1;
+      const lv = heardNow ? CHEER_VOL * op * duck * (restAt && nowT > restAt ? CHEER_REST : 1) : 0;
       if (Math.abs(lv - cheerLevel) > 0.01) { cheerLevel = lv; cgain.gain.setTargetAtTime(lv, actx.currentTime, lv > 0 ? 0.25 : 0.12); }
     };
     const soundOn = () => !!document.querySelector('.tv-sound-btn[aria-pressed="true"]') && !html.hasAttribute('data-tv-off');
@@ -335,6 +342,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       place();
       heldAt = performance.now();
       restAt = heldAt + ZOOM_AT + ZOOM_MS + 1500; // (the cheer settling lower once the note is up)
+      clickAt = heldAt + ZOOM_AT + CLICK_AT;
       if (!zoomAt) zoomAt = heldAt + ZOOM_AT;
       timers.push(window.setTimeout(() => { if (soundOn() && active() && near) { shot.currentTime = 0; shot.play().catch(() => {}); } }, ZOOM_AT));
       timers.push(window.setTimeout(() => { el.dataset.snap = ''; }, ZOOM_AT + CLICK_AT - SNAP_SHUT));
@@ -376,7 +384,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     let gone = false;
     const reset = () => {
       timers.forEach(window.clearTimeout); timers.length = 0;
-      cheerStop(); cheered = false; tailAt = 0; restAt = 0;
+      cheerStop(); cheered = false; tailAt = 0; restAt = 0; clickAt = 0;
       zoomAt = 0;
       delete el.dataset.snap; delete el.dataset.skip; delete el.dataset.pre; delete el.dataset.held; delete el.dataset.note; delete el.dataset.zoom; delete el.dataset.weave;
       inner.style.transform = ''; over.style.transform = ''; fr.style.transform = ''; hue.style.clipPath = ''; flick.style.opacity = ''; last.clear(); delete el.dataset.zooming;
