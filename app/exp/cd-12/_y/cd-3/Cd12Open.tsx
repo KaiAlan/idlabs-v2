@@ -28,9 +28,11 @@ const HIT = '/assets/cd12/aha-hit.mp3';
    page's sound on, after the visitor's first click or key. The film's own sound, playing on unseen under the stopped
    frame's still, eased out over TAIL ms from the stop */
 /* the shutter (2026-12-16, the user: a modern iPhone camera's click, smooth and subtle, as the big box goes to the small
-   one): BigSoundBank's 'iPhone - Camera' (#0448, Joseph Sardin, CC0), its first shot, 0.42s, its harsh top and its
-   rumble taken off (shutter.m4a), quiet (SHUTTER_VOL); on the zoom's start, the box's closing in */
-const SHUTTER = '/assets/cd12/shutter.m4a', SHUTTER_VOL = 0.45;
+   one; then: not heard under the rest, and too short for the box's whole closing): one sound the zoom's length, a
+   whoosh building through it (the sfx library's cinematic-whoosh-reverse-4, the 1.25s up to its peak) into the
+   click as the box lands (BigSoundBank's 'iPhone - Camera', #0448, Joseph Sardin, CC0: its first shot, its harsh
+   top and rumble taken off), the click the loudest (zoom-shutter.m4a, its peak at -0.3dBFS); started with the zoom */
+const SHUTTER = '/assets/cd12/zoom-shutter.m4a', SHUTTER_VOL = 1;
 const CHEER = '/assets/cd12/cheer.m4a', CHEER_AT = 7.4, CHEER_REST = 0.6, TAIL = 500;
 
 /* The 'aha' as a note (2026-12-16, the user, the glitch's 'aha' not liked; the default now, the glitch's at
