@@ -33,10 +33,10 @@ import { hiss } from './hiss';
 
 const KEY = 'cd5-sound';
 const VOLUME = 0.9;
-const LEVEL = { on: 0.6, bed: 0.8, blip: 0.4, hover: 0.4, music: 0.13, glitch: 0.9, chan: 0.7, clip: 0.55 };
+const LEVEL = { on: 0.6, bed: 0.45, blip: 0.4, hover: 0.4, music: 0.13, glitch: 0.9, chan: 0.7, clip: 0.55 };
 const FILES = { on: '/assets/cd5/tv-on.mp3', blips: '/assets/cd5/tv-blips.wav', bed: '/assets/cd5/tv-bed.wav', glitch: '/assets/cd5/tv-glitch.mp3', music: '', chan: '' };
 const MUSIC_GAP = 4; // s of static alone between the track's plays
-const BACKTRACK = '/assets/cd5/local/reel/backtrack.m4a', BACKTRACK_LEVEL = 0.1, UNDER_FILM = 1; // (2026-12-16, the user: the backtrack under the opening's film too, not lowered)
+const BACKTRACK = '/assets/cd5/local/reel/backtrack-loop.wav', BACKTRACK_LEVEL = 0.1, UNDER_FILM = 1; // (2026-12-16, the user: the backtrack under the opening's film too, not lowered)
 const BLIPS = 8, SLOT = 0.4; // tv-blips.wav
 // each blip's silence before it starts, s: skipped, so a blip sounds the moment it is played
 const LEAD = [0.054, 0.009, 0.009, 0.009, 0.009, 0.009, 0.004, 0.009];
@@ -158,12 +158,16 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       const s = ctx.createBufferSource(), g = ctx.createGain();
       s.buffer = buf.music;
       if (!clean) spk.wobble(s);
-      // a track with loop points (music.ts): one seamless loop, faded in once, never out, no gap
-      const lp = trackByKey(pick)?.loop;
+      // a track with loop points (music.ts): one seamless loop, faded in once, never out, no gap. The backtrack
+      // (2026-12-16, the user: a constant loop, joined properly, no fade): its file is the loop itself, 8 bars at
+      // 100bpm cut on the beat where its two ends match best, the join crossfaded 40ms (a WAV: an AAC's padding would
+      // gap the loop); in at once (a 0.15s ramp only, against a click), never faded
+      const lp = backtrack ? ([0, buf.music.duration] as [number, number]) : trackByKey(pick)?.loop;
       if (lp) {
         s.loop = true; s.loopStart = lp[0]; s.loopEnd = lp[1];
         g.gain.setValueAtTime(0.0001, at);
-        g.gain.exponentialRampToValueAtTime(1, at + 2.5);
+        if (backtrack) g.gain.linearRampToValueAtTime(1, at + 0.15);
+        else g.gain.exponentialRampToValueAtTime(1, at + 2.5);
         s.connect(g); g.connect(mainBus);
         s.start(at);
         return;
@@ -193,9 +197,11 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
          Cd12Calm), eased */
       const quiet = ctx.createGain();
       const watch = new MutationObserver(() => hush());
-      const hush = () => { if (!alive) { watch.disconnect(); return; } quiet.gain.setTargetAtTime('tvCalm' in root.dataset ? 0.3 : 1, ctx.currentTime, 0.5); };
+      /* (2026-12-16, the user: no hiss over the opening; after it, on the scroll, the hiss, lower, the backtrack over it)
+         none while the opening is on screen (html[data-cd12-open], Cd12Open), and LEVEL.bed lowered (0.8 to 0.45) */
+      const hush = () => { if (!alive) { watch.disconnect(); return; } quiet.gain.setTargetAtTime('cd12Open' in root.dataset ? 0 : 'tvCalm' in root.dataset ? 0.3 : 1, ctx.currentTime, 0.5); };
       hush();
-      watch.observe(root, { attributes: true, attributeFilter: ['data-tv-calm'] });
+      watch.observe(root, { attributes: true, attributeFilter: ['data-tv-calm', 'data-cd12-open'] });
       // Cd12Calm's burst: the hiss swelling for it, then down to where the page now is
       const swell = (e: Event) => {
         if (!alive) { window.removeEventListener('cd12-burst', swell); return; }

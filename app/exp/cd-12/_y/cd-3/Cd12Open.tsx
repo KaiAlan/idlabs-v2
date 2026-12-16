@@ -158,6 +158,8 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       const on = up && near && el.style.visibility !== 'hidden' && !document.hidden;
       const out = !near || el.style.visibility === 'hidden';
       if (out !== gone) { gone = out; if (gone && !glitchy && (phase === 'held' || v.currentTime > 0.5)) reset(); }
+      // (the page's hiss kept out while the opening is on screen, Cd5Sound: html[data-cd12-open])
+      if (!glitchy && out === 'cd12Open' in html.dataset) { if (out) delete html.dataset.cd12Open; else html.dataset.cd12Open = ''; }
       v.muted = !(soundOn() && active());
       const op = Math.min(1, Math.max(0, parseFloat(el.style.opacity || '1'))); // (fading with the film as the clients come)
       // stopped, the film's sound eased out (it plays on, unseen), then the film stopped
@@ -397,7 +399,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     io.observe(el);
     if (fine) window.addEventListener('pointermove', move, { passive: true });
     document.addEventListener('visibilitychange', want);
-    return () => { cheerStop(); actx?.close().catch(() => {}); if (vfh) vv.cancelVideoFrameCallback?.(vfh); skipBtn.removeEventListener('click', skip); timers.forEach(window.clearTimeout); window.removeEventListener('resize', onResize); v.removeEventListener('ended', ended); window.clearTimeout(hold); quiet?.(); hit.pause(); btn.disconnect(); for (const g of ['pointerdown', 'keydown', 'touchend']) window.removeEventListener(g, touched); if (heard) window.dispatchEvent(new CustomEvent('cd11-watch', { detail: false })); mo.disconnect(); io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); document.removeEventListener('visibilitychange', want); };
+    return () => { delete html.dataset.cd12Open; cheerStop(); actx?.close().catch(() => {}); if (vfh) vv.cancelVideoFrameCallback?.(vfh); skipBtn.removeEventListener('click', skip); timers.forEach(window.clearTimeout); window.removeEventListener('resize', onResize); v.removeEventListener('ended', ended); window.clearTimeout(hold); quiet?.(); hit.pause(); btn.disconnect(); for (const g of ['pointerdown', 'keydown', 'touchend']) window.removeEventListener(g, touched); if (heard) window.dispatchEvent(new CustomEvent('cd11-watch', { detail: false })); mo.disconnect(); io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); document.removeEventListener('visibilitychange', want); };
   }, []);
 
   return (
