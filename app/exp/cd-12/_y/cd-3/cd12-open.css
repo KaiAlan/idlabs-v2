@@ -224,3 +224,12 @@ html:has(.cd12-open[data-on]) .cd.cd3 .cd-mark { mix-blend-mode: normal; color: 
 .cd.cd3 .cd12-open[data-mode='note'][data-note] .cd12-open-scroll { opacity: 1; transition: opacity 0.8s ease 1.2s; animation: cd12-scroll-breathe 2.6s ease-in-out 2s infinite alternate; }
 .cd.cd3 .cd12-open[data-mode='note'][data-skip] .cd12-open-scroll { animation-delay: 0s; }
 @keyframes cd12-scroll-breathe { from { color: rgb(244 242 236 / 0.55); } to { color: rgb(244 242 236 / 0.3); } }
+
+/* the box's blink with the shutter's click (Cd12Open, data-snap): shut to nothing at its middle, quick, then open again
+   (2026-12-16, the user), 0.25s, shut at 44% (on the click), closing accelerating, opening easing out */
+.cd12-open[data-snap] .cd12-open-box { animation: cd12-snap 0.25s both; }
+@keyframes cd12-snap {
+  0% { scale: 1; animation-timing-function: cubic-bezier(0.5, 0, 1, 1); }
+  44% { scale: 0; animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }
+  100% { scale: 1; }
+}

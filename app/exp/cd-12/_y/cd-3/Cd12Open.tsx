@@ -33,6 +33,10 @@ const HIT = '/assets/cd12/aha-hit.mp3';
    click as the box lands (BigSoundBank's 'iPhone - Camera', #0448, Joseph Sardin, CC0: its first shot, its harsh
    top and rumble taken off), the click the loudest (zoom-shutter.m4a, its peak at -0.3dBFS); started with the zoom */
 const SHUTTER = '/assets/cd12/zoom-shutter.m4a', SHUTTER_VOL = 1;
+/* (the user: then the box shut to nothing and open again with the click, quick, a shutter's blink; the click quicker)
+   the click sped up 1.7x (its pitch kept), at CLICK_AT in the sound; the box's blink (data-snap, cd12-open.css, 0.25s)
+   started so it is shut on it */
+const CLICK_AT = 1253, SNAP_SHUT = 110;
 const CHEER = '/assets/cd12/cheer.m4a', CHEER_AT = 7.4, CHEER_REST = 0.6, TAIL = 500;
 
 /* The 'aha' as a note (2026-12-16, the user, the glitch's 'aha' not liked; the default now, the glitch's at
@@ -330,6 +334,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       restAt = heldAt + ZOOM_AT + ZOOM_MS + 1500; // (the cheer settling lower once the note is up)
       if (!zoomAt) zoomAt = heldAt + ZOOM_AT;
       timers.push(window.setTimeout(() => { if (soundOn() && active() && near) { shot.currentTime = 0; shot.play().catch(() => {}); } }, ZOOM_AT));
+      timers.push(window.setTimeout(() => { el.dataset.snap = ''; }, ZOOM_AT + CLICK_AT - SNAP_SHUT));
       track(heldAt);
       el.dataset.held = '';
       timers.push(window.setTimeout(() => { el.dataset.note = ''; }, NOTE_AT));
@@ -370,7 +375,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       timers.forEach(window.clearTimeout); timers.length = 0;
       cheerStop(); cheered = false; tailAt = 0; restAt = 0;
       zoomAt = 0;
-      delete el.dataset.skip; delete el.dataset.pre; delete el.dataset.held; delete el.dataset.note; delete el.dataset.zoom; delete el.dataset.weave;
+      delete el.dataset.snap; delete el.dataset.skip; delete el.dataset.pre; delete el.dataset.held; delete el.dataset.note; delete el.dataset.zoom; delete el.dataset.weave;
       inner.style.transform = ''; over.style.transform = ''; fr.style.transform = ''; hue.style.clipPath = ''; flick.style.opacity = ''; last.clear(); delete el.dataset.zooming;
       phase = 'play';
       v.currentTime = 0;
