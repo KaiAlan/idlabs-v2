@@ -36,6 +36,7 @@ const VOLUME = 0.9;
 const LEVEL = { on: 0.6, bed: 0.8, blip: 0.4, hover: 0.4, music: 0.13, glitch: 0.9, chan: 0.7, clip: 0.55 };
 const FILES = { on: '/assets/cd5/tv-on.mp3', blips: '/assets/cd5/tv-blips.wav', bed: '/assets/cd5/tv-bed.wav', glitch: '/assets/cd5/tv-glitch.mp3', music: '', chan: '' };
 const MUSIC_GAP = 4; // s of static alone between the track's plays
+const BACKTRACK = '/assets/cd5/local/reel/backtrack.m4a', BACKTRACK_LEVEL = 0.1;
 const BLIPS = 8, SLOT = 0.4; // tv-blips.wav
 // each blip's silence before it starts, s: skipped, so a blip sounds the moment it is played
 const LEAD = [0.054, 0.009, 0.009, 0.009, 0.009, 0.009, 0.004, 0.009];
@@ -60,8 +61,12 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
     master.gain.value = want ? VOLUME : 0;
     master.connect(ctx.destination);
 
-    // the music: none for the time being (2026-12-08, the user); ?music=<key> to hear one (music.ts)
+    /* the music: (2026-12-16, the user) by default the backtrack, low: the track of an Instagram reel the user gave
+       (BACKTRACK), played as it is (not through the set's speaker), at BACKTRACK_LEVEL; ?music=<key> for one of
+       music.ts's instead, ?music=none for none. The file sits in public/assets/cd5/local/ (git-ignored): where it is
+       missing, no music */
     const pick = new URLSearchParams(location.search).get('music') ?? '';
+    const backtrack = pick === '';
     const q = new URLSearchParams(location.search);
     /* the channel changed as the gallery comes in and goes (2026-12-05, the user: the gallery's tracks
        all bad; a VHS glitch like changing channels, then the clips' own sound): one of the set's
@@ -73,7 +78,7 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       on: soundFile('loader', q.get('loader')),
       bed: soundFile('bed', q.get('bed')),
       glitch: soundFile('glitch', q.get('glitch')),
-      music: trackByKey(pick) ? trackUrl(pick) : '',
+      music: trackByKey(pick) ? trackUrl(pick) : backtrack ? BACKTRACK : '',
       chan: chan.file,
     };
     const tvOff = () => 'tvOff' in root.dataset;
@@ -131,11 +136,11 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
     set.connect(master);
 
     // the music: through the set's small speaker
-    const mg = ctx.createGain(); mg.gain.value = LEVEL.music;
+    const mg = ctx.createGain(); mg.gain.value = backtrack ? BACKTRACK_LEVEL : LEVEL.music;
     mg.connect(set);
     const spk = speaker(ctx, mg);
     // &clean: as it is, not through the set's speaker (a film's ambience wants its whole range)
-    const clean = q.has('clean');
+    const clean = q.has('clean') || backtrack;
     // the page's music and the gallery's, each on its own bus, so one can hand over to the other
     const mainBus = ctx.createGain(), galBus = ctx.createGain();
     galBus.gain.value = 0;
