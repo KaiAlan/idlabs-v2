@@ -58,7 +58,12 @@ html[data-tv-up] .tv-screen { opacity: 1; transition: opacity 0.6s ease-out 0.6s
     inset 0 0 90px 10px rgba(0, 0, 0, 0.09),
     inset 0 0 22px 2px rgba(0, 0, 0, 0.1);
 }
-html[data-tv-up] .tv-edge { opacity: 1; transition: opacity 0.6s ease-out 0.6s; }
+html[data-tv-up] .tv-edge { opacity: 1; transition: opacity 0.6s ease-out 0.6s, box-shadow 0.8s ease; }
+/* /exp/cd-12 (2026-12-16, the user): where the page is quiet (html[data-tv-calm], Cd12Calm), no vintage shade at the
+   sides and corners: only the rim's shape and its hair of black stay */
+.tv-edge::before, .tv-vignette { transition: opacity 0.8s ease; }
+html[data-tv-calm] .tv-edge { box-shadow: 0 0 0 60px #0b0b0c, inset 0 0 2px 1px rgba(0, 0, 0, 0.35); }
+html[data-tv-calm] .tv-edge::before, html[data-tv-calm] .tv-vignette { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .tv-edge { opacity: 1; } }
 /* the corners a shade darker, very slightly, as a tube's are */
 .tv-vignette {

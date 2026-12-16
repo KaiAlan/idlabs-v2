@@ -99,24 +99,25 @@ html:not([data-theme]) :is(.opt-tabs[aria-label='Ending options'], .opt-tabs-ope
 .cd10-room > img { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; object-position: 60% 50%; filter: blur(calc(var(--cw) * 0.006)) brightness(1.12) saturate(1.1); }
 .cd10-room > .cd9-m { --mw: calc(var(--cw) * 0.79); position: absolute; left: 50%; top: 7.5%; translate: -50% 0; margin: 0; }
 /* 5. the storyboard on a blueprint (2026-12-12, the user): its fine grid, a heavier line every fifth, the drawing's
-   frame a little in from the edge with a tick at the middle of each side */
+   frame a little in from the edge with a tick at the middle of each side. Green (2026-12-16, the user: a suitable green, not
+   the blueprint's blue): a drafting mat's deep green, the lines a pale green-white */
 .cd10-table {
   --sq: calc(var(--cw) / 80); background:
-    linear-gradient(rgb(214 232 255 / 0.2) 1px, transparent 1px) 50% 50% / 100% calc(var(--sq) * 5), linear-gradient(90deg, rgb(214 232 255 / 0.2) 1px, transparent 1px) 50% 50% / calc(var(--sq) * 5) 100%,
-    linear-gradient(rgb(214 232 255 / 0.08) 1px, transparent 1px) 50% 50% / 100% var(--sq), linear-gradient(90deg, rgb(214 232 255 / 0.08) 1px, transparent 1px) 50% 50% / var(--sq) 100%,
-    radial-gradient(110% 120% at 40% 30%, #2459a6, #17417f);
+    linear-gradient(rgb(218 240 226 / 0.2) 1px, transparent 1px) 50% 50% / 100% calc(var(--sq) * 5), linear-gradient(90deg, rgb(218 240 226 / 0.2) 1px, transparent 1px) 50% 50% / calc(var(--sq) * 5) 100%,
+    linear-gradient(rgb(218 240 226 / 0.08) 1px, transparent 1px) 50% 50% / 100% var(--sq), linear-gradient(90deg, rgb(218 240 226 / 0.08) 1px, transparent 1px) 50% 50% / var(--sq) 100%,
+    radial-gradient(110% 120% at 40% 30%, #2f6a4e, #1d4534);
 }
-.cd10-table::before { content: ''; position: absolute; inset: calc(var(--cw) * 0.016); border: 1px solid rgb(225 238 255 / 0.55); }
+.cd10-table::before { content: ''; position: absolute; inset: calc(var(--cw) * 0.016); border: 1px solid rgb(226 242 232 / 0.55); }
 .cd10-table::after {
-  content: ''; position: absolute; inset: calc(var(--cw) * 0.016); --t: calc(var(--cw) * 0.012); --c: linear-gradient(rgb(225 238 255 / 0.7) 0 0) no-repeat;
+  content: ''; position: absolute; inset: calc(var(--cw) * 0.016); --t: calc(var(--cw) * 0.012); --c: linear-gradient(rgb(226 242 232 / 0.7) 0 0) no-repeat;
   background: var(--c) 50% 0 / 1px var(--t), var(--c) 50% 100% / 1px var(--t), var(--c) 0 50% / var(--t) 1px, var(--c) 100% 50% / var(--t) 1px;
 }
 .cd10-table > .cd9-b { --bu: calc(var(--cw) / 52); --be: calc(var(--cw) * 0.4); --bs: calc(var(--cw) * 0.011); width: 100%; height: 100%; }
-.cd10-table .cd9-b-sheet { background: #f6f4ee; outline-color: rgb(10 30 70 / 0.4); }
+.cd10-table .cd9-b-sheet { background: #f6f4ee; outline-color: rgb(12 40 26 / 0.4); }
 .cd10-table .cd9-b-say { display: none; }
 .cd10-table .cd9-b-cap { right: 4%; bottom: 5%; width: 34%; }
-.cd10-table .cd9-b-time { font-size: calc(var(--cw) * 0.024); color: #eef5ff; }
-.cd10-table .cd9-b-line { margin-top: 0.4em; font-size: calc(var(--cw) * 0.018); color: #d5e4fa; }
+.cd10-table .cd9-b-time { font-size: calc(var(--cw) * 0.024); color: #eef7f1; }
+.cd10-table .cd9-b-line { margin-top: 0.4em; font-size: calc(var(--cw) * 0.018); color: #d3e8db; }
 .cd10[data-dealt] .cd9-b-cap { visibility: hidden; }
 /* 6. films */
 .cd10-film { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -171,7 +172,7 @@ html[data-cd10-dark] .cd9-v-side::before { background: linear-gradient(90deg, rg
 html[data-cd10-dark] .cd9-v-side[data-side='r']::before { background: linear-gradient(270deg, rgb(255 255 255 / 0.06), transparent); }
 .cd10-hiss { position: absolute; inset: 0; z-index: 40; display: none; width: 100%; height: 100%; pointer-events: none; opacity: 0.8; transition: opacity 1s; }
 /* /exp/cd-12: faint where the page is quiet (Cd12Calm) */
-html[data-tv-calm] .cd10-hiss { opacity: 0.2; }
+html[data-tv-calm] .cd10-hiss { opacity: 0.1; }
 html[data-cd10-dark] .cd10-hiss { display: block; }
 html[data-cd10-dark] .cd10[data-jolt] :is(.cd10-say, .cd10-under) { filter: drop-shadow(2px 0 0 rgb(255 40 60 / 0.55)) drop-shadow(-2px 0 0 rgb(40 160 255 / 0.55)); }
 html[data-cd10-dark] .cd10[data-jolt='l'] :is(.cd10-say, .cd10-under) { margin-left: -4px; }
@@ -260,6 +261,12 @@ html[data-cd10-dark] .cd10[data-jolt='r'] :is(.cd10-say, .cd10-under) { margin-l
 
 /* /exp/cd-12: the burst between quiet and as ever (Cd12Calm): snow over everything, multiplied over the white,
    screened over the dark; under the set's own glitch */
-.cd12-burst { position: fixed; inset: 0; z-index: 69; display: none; width: 100%; height: 100%; pointer-events: none; filter: blur(0.6px); mix-blend-mode: multiply; }
-.cd12-burst[data-dark='1'] { mix-blend-mode: screen; }
-.cd12-burst[data-strong] { mix-blend-mode: normal; filter: blur(0.4px); }
+/* the deck's dark: the page's colours eased over together while it changes (Cd12Calm, 2026-12-16): its colour
+   variables registered, so they ease and every element using them eases with them; the page's background too.
+   Only during the change (html[data-cd12-fade]), so no element's own transitions are touched */
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #4a4a4a; }
+@property --soft { syntax: '<color>'; inherits: true; initial-value: #9b9b9b; }
+@property --label { syntax: '<color>'; inherits: true; initial-value: #8a8a8a; }
+@property --cd-fill { syntax: '<color>'; inherits: true; initial-value: #f4f4f4; }
+html[data-cd12-fade] .cd.cd3 { transition: --ink 0.9s ease, --soft 0.9s ease, --label 0.9s ease, --cd-fill 0.9s ease, background-color 0.9s ease; }
+html[data-cd12-fade], html[data-cd12-fade] .tv-pic-in { transition: background-color 0.9s ease; }

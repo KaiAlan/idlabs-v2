@@ -655,7 +655,7 @@ export function Ads() {
 // the note and the flower kept in front), and our clip in Resolve behind it, put into the screen's
 // perspective (MAP: a 1600 x 1000 box onto the screen's four corners, in the picture's 2048 x 1152 pixels).
 // The stage is the picture's size, scaled to the card.
-const MAP = 'matrix3d(0.43820679, 0.047893095, 0, 7.6255539e-05, -0.0010073855, 0.41568035, 0, 2.3633678e-06, 0, 0, 1, 0, 422, 297, 0, 1)';
+export const MAP = 'matrix3d(0.43820679, 0.047893095, 0, 7.6255539e-05, -0.0010073855, 0.41568035, 0, 2.3633678e-06, 0, 0, 1, 0, 422, 297, 0, 1)';
 export function Edit() {
   const stage = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -676,8 +676,9 @@ export function Edit() {
   return (
     <div className="cd12-edit" role="img" aria-label="Two of the team in the edit suite at night, one pointing at a launch film being cut on the screen">
       <div className="cd12-edit-stage" ref={stage}>
-        <div className="cd12-edit-screen" style={{ transform: MAP }}><Reel name="idlabs-edit-cut" from={9.6} to={12.2} /></div>
-        <img src="/assets/cd12/edit-room.webp" alt="" loading="lazy" draggable={false} />
+        {/* (2026-12-16, the user: the still picture as it was, its own screen, not our clip behind a cutout; the
+            cutout version: edit-room.webp with <Reel name="idlabs-edit-cut" from={9.6} to={12.2} /> through MAP) */}
+        <img src="/assets/cd12/edit-room-still.webp" alt="" loading="lazy" draggable={false} />
       </div>
     </div>
   );

@@ -131,6 +131,22 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       s.stop(t + len);
     };
 
+    /* in the blips' place (2026-12-16, the user: the channel blips replaced by a very, very subtle hiss): a breath of
+       the set's own hiss (a stretch of tv-bed.wav), its edge taken off (lowpassed), eased in and out, low */
+    const whisper = (level: number, len = 0.5) => {
+      if (!buf.bed || !live() || tvOff()) return;
+      const t = ctx.currentTime + 0.01;
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = buf.bed;
+      f.type = 'lowpass'; f.frequency.value = 3200; f.Q.value = 0.5;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(level, t + len * 0.35);
+      g.gain.linearRampToValueAtTime(0.0001, t + len);
+      s.connect(f); f.connect(g); g.connect(master);
+      s.start(t, Math.random() * Math.max(0, buf.bed.duration - len - 0.1));
+      s.stop(t + len + 0.02);
+    };
+
     // the set's own sound (the bed and the music), faded out while it is switched off
     const set = ctx.createGain();
     set.connect(master);
@@ -159,10 +175,11 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       s.buffer = buf.music;
       if (!clean) spk.wobble(s);
       // a track with loop points (music.ts): one seamless loop, faded in once, never out, no gap. The backtrack
-      // (2026-12-16, the user: a constant loop, joined properly, no fade; then, cut midway: the bar, not only the beat):
-      // its file is the loop itself, 4 bars at 99.96bpm from the downbeat at 0.94s (the kick's accent, on the second
-      // beat) to the downbeat 4 bars on, the best-matched pair, the join crossfaded 40ms (a WAV: an AAC's padding would
-      // gap the loop); faded in once at the very start (2.5s, the user), never out
+      // (2026-12-16, the user: a constant loop, joined properly; the 4/4 cuts still broke the rhythm at the join): its
+      // file is the loop itself, found by measure, not by counting bars: the track repeats every 12 beats (it counts in
+      // threes), 7.1999s, from 4.068s of backtrack.m4a, the cut where the two ends match best; the end blended over 30ms
+      // into what precedes the start, so the wrap goes on as the track does (a WAV: an AAC's padding would gap the
+      // loop); faded in once at the very start (2.5s), never out
       const lp = backtrack ? ([0, buf.music.duration] as [number, number]) : trackByKey(pick)?.loop;
       if (lp) {
         s.loop = true; s.loopStart = lp[0]; s.loopEnd = lp[1];
@@ -199,19 +216,10 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       const watch = new MutationObserver(() => hush());
       /* (2026-12-16, the user: no hiss over the opening; after it, on the scroll, the hiss, lower, the backtrack over it)
          none while the opening is on screen (html[data-cd12-open], Cd12Open), and LEVEL.bed lowered (0.8 to 0.45) */
-      const hush = () => { if (!alive) { watch.disconnect(); return; } quiet.gain.setTargetAtTime('cd12Open' in root.dataset ? 0 : 'tvCalm' in root.dataset ? 0.1 : 1, ctx.currentTime, 0.5); }; // (2026-12-16, the user: quiet, the hiss at 10%)
+      const hush = () => { if (!alive) { watch.disconnect(); return; } quiet.gain.setTargetAtTime('cd12Open' in root.dataset ? 0 : 'tvCalm' in root.dataset ? 0.25 : 1, ctx.currentTime, 'tvCalm' in root.dataset ? 0.5 : 1.4); }; // (2026-12-16, the user: 10% was lost; a quarter, very subtle but there) // (up slowly, never a sudden rise) // (2026-12-16, the user: quiet, the hiss at 10%)
       hush();
       watch.observe(root, { attributes: true, attributeFilter: ['data-tv-calm', 'data-cd12-open'] });
-      // Cd12Calm's burst: the hiss swelling for it, then down to where the page now is
-      const swell = (e: Event) => {
-        if (!alive) { window.removeEventListener('cd12-burst', swell); return; }
-        // (2026-12-16, the user: no glitch between the two, a subtle minor hiss only: a small swell, not 1.9)
-        const ms = (e as CustomEvent<{ ms: number }>).detail.ms, t = ctx.currentTime;
-        quiet.gain.cancelScheduledValues(t);
-        quiet.gain.setTargetAtTime(0.75, t, ms / 1000 / 5);
-        window.setTimeout(hush, ms * 0.55);
-      };
-      window.addEventListener('cd12-burst', swell);
+      // (2026-12-16, the user: no swell of the hiss between the page's two kinds any more; Cd12Calm no longer asks)
       s.connect(g); g.connect(quiet); quiet.connect(set);
       s.start(t, Math.random() * 5);
       /* its loudness for the tube's texture (hiss.ts, Cd5Tv): an analyser on the bed as recorded (before
@@ -312,17 +320,11 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       inGallery = into;
       const t = ctx.currentTime + 0.02;
       const len = buf.chan?.duration ?? 0.6;
-      if (buf.chan && live() && !tvOff()) {
-        const c = ctx.createBufferSource(), cg = ctx.createGain();
-        c.buffer = buf.chan; cg.gain.value = LEVEL.chan;
-        c.connect(cg); cg.connect(master);
-        c.start(t);
-      }
-      // the old channel gone at once under the glitch, the new one in as it clears
+      /* (2026-12-16, the user: no glitch sounds on the scroll) no channel-change noise any more: the music and the
+         clips crossfaded, smoothly */
       const [out, inn] = into ? [mainBus, galBus] : [galBus, mainBus];
-      ramp(out.gain, 0, t, 0.08);
-      ramp(inn.gain, 0, t + 0.08, 0.01);
-      ramp(inn.gain, 1, t + len * 0.7, 0.35);
+      ramp(out.gain, 0, t, 0.6);
+      ramp(inn.gain, 1, t + 0.15, 0.7);
       clipsOn(into);
     };
     const work = document.querySelector('.cd3-work');
@@ -391,7 +393,7 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       const now = performance.now();
       if (now < quietUntil || now - lastBlip < 600) return;
       lastBlip = now;
-      blip(LEVEL.blip);
+      whisper(0.06); // (2026-12-16, the user: no channel blip, a very subtle hiss)
     };
     window.addEventListener('cd3-move', sectionBlip);
     // /exp/cd-11: the film playing (Cd11Watch): the set's own sound out of its way, and back after it
@@ -422,7 +424,7 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       const now = performance.now();
       if (now - lastHover < 250) return;
       lastHover = now;
-      blip(LEVEL.hover, 1.15, 0.22, Math.floor(Math.random() * BLIPS));
+      whisper(0.04, 0.35); // (2026-12-16, the user: no channel blip, a very subtle hiss)
     };
     document.addEventListener('pointerover', hover);
 
