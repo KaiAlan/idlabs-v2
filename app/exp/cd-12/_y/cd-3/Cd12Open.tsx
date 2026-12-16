@@ -18,12 +18,15 @@ const HOLD = 7000; // (2026-12-15, the user: held longer, 4.6s then 7s)
 // the cutout's box in the frame, % of the film's width and height
 const LAP = { left: 19.948, top: 51.204, width: 49.896, height: 14.259 };
 const HIT = '/assets/cd12/aha-hit.mp3';
-/* the cheer (2026-12-16, the user: a cheer from the film itself as he takes the MacBook out, on through the zoom; the
-   film's sound not cut at the stop): the crowd's applause after the reveal, 0:42.5 to 0:48.7 of the keynote film (the
-   steadiest, broadest stretch: applause, not his voice), faded in and out (cheer.m4a). It starts as the MacBook comes
-   out of the envelope (CHEER_AT, the clip's time) and runs over the stop and the zoom; the film's own sound, playing on
-   unseen under the stopped frame's still, eased out over TAIL ms from the stop */
-const CHEER = '/assets/cd12/cheer.m4a', CHEER_AT = 7.4, TAIL = 500;
+/* the cheer (2026-12-16, the user: a cheer from the film itself as he takes the MacBook out; then, the applause going
+   on till the visitor scrolls away; the film's sound not cut at the stop): the crowd's applause after the reveal, 0:41.6
+   to 0:48.8 of the keynote film (the steadiest, broadest stretch: applause, not his voice), made a seamless 6s loop (its
+   end crossfaded into its start, cheer.m4a), played by Web Audio (gapless, as an <audio> loop isn't). It comes in as the
+   MacBook comes out of the envelope (CHEER_AT, the clip's time), runs over the stop and the zoom, settles a little lower
+   (CHEER_REST) once the note has come, and goes on till the block is gone, then fades. Heard as the film is: the
+   page's sound on, after the visitor's first click or key. The film's own sound, playing on unseen under the stopped
+   frame's still, eased out over TAIL ms from the stop */
+const CHEER = '/assets/cd12/cheer.m4a', CHEER_AT = 7.4, CHEER_REST = 0.6, TAIL = 500;
 
 /* The 'aha' as a note (2026-12-16, the user, the glitch's 'aha' not liked; the default now, the glitch's at
    ?open=glitch): no glitch, all smooth. The film, at its own size (no drift), stops at STOP, the frame where
@@ -118,8 +121,35 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     let phase: 'play' | 'aha' | 'pre' | 'held' = 'play', hold = 0, quiet: (() => void) | null = null;
     const timers: number[] = [];
     const hit = new Audio(HIT); hit.preload = 'auto'; hit.volume = 0.9;
-    const cheer = new Audio(CHEER); cheer.preload = 'auto';
-    let cheered = false, tailAt = 0;
+    let cheered = false, tailAt = 0, restAt = 0;
+    // the cheer's player: fetched now, decoded and started once the browser lets sound (a context made before the
+    // visitor's first click would sit suspended)
+    const cheerBytes = fetch(CHEER).then((r) => r.arrayBuffer()).catch(() => null);
+    let actx: AudioContext | null = null, cbuf: AudioBuffer | null = null, csrc: AudioBufferSourceNode | null = null, cgain: GainNode | null = null;
+    let cheerOn = false, cheerLevel = -1, decoding = false;
+    const cheerStart = () => {
+      if (csrc || !actx || !cbuf) return;
+      cgain = actx.createGain(); cgain.gain.value = 0; cgain.connect(actx.destination);
+      csrc = actx.createBufferSource(); csrc.buffer = cbuf; csrc.loop = true; csrc.loopStart = 0.03; csrc.loopEnd = cbuf.duration - 0.03;
+      csrc.connect(cgain); csrc.start(); cheerLevel = -1;
+    };
+    const cheerStop = () => {
+      cheerOn = false;
+      if (csrc && cgain && actx) { const s0 = csrc; cgain.gain.setTargetAtTime(0, actx.currentTime, 0.12); window.setTimeout(() => { try { s0.stop(); } catch {} }, 700); }
+      csrc = null; cgain = null; cheerLevel = -1;
+    };
+    // each frame: started when it can be, its level (the sound's button, the block's fade, settled after the note)
+    const cheerTick = (op: number, heardNow: boolean) => {
+      // (made and decoded as soon as sound is let, ahead of its cue, so it starts on it)
+      if (!actx && heardNow) { try { actx = new AudioContext(); } catch { return; } }
+      if (actx && !cbuf && !decoding) { decoding = true; cheerBytes.then((b) => (b && actx ? actx.decodeAudioData(b) : null)).then((d) => { cbuf = d; }).catch(() => {}); }
+      if (!cheerOn) return;
+      if (actx && actx.state === 'suspended' && heardNow) actx.resume().catch(() => {});
+      if (!csrc) cheerStart();
+      if (!cgain || !actx) return;
+      const lv = heardNow ? op * (restAt && performance.now() > restAt ? CHEER_REST : 1) : 0;
+      if (Math.abs(lv - cheerLevel) > 0.01) { cheerLevel = lv; cgain.gain.setTargetAtTime(lv, actx.currentTime, lv > 0 ? 0.25 : 0.12); }
+    };
     const soundOn = () => !!document.querySelector('.tv-sound-btn[aria-pressed="true"]') && !html.hasAttribute('data-tv-off');
     const active = () => (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? false;
     // playing while the picture is up and the block is there (Cd3Stage hides it once it has gone)
@@ -133,8 +163,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       const tail = tailAt ? Math.max(0, 1 - (performance.now() - tailAt) / TAIL) : 1;
       v.volume = op * tail;
       if (tailAt && tail === 0 && !v.paused) v.pause();
-      cheer.muted = v.muted; cheer.volume = op;
-      if (!on && !cheer.paused) cheer.pause();
+      cheerTick(op, on && soundOn() && active());
       if (on && v.paused && phase === 'play' && !v.ended) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
       else if (!on && !v.paused) v.pause();
       const now = on && !v.muted; // (through the 'aha' too, the film stopped on its last frame: the set's bed kept out of the hit's way)
@@ -287,6 +316,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       tailAt = performance.now(); // (the film not paused here: its sound eased out first, want())
       place();
       heldAt = performance.now();
+      restAt = heldAt + ZOOM_AT + ZOOM_MS + 1500; // (the cheer settling lower once the note is up)
       if (!zoomAt) zoomAt = heldAt + ZOOM_AT;
       track(heldAt);
       el.dataset.held = '';
@@ -298,7 +328,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     const skip = () => {
       if (phase === 'held' && 'zoom' in el.dataset) return;
       timers.forEach(window.clearTimeout); timers.length = 0;
-      v.pause(); v.currentTime = STOP; cheer.pause(); cheered = true;
+      v.pause(); v.currentTime = STOP; cheered = true; cheerOn = true; restAt = performance.now();
       phase = 'held';
       place();
       const now = performance.now();
@@ -310,9 +340,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
        (requestVideoFrameCallback: the stop on the very frame; a check at the page's own frames could run late, a
        busy page's late enough for the film to be seen to jump back), and at the page's frames too */
     const cue = (t: number) => {
-      if (!cheered && (phase === 'play' || phase === 'pre') && t >= CHEER_AT) {
-        cheered = true; cheer.currentTime = 0; cheer.muted = v.muted; cheer.play().catch(() => {});
-      }
+      if (!cheered && (phase === 'play' || phase === 'pre') && t >= CHEER_AT) { cheered = true; cheerOn = true; }
       if (phase === 'play' && t >= STOP - PRE) pre();
       if (phase === 'pre' && t >= STOP - 0.02) held();
     };
@@ -328,7 +356,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     let gone = false;
     const reset = () => {
       timers.forEach(window.clearTimeout); timers.length = 0;
-      cheer.pause(); cheer.currentTime = 0; cheered = false; tailAt = 0;
+      cheerStop(); cheered = false; tailAt = 0; restAt = 0;
       zoomAt = 0;
       delete el.dataset.skip; delete el.dataset.pre; delete el.dataset.held; delete el.dataset.note; delete el.dataset.zoom; delete el.dataset.weave;
       inner.style.transform = ''; over.style.transform = ''; fr.style.transform = ''; hue.style.clipPath = ''; flick.style.opacity = ''; last.clear(); delete el.dataset.zooming;
@@ -367,7 +395,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     io.observe(el);
     if (fine) window.addEventListener('pointermove', move, { passive: true });
     document.addEventListener('visibilitychange', want);
-    return () => { cheer.pause(); if (vfh) vv.cancelVideoFrameCallback?.(vfh); skipBtn.removeEventListener('click', skip); timers.forEach(window.clearTimeout); window.removeEventListener('resize', onResize); v.removeEventListener('ended', ended); window.clearTimeout(hold); quiet?.(); hit.pause(); btn.disconnect(); for (const g of ['pointerdown', 'keydown', 'touchend']) window.removeEventListener(g, touched); if (heard) window.dispatchEvent(new CustomEvent('cd11-watch', { detail: false })); mo.disconnect(); io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); document.removeEventListener('visibilitychange', want); };
+    return () => { cheerStop(); actx?.close().catch(() => {}); if (vfh) vv.cancelVideoFrameCallback?.(vfh); skipBtn.removeEventListener('click', skip); timers.forEach(window.clearTimeout); window.removeEventListener('resize', onResize); v.removeEventListener('ended', ended); window.clearTimeout(hold); quiet?.(); hit.pause(); btn.disconnect(); for (const g of ['pointerdown', 'keydown', 'touchend']) window.removeEventListener(g, touched); if (heard) window.dispatchEvent(new CustomEvent('cd11-watch', { detail: false })); mo.disconnect(); io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); document.removeEventListener('visibilitychange', want); };
   }, []);
 
   return (
