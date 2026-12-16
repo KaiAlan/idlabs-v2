@@ -166,7 +166,8 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       cheerTick(op, on && soundOn() && active());
       if (on && v.paused && phase === 'play' && !v.ended) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
       else if (!on && !v.paused) v.pause();
-      const now = on && !v.muted; // (through the 'aha' too, the film stopped on its last frame: the set's bed kept out of the hit's way)
+      // heard: only while the film's sound really is (playing, not muted, not yet eased out at the stop): once it is out, the page's sound back (2026-12-16)
+      const now = on && !v.muted && (glitchy || (!v.paused && v.volume > 0.01));
       if (now !== heard) { heard = now; window.dispatchEvent(new CustomEvent('cd11-watch', { detail: now })); }
     };
     // through the set's glitch (at once if it can't play now)

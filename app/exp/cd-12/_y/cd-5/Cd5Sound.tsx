@@ -36,7 +36,7 @@ const VOLUME = 0.9;
 const LEVEL = { on: 0.6, bed: 0.8, blip: 0.4, hover: 0.4, music: 0.13, glitch: 0.9, chan: 0.7, clip: 0.55 };
 const FILES = { on: '/assets/cd5/tv-on.mp3', blips: '/assets/cd5/tv-blips.wav', bed: '/assets/cd5/tv-bed.wav', glitch: '/assets/cd5/tv-glitch.mp3', music: '', chan: '' };
 const MUSIC_GAP = 4; // s of static alone between the track's plays
-const BACKTRACK = '/assets/cd5/local/reel/backtrack.m4a', BACKTRACK_LEVEL = 0.1;
+const BACKTRACK = '/assets/cd5/local/reel/backtrack.m4a', BACKTRACK_LEVEL = 0.1, UNDER_FILM = 0.35;
 const BLIPS = 8, SLOT = 0.4; // tv-blips.wav
 // each blip's silence before it starts, s: skipped, so a blip sounds the moment it is played
 const LEAD = [0.054, 0.009, 0.009, 0.009, 0.009, 0.009, 0.004, 0.009];
@@ -137,7 +137,12 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
 
     // the music: through the set's small speaker
     const mg = ctx.createGain(); mg.gain.value = backtrack ? BACKTRACK_LEVEL : LEVEL.music;
-    mg.connect(set);
+    /* (2026-12-16, the user didn't hear the backtrack: the film's sound silenced the whole page, the music too) the music
+       on its own way out, as the set's (mset, as set: the set switched off) and the master's (mmaster, as master: the
+       sound's button), but under a film being heard only lowered (UNDER_FILM), not silenced: a backtrack under it all */
+    const mmaster = ctx.createGain(); mmaster.gain.value = want ? VOLUME : 0; mmaster.connect(ctx.destination);
+    const mset = ctx.createGain(); mset.connect(mmaster);
+    mg.connect(mset);
     const spk = speaker(ctx, mg);
     // &clean: as it is, not through the set's speaker (a film's ambience wants its whole range)
     const clean = q.has('clean') || backtrack;
@@ -338,6 +343,10 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       set.gain.setValueAtTime(set.gain.value, t);
       if (tv) { set.gain.setValueAtTime(0, t + len * 0.75); set.gain.linearRampToValueAtTime(1, t + len + 0.8); }
       else set.gain.linearRampToValueAtTime(0, t + 0.12);
+      mset.gain.cancelScheduledValues(t);
+      mset.gain.setValueAtTime(mset.gain.value, t);
+      if (tv) { mset.gain.setValueAtTime(0, t + len * 0.75); mset.gain.linearRampToValueAtTime(1, t + len + 0.8); }
+      else mset.gain.linearRampToValueAtTime(0, t + 0.12);
       }
       // one sound: the recorded glitch alone (2026-12-04, the user: with the chopped static and the blips
       // it was three sounds, not one glitch)
@@ -384,7 +393,12 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       master.gain.cancelScheduledValues(now);
       master.gain.setValueAtTime(master.gain.value, now);
       master.gain.linearRampToValueAtTime(want && !(ev as CustomEvent<boolean>).detail ? VOLUME : 0, now + 0.4);
+      filmOn = (ev as CustomEvent<boolean>).detail;
+      mmaster.gain.cancelScheduledValues(now);
+      mmaster.gain.setValueAtTime(mmaster.gain.value, now);
+      mmaster.gain.linearRampToValueAtTime(want ? VOLUME * (filmOn ? UNDER_FILM : 1) : 0, now + 0.4);
     };
+    let filmOn = false;
     window.addEventListener('cd11-watch', watch);
     const watchSections = () => {
       if (quietUntil !== Infinity) return;
@@ -455,6 +469,9 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
         master.gain.cancelScheduledValues(now);
         master.gain.setValueAtTime(master.gain.value, now);
         master.gain.linearRampToValueAtTime(want ? VOLUME : 0, now + 0.25);
+        mmaster.gain.cancelScheduledValues(now);
+        mmaster.gain.setValueAtTime(mmaster.gain.value, now);
+        mmaster.gain.linearRampToValueAtTime(want ? VOLUME * (filmOn ? UNDER_FILM : 1) : 0, now + 0.25);
         if (want) {
           ctx.resume().then(() => {
             if (!alive) return;
