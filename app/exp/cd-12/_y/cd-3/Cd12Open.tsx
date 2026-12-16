@@ -132,7 +132,10 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     let phase: 'play' | 'aha' | 'pre' | 'held' = 'play', hold = 0, quiet: (() => void) | null = null;
     const timers: number[] = [];
     const hit = new Audio(HIT); hit.preload = 'auto'; hit.volume = 0.9;
-    const shot = new Audio(SHUTTER); shot.preload = 'auto'; shot.volume = SHUTTER_VOL;
+    /* ?shutter=reel (2026-12-16, to compare, the user's question): the same whoosh into the camera's burst at the start
+       of an Instagram reel the user gave (0:00.02-0.48, its first hit on the click's moment); local only (licence
+       unknown, public/assets/cd5/local, git-ignored): where it is missing, no sound */
+    const shot = new Audio(new URLSearchParams(location.search).get('shutter') === 'reel' ? '/assets/cd5/local/reel/zoom-shutter-reel.m4a' : SHUTTER); shot.preload = 'auto'; shot.volume = SHUTTER_VOL;
     let cheered = false, tailAt = 0, restAt = 0;
     // the cheer's player: fetched now, decoded and started once the browser lets sound (a context made before the
     // visitor's first click would sit suspended)
@@ -405,6 +408,8 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     for (const g of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(g, touched, { passive: true });
     const io = new IntersectionObserver(([e]) => {
       near = e.isIntersecting;
+      // (the page's hiss let back in as soon as the opening is off the screen: frame() no longer runs then to say so)
+      if (!near && !glitchy) delete html.dataset.cd12Open;
       cancelAnimationFrame(raf);
       if (near) raf = requestAnimationFrame(frame);
       want();
