@@ -36,12 +36,12 @@ const HIT = '/assets/cd12/aha-hit.mp3';
    first three frames of BigSoundBank's 'SLR camera in burst mode #2' (#2391, a Canon EOS in burst, CC0), 0.47s,
    compressed and over a quieter whoosh (7dB under it); the applause ducked to a third round it (cheerTick); the
    iPhone's click at ?shutter=iphone (zoom-shutter-iphone.m4a) */
-const SHUTTER = '/assets/cd12/zoom-shutter.m4a', SHUTTER_VOL = 1;
+const SHUTTER = '/assets/cd12/zoom-shutter.m4a?v=burst', SHUTTER_VOL = 1; // (?v=: the file was replaced under the same name; a cached copy kept playing the old)
 /* (the user: then the box shut to nothing and open again with the click, quick, a shutter's blink; the click quicker)
    the click sped up 1.7x (its pitch kept), at CLICK_AT in the sound; the box's blink (data-snap, cd12-open.css, 0.25s)
    started so it is shut on it */
 const CLICK_AT = 1253, SNAP_SHUT = 110;
-const CHEER = '/assets/cd12/cheer.m4a', CHEER_AT = 7.4, CHEER_VOL = 0.55, CHEER_REST = 0.6, TAIL = 500; // (CHEER_VOL: 2026-12-16, the user: the applause too much, turned down)
+const CHEER = '/assets/cd12/cheer.m4a', CHEER_AT = 7.4, CHEER_VOL = 0.55, CHEER_REST = 0.6, FILM_OUT = 8.05, TAIL = 350; // (CHEER_VOL: 2026-12-16, the user: the applause too much, turned down)
 
 /* The 'aha' as a note (2026-12-16, the user, the glitch's 'aha' not liked; the default now, the glitch's at
    ?open=glitch): no glitch, all smooth. The film, at its own size (no drift), stops at STOP, the frame where
@@ -183,10 +183,12 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       if (!glitchy && out === 'cd12Open' in html.dataset) { if (out) delete html.dataset.cd12Open; else html.dataset.cd12Open = ''; }
       v.muted = !(soundOn() && active());
       const op = Math.min(1, Math.max(0, parseFloat(el.style.opacity || '1'))); // (fading with the film as the clients come)
-      // stopped, the film's sound eased out (it plays on, unseen), then the film stopped
-      const tail = tailAt ? Math.max(0, 1 - (performance.now() - tailAt) / TAIL) : 1;
-      v.volume = op * tail;
-      if (tailAt && tail === 0 && !v.paused) v.pause();
+      /* the film's sound eased out before the stop (2026-12-16, the user heard 'see it' with the shutter: his voice
+         rises from 8.2s, its loudest at 8.8-9.0s, on the stop; eased out after the stop, it was heard): from FILM_OUT
+         over TAIL ms, by the film's own time, the applause (in from 7.4s) carrying on over it; stopped, then paused */
+      const tail = glitchy ? 1 : Math.max(0, Math.min(1, 1 - (v.currentTime - FILM_OUT) / (TAIL / 1000)));
+      v.volume = op * (phase === 'play' && v.currentTime < 1 ? 1 : tail);
+      if (tailAt && !v.paused) v.pause();
       cheerTick(op, on && soundOn() && active());
       if (on && v.paused && phase === 'play' && !v.ended) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
       else if (!on && !v.paused) v.pause();
