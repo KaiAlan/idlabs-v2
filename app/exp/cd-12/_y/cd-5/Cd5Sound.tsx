@@ -36,7 +36,7 @@ const VOLUME = 0.9;
 const LEVEL = { on: 0.6, bed: 0.8, blip: 0.4, hover: 0.4, music: 0.13, glitch: 0.9, chan: 0.7, clip: 0.55 };
 const FILES = { on: '/assets/cd5/tv-on.mp3', blips: '/assets/cd5/tv-blips.wav', bed: '/assets/cd5/tv-bed.wav', glitch: '/assets/cd5/tv-glitch.mp3', music: '', chan: '' };
 const MUSIC_GAP = 4; // s of static alone between the track's plays
-const BACKTRACK = '/assets/cd5/local/reel/backtrack.m4a', BACKTRACK_LEVEL = 0.1, UNDER_FILM = 0.35;
+const BACKTRACK = '/assets/cd5/local/reel/backtrack.m4a', BACKTRACK_LEVEL = 0.1, UNDER_FILM = 1; // (2026-12-16, the user: the backtrack under the opening's film too, not lowered)
 const BLIPS = 8, SLOT = 0.4; // tv-blips.wav
 // each blip's silence before it starts, s: skipped, so a blip sounds the moment it is played
 const LEAD = [0.054, 0.009, 0.009, 0.009, 0.009, 0.009, 0.004, 0.009];

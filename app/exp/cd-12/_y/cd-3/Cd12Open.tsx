@@ -19,8 +19,9 @@ const HOLD = 7000; // (2026-12-15, the user: held longer, 4.6s then 7s)
 const LAP = { left: 19.948, top: 51.204, width: 49.896, height: 14.259 };
 const HIT = '/assets/cd12/aha-hit.mp3';
 /* the cheer (2026-12-16, the user: a cheer from the film itself as he takes the MacBook out; then, the applause going
-   on till the visitor scrolls away; the film's sound not cut at the stop): the crowd's applause after the reveal, 0:41.6
-   to 0:48.8 of the keynote film (the steadiest, broadest stretch: applause, not his voice), made a seamless 6s loop (its
+   on till the visitor scrolls away; the film's sound not cut at the stop): the crowd's applause after the reveal, 0:43.0
+   to 0:48.7 of the keynote film (the steadiest, broadest stretch: applause; before 0:42.75 a word of his crept in, the
+   user heard it), made a seamless 4.7s loop (its
    end crossfaded into its start, cheer.m4a), played by Web Audio (gapless, as an <audio> loop isn't). It comes in as the
    MacBook comes out of the envelope (CHEER_AT, the clip's time), runs over the stop and the zoom, settles a little lower
    (CHEER_REST) once the note has come, and goes on till the block is gone, then fades. Heard as the film is: the
