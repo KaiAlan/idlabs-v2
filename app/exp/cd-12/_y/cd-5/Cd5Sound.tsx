@@ -159,15 +159,15 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       s.buffer = buf.music;
       if (!clean) spk.wobble(s);
       // a track with loop points (music.ts): one seamless loop, faded in once, never out, no gap. The backtrack
-      // (2026-12-16, the user: a constant loop, joined properly, no fade): its file is the loop itself, 8 bars at
-      // 100bpm cut on the beat where its two ends match best, the join crossfaded 40ms (a WAV: an AAC's padding would
-      // gap the loop); in at once (a 0.15s ramp only, against a click), never faded
+      // (2026-12-16, the user: a constant loop, joined properly, no fade; then, cut midway: the bar, not only the beat):
+      // its file is the loop itself, 4 bars at 99.96bpm from the downbeat at 0.94s (the kick's accent, on the second
+      // beat) to the downbeat 4 bars on, the best-matched pair, the join crossfaded 40ms (a WAV: an AAC's padding would
+      // gap the loop); faded in once at the very start (2.5s, the user), never out
       const lp = backtrack ? ([0, buf.music.duration] as [number, number]) : trackByKey(pick)?.loop;
       if (lp) {
         s.loop = true; s.loopStart = lp[0]; s.loopEnd = lp[1];
         g.gain.setValueAtTime(0.0001, at);
-        if (backtrack) g.gain.linearRampToValueAtTime(1, at + 0.15);
-        else g.gain.exponentialRampToValueAtTime(1, at + 2.5);
+        g.gain.exponentialRampToValueAtTime(1, at + 2.5);
         s.connect(g); g.connect(mainBus);
         s.start(at);
         return;
@@ -199,15 +199,16 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       const watch = new MutationObserver(() => hush());
       /* (2026-12-16, the user: no hiss over the opening; after it, on the scroll, the hiss, lower, the backtrack over it)
          none while the opening is on screen (html[data-cd12-open], Cd12Open), and LEVEL.bed lowered (0.8 to 0.45) */
-      const hush = () => { if (!alive) { watch.disconnect(); return; } quiet.gain.setTargetAtTime('cd12Open' in root.dataset ? 0 : 'tvCalm' in root.dataset ? 0.3 : 1, ctx.currentTime, 0.5); };
+      const hush = () => { if (!alive) { watch.disconnect(); return; } quiet.gain.setTargetAtTime('cd12Open' in root.dataset ? 0 : 'tvCalm' in root.dataset ? 0.1 : 1, ctx.currentTime, 0.5); }; // (2026-12-16, the user: quiet, the hiss at 10%)
       hush();
       watch.observe(root, { attributes: true, attributeFilter: ['data-tv-calm', 'data-cd12-open'] });
       // Cd12Calm's burst: the hiss swelling for it, then down to where the page now is
       const swell = (e: Event) => {
         if (!alive) { window.removeEventListener('cd12-burst', swell); return; }
+        // (2026-12-16, the user: no glitch between the two, a subtle minor hiss only: a small swell, not 1.9)
         const ms = (e as CustomEvent<{ ms: number }>).detail.ms, t = ctx.currentTime;
         quiet.gain.cancelScheduledValues(t);
-        quiet.gain.setTargetAtTime(1.9, t, ms / 1000 / 8);
+        quiet.gain.setTargetAtTime(0.75, t, ms / 1000 / 5);
         window.setTimeout(hush, ms * 0.55);
       };
       window.addEventListener('cd12-burst', swell);
