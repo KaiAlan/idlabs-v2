@@ -34,9 +34,9 @@ const HIT = '/assets/cd12/aha-hit.mp3';
    top and rumble taken off), the click the loudest (zoom-shutter.m4a, its peak at -0.3dBFS); started with the zoom.
    Then (the user: the camera burst opening a reel, its voice leaking in: recreated, louder) the click a burst, the
    first three frames of BigSoundBank's 'SLR camera in burst mode #2' (#2391, a Canon EOS in burst, CC0), 0.47s,
-   compressed and over a quieter whoosh (7dB under it); the applause ducked to a third round it (cheerTick); the
-   iPhone's click at ?shutter=iphone (zoom-shutter-iphone.m4a) */
-const SHUTTER = '/assets/cd12/zoom-shutter.m4a?v=burst', SHUTTER_VOL = 1; // (?v=: the file was replaced under the same name; a cached copy kept playing the old)
+   compressed and over a quieter whoosh (7dB under it): then the user kept the iPhone's click on the plain page, the
+   burst at ?shutter=reel (below). The applause ducked to a third round the click (cheerTick) */
+const SHUTTER = '/assets/cd12/zoom-shutter-iphone.m4a', SHUTTER_VOL = 1;
 /* (the user: then the box shut to nothing and open again with the click, quick, a shutter's blink; the click quicker)
    the click sped up 1.7x (its pitch kept), at CLICK_AT in the sound; the box's blink (data-snap, cd12-open.css, 0.25s)
    started so it is shut on it */
@@ -136,11 +136,11 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     let phase: 'play' | 'aha' | 'pre' | 'held' = 'play', hold = 0, quiet: (() => void) | null = null;
     const timers: number[] = [];
     const hit = new Audio(HIT); hit.preload = 'auto'; hit.volume = 0.9;
-    /* ?shutter=reel (2026-12-16, to compare, the user's question): the same whoosh into the camera's burst at the start
-       of an Instagram reel the user gave (0:00.02-0.48, its first hit on the click's moment); local only (licence
-       unknown, public/assets/cd5/local, git-ignored): where it is missing, no sound */
+    /* the shutter's other forms, to compare (2026-12-16, the user: the plain page keeps the iPhone click; ?shutter=reel
+       the reel's camera burst recreated clean, its own cut having a voice in it): ?shutter=reel the CC0 SLR burst's
+       first three frames (zoom-shutter-burst.m4a), ?shutter=single its first frame alone (zoom-shutter-single.m4a) */
     const shutterQ = new URLSearchParams(location.search).get('shutter');
-    const shot = new Audio(shutterQ === 'reel' ? '/assets/cd5/local/reel/zoom-shutter-reel.m4a' : shutterQ === 'iphone' ? '/assets/cd12/zoom-shutter-iphone.m4a' : SHUTTER); shot.preload = 'auto'; shot.volume = SHUTTER_VOL;
+    const shot = new Audio(shutterQ === 'reel' ? '/assets/cd12/zoom-shutter-burst.m4a' : shutterQ === 'single' ? '/assets/cd12/zoom-shutter-single.m4a' : SHUTTER); shot.preload = 'auto'; shot.volume = SHUTTER_VOL;
     let cheered = false, tailAt = 0, restAt = 0, clickAt = 0;
     // the cheer's player: fetched now, decoded and started once the browser lets sound (a context made before the
     // visitor's first click would sit suspended)
