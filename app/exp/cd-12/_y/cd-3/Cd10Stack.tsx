@@ -48,8 +48,9 @@ const TEXTS = [
 // the arrows: from one cell to the next in the same row, where a step leads on to the next
 /* (2026-12-17, the user) the creative director's candid shots: two behind each card, in its own scene, that peek
    out left and right while the card is hovered */
-const PEEKS: [string, string][] = [[6, 10], [0, 5], [1, 14], [9, 11], [2, 18], [3, 13], [7, 8], [15, 16]].map(
-  ([a, b]) => [`/assets/cd12/candid/cd-${String(a).padStart(2, '0')}.webp`, `/assets/cd12/candid/cd-${String(b).padStart(2, '0')}.webp`],
+// (2026-12-17, the user) none on the Meet call's card (the third): it has its faces already
+const PEEKS: ([string, string] | null)[] = [[6, 10], [0, 5], null, [9, 11], [2, 18], [3, 13], [7, 8], [15, 16]].map(
+  (p) => p && [`/assets/cd12/candid/cd-${String(p[0]).padStart(2, '0')}.webp`, `/assets/cd12/candid/cd-${String(p[1]).padStart(2, '0')}.webp`],
 );
 /* each card its own way out: the left shot's and the right's height off the middle (of the card's height), tilt
    (deg) and size (of the card's height) */
@@ -58,7 +59,7 @@ const PEEK_AT: [number, number, number, number, number, number][] = [
   [-0.2, 5, 0.06, -4, 0.48, 0.46], [0.08, -5, -0.2, 6, 0.52, 0.44], [-0.12, 7, 0.18, -3, 0.44, 0.5], [0.16, -4, -0.08, 5, 0.5, 0.46],
 ];
 type Peek = 'behind' | 'apart';
-const PEEK_WAYS: [Peek, string][] = [['behind', 'Behind'], ['apart', 'Apart']];
+const PEEK_WAYS: [Peek, string][] = [['apart', 'Apart'], ['behind', 'Behind']];
 // the tabs while the deck is pinned and its cards still one on another (not yet dealt)
 const decked = (r: DOMRect, vh: number) => r.top <= 1 && r.bottom >= vh - 1 && !!document.querySelector('.cd10-card[data-now]') && !document.querySelector('.cd10[data-laid]');
 const ARROWS = Array.from({ length: CELLS - 1 }, (_, k) => k);
@@ -140,8 +141,8 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export default function Cd10Stack({ label, cards, before, words, launch, years, launches, end: ending = 'growth' }: { label: string; cards: Card[]; before: ReactNode[]; words: ReactNode; launch: ReactNode; years: ReactNode; launches: Launch[]; end?: End }) {
   const root = useRef<HTMLElement>(null);
-  // the candid shots: tucked behind the card's edge, or apart, wholly beside it (?peek=…, the tabs at the bottom)
-  const [peek, pickPeek] = useOption<Peek>('peek', PEEK_WAYS, 'behind');
+  // the candid shots: apart, wholly beside the card (the default, 2026-12-17, the user), or tucked behind its edge (?peek=…, the tabs at the bottom)
+  const [peek, pickPeek] = useOption<Peek>('peek', PEEK_WAYS, 'apart');
   useEffect(() => { root.current?.toggleAttribute('data-peek-apart', peek === 'apart'); }, [peek]);
   const hiss = useRef<HTMLCanvasElement>(null);
   const mode = useRef<End>(ending);
@@ -325,7 +326,14 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
     const blur = el.querySelector('#cd10-smear feGaussianBlur')!, fade = el.querySelector<HTMLElement>('.cd10-fade')!;
     // a line's words risen in (cd.css [data-reveal]), or put back
     const rise = (n: HTMLElement | null, on: boolean) => n?.toggleAttribute('data-in', on);
-    const show = (n: HTMLElement, o: number) => { n.style.opacity = o.toFixed(3); n.style.visibility = o > 0 ? 'visible' : 'hidden'; };
+    // (only what changed is written: a style write, even of the same value, costs the page a style pass)
+    const shown = new WeakMap<HTMLElement, string>();
+    const show = (n: HTMLElement, o: number) => {
+      const v = o.toFixed(3);
+      if (shown.get(n) === v) return;
+      shown.set(n, v);
+      n.style.opacity = v; n.style.visibility = o > 0 ? 'visible' : 'hidden';
+    };
 
     const frame = (now: number) => {
       raf = 0;
@@ -436,10 +444,14 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         c.node.style.visibility = o > 0 && d <= 1 ? 'visible' : 'hidden';
         c.node.style.opacity = o.toFixed(3);
         if (c.peek) {
-          // the shots ride with the card; out only while it rests, alone, at the front
-          c.peek.style.transform = c.node.style.transform;
-          c.peek.style.visibility = c.node.style.visibility;
-          c.peek.toggleAttribute('data-out', c.hover && z === 0 && Math.abs(d) < 0.04);
+          // the shots ride with the card, the front one only (the rest hidden, nothing to draw); out only while it
+          // rests there, alone
+          const front = z === 0 && Math.abs(d) < 0.6 && o > 0;
+          if (front && c.peek.style.transform !== c.node.style.transform) c.peek.style.transform = c.node.style.transform;
+          const vis = front ? 'visible' : 'hidden';
+          if (c.peek.style.visibility !== vis) c.peek.style.visibility = vis;
+          const out = c.hover && z === 0 && Math.abs(d) < 0.04;
+          if (out !== c.peek.hasAttribute('data-out')) c.peek.toggleAttribute('data-out', out);
         }
         c.veil.style.opacity = veil.toFixed(3);
         // the card showing (or coming in), and all of them on the board: what moves in it moves, its film plays
@@ -480,15 +492,16 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       // the arrows in the gaps, from step to step, drawn once all are down; gone as the board gets small
       arrows.forEach((n, i) => {
         if (!b1 || b1.reel || !cells) return show(n, 0);
+        const o = clamp((z - 0.9 - i * 0.004) / 0.05) * (1 - clamp(m * 4));
+        if (o === 0) return show(n, 0);
         const a = ARROWS[i], [x0, y0] = cell(a), [x1, y1] = cell(a + 1);
         // along the row, either way, or down at its end
         const turn = Math.abs(y1 - y0) > 1 ? 90 : x1 < x0 ? 180 : 0;
         const aw = b1.gap * K * 0.32;
         n.style.width = `${aw.toFixed(1)}px`; n.style.height = `${(aw * 0.6).toFixed(1)}px`; // (its head in proportion)
         n.style.transform = `translate(-50%, -50%) translate3d(${((x0 + x1) / 2).toFixed(1)}px, ${((y0 + y1) / 2).toFixed(1)}px, 0) rotate(${turn}deg)`;
-        const o = clamp((z - 0.9 - i * 0.004) / 0.05) * (1 - clamp(m * 4));
         show(n, o);
-        n.toggleAttribute('data-on', o > 0.5);
+        if ((o > 0.5) !== n.hasAttribute('data-on')) n.toggleAttribute('data-on', o > 0.5);
       });
       show(last, clamp((z - 0.86) / 0.05));
       rise(last.querySelector('[data-reveal]'), z >= 0.9);

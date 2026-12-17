@@ -255,10 +255,12 @@ html[data-cd10-dark] .cd10[data-jolt='r'] :is(.cd10-say, .cd10-under) { margin-l
 
 /* /exp/cd-12 (2026-12-17, the user: too many black cards) each card's line inside its picture, in a dark band along its
    foot, once the board is laid (Cd10Stack TEXTS, data-laid); sized by the card, so it scales with the tile */
-.cd12-band { position: absolute; left: 0; right: 0; bottom: 0; z-index: 40; transform: translateZ(400px); margin: 0; padding: calc(var(--cw) * 0.09) 6% calc(var(--cw) * 0.03); background: linear-gradient(to top, rgb(8 9 10 / 0.88), rgb(8 9 10 / 0.6) 60%, transparent); font: 400 calc(var(--cw) * 0.052)/1.2 var(--cd-serif); letter-spacing: -0.01em; color: #c9c9c4; text-align: left; border-radius: 0 0 calc(var(--cw) * 0.009) calc(var(--cw) * 0.009); opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
+.cd12-band { position: absolute; left: 0; right: 0; bottom: 0; z-index: 40; margin: 0; visibility: hidden; padding: calc(var(--cw) * 0.09) 6% calc(var(--cw) * 0.03); background: linear-gradient(to top, rgb(8 9 10 / 0.88), rgb(8 9 10 / 0.6) 60%, transparent); font: 400 calc(var(--cw) * 0.052)/1.2 var(--cd-serif); letter-spacing: -0.01em; color: #c9c9c4; text-align: left; border-radius: 0 0 calc(var(--cw) * 0.009) calc(var(--cw) * 0.009); opacity: 0; transition: opacity 0.35s ease, visibility 0s linear 0.35s; pointer-events: none; }
 .cd12-band span { color: #fff; }
 .cd10-first .cd12-band { grid-area: auto; }
-.cd10[data-laid] .cd12-band { opacity: 1; transition-duration: 0.6s; }
+.cd10[data-laid] .cd12-band { visibility: visible; opacity: 1; transition: opacity 0.6s ease, visibility 0s; }
+/* (over the storyboard's 3D pages: lifted in front of them) */
+.cd10-card:has(> .cd10-table) .cd12-band { transform: translateZ(400px); }
 /* the arrows from step to step, in the gaps: drawn in once there */
 .cd12-arw { position: absolute; left: 50%; top: var(--mid); height: 12px; visibility: hidden; overflow: visible; pointer-events: none; fill: none; stroke: rgb(255 255 255 / 0.22); stroke-width: 0.8; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .cd12-arw path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.2s; vector-effect: non-scaling-stroke; }
@@ -277,8 +279,8 @@ html[data-cd12-fade] .cd.cd3 { transition: --ink 0.9s ease, --soft 0.9s ease, --
 html[data-cd12-fade], html[data-cd12-fade] .tv-pic-in { transition: background-color 0.9s ease; }
 
 /* (2026-12-17, the user) the creative director's candid shots behind each card, peeking out left and right on hover */
-.cd12-peek { position: absolute; left: 50%; top: var(--mid); width: var(--cw); height: var(--ch); transform: translate(-50%, -50%); visibility: hidden; pointer-events: none; will-change: transform; }
-.cd12-peek img { position: absolute; top: 50%; left: 50%; height: calc(var(--ch) * var(--s, 0.48)); aspect-ratio: 3 / 4; width: auto; object-fit: cover; border-radius: calc(var(--cw) * 0.006); box-shadow: 0 14px 40px rgb(0 0 0 / 0.5); translate: -50% -50%; rotate: 0deg; opacity: 0; transition: translate 0.55s cubic-bezier(0.2, 0, 0, 1), rotate 0.55s cubic-bezier(0.2, 0, 0, 1), opacity 0.25s ease 0.2s; }
+.cd12-peek { position: absolute; left: 50%; top: var(--mid); width: var(--cw); height: var(--ch); transform: translate(-50%, -50%); visibility: hidden; pointer-events: none; }
+.cd12-peek img { position: absolute; top: 50%; left: 50%; height: calc(var(--ch) * var(--s, 0.48)); aspect-ratio: 3 / 4; width: auto; object-fit: cover; border-radius: calc(var(--cw) * 0.006); box-shadow: 0 8px 22px rgb(0 0 0 / 0.45); translate: -50% -50%; rotate: 0deg; opacity: 0; transition: translate 0.55s cubic-bezier(0.2, 0, 0, 1), rotate 0.55s cubic-bezier(0.2, 0, 0, 1), opacity 0.25s ease 0.2s; }
 .cd12-peek img:first-child { --s: var(--ls); }
 .cd12-peek img:last-child { --s: var(--rs); }
 .cd12-peek[data-out] img { opacity: 1; transition-delay: 0s; }
