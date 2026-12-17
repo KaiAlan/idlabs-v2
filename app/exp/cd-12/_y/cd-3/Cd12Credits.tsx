@@ -7,12 +7,13 @@ import { PAPERS } from '../../../../../components/SectionThree';
 
 /* /exp/cd-12 (2026-12-15, the user): a founders' note right before Join, played as a film's end credits: one
    screen, dark, the note and then the credits rolling up through it on their own, slowly and evenly, faded
-   at the top and the foot. (2026-12-17, the user: always playing, in a loop, no stop) one endless roll: the whole of it
-   twice, one after the other, wrapped by its own length, so the note follows the wordmark with no hold. It rolls only
+   at the top and the foot. (2026-12-17, the user: no loop) once, up to the last card, which then stays in the middle;
+   the wheel or a finger moves it up and down meanwhile, and it goes on rolling by itself. It rolls only
    while the section is on the screen; scrolled back above it, it starts over next time. Reduced motion: all
    of it laid out still. The words are stand-ins (the user: dummy content for now). */
 
-const LOGO = 76; // px: the fixed wordmark's strip at the screen's top
+const LOGO = 120; // px: the fixed wordmark's strip at the screen's top, kept clear (2026-12-17, the user: stronger, from 76)
+const RESUME = 1200; // ms after the wheel or a finger last moved it, it rolls on by itself
 const SPEED = 62; // px a second: a film's credits (2026-12-16, the user: very slightly slower, from 72)
 
 /* (2026-12-17, the user: the footer gone, its links and the rest in the end credits, at the end) the site footer's
@@ -32,9 +33,9 @@ const OFFICES = ['San Francisco', 'London', 'Bangalore'];
 const ADDRESS = '50 California Street, San Francisco, 94111';
 const LEGAL = [{ label: 'Terms & Conditions', href: '/terms' }, { label: 'Privacy Policy', href: '/privacy' }];
 
-// a link in the roll; in its second copy (aria-hidden) kept out of the keyboard's way
-const A = ({ l, dup }: { l: Link; dup: boolean }) => (
-  <a href={l.href ?? '#'} tabIndex={dup ? -1 : undefined} {...(l.href?.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{l.label}</a>
+// a link in the roll
+const A = ({ l }: { l: Link }) => (
+  <a href={l.href ?? '#'} {...(l.href?.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{l.label}</a>
 );
 
 const Row = ({ role, children }: { role: string; children: ReactNode }) => (
@@ -48,12 +49,13 @@ export default function Cd12Credits() {
     const el = root.current;
     if (!el) return;
     const roll = el.querySelector<HTMLElement>('.cd12-cr-roll')!;
-    const [one, two] = el.querySelectorAll<HTMLElement>('.cd12-cr-loop');
+    const last = el.querySelector<HTMLElement>('.cd12-cr-end')!;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.dataset.still = ''; return; }
-    let y = 0, from = 0, len = 1, raf = 0, then = 0, seen = false, begun = false;
+    let y = 0, from = 0, to = 0, push = 0, touched = -1e9, raf = 0, then = 0, seen = false, begun = false;
     const size = () => {
-      from = el.clientHeight * 0.645; // the note just begun as it comes in: its label a little past the middle, the first lines under it
-      len = Math.max(1, two.offsetTop - one.offsetTop); // one turn of the loop
+      const H = el.clientHeight;
+      from = H * 0.645; // the note just begun as it comes in: its label a little past the middle, the first lines under it
+      to = H / 2 - (last.offsetTop + last.offsetHeight / 2); // (2026-12-17, the user: once, no loop) the last card at rest in the middle
     };
     /* (2026-12-17, the user: the credits seen already from Join's screen) started where the screen shows it: the label
        near the screen's foot (80%), out of the section's faded top (a quarter), never lower than its own start */
@@ -72,15 +74,40 @@ export default function Cd12Credits() {
       el.style.setProperty('--f0', `${Math.round(clear)}px`);
       el.style.setProperty('--ft', `${Math.round(clear + Math.max(80, H * 0.22 - Math.max(0, top)))}px`);
     };
+    const top = () => Math.max(from, y); // (the roll may have begun above its usual start, from Join's screen)
+    /* rolling up on its own (2026-12-17, the user: once, to the end, then it stays), and moved by the wheel or a finger
+       too (`push`, eased in), up or down, between its start and its end */
     const tick = (now: number) => {
       const dt = then ? Math.min(0.1, (now - then) / 1000) : 0;
       then = now;
-      y -= SPEED * dt;
-      if (y <= -len) y += len; // the second turn where the first was: the same picture, so no seam
+      const step = push * Math.min(1, dt * 12);
+      push -= step;
+      // (its own roll paused while it is being moved, and RESUME ms after, so it rests where it was put)
+      y = Math.min(top(), Math.max(to, y + step - (now - touched > RESUME ? SPEED * dt : 0)));
       put();
       raf = seen ? requestAnimationFrame(tick) : 0;
       if (!raf) then = 0;
     };
+    /* the wheel and the finger: the roll's while the credits fill the screen and it has somewhere to go; else the
+       page's (so the page scrolls back up once the roll is back at its start). Lenis leaves alone an event whose path
+       has data-lenis-prevent: set here, before it gets the event at the window */
+    const fills = () => { const r = el.getBoundingClientRect(); return r.top <= 2 && r.bottom >= window.innerHeight - 2; };
+    const take = (dy: number) => {
+      const at = y + push;
+      if (!fills() || (dy < 0 && at >= top() - 2) || (dy > 0 && at <= to + 2)) { el.removeAttribute('data-lenis-prevent'); return false; }
+      el.setAttribute('data-lenis-prevent', '');
+      touched = performance.now();
+      push = Math.min(top(), Math.max(to, at - dy)) - y;
+      if (!raf) { seen = true; raf = requestAnimationFrame(tick); }
+      return true;
+    };
+    const wheel = (e: WheelEvent) => { if (take(e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY)) e.preventDefault(); };
+    let ty = 0;
+    const touchStart = (e: TouchEvent) => { ty = e.touches[0].clientY; };
+    const touchMove = (e: TouchEvent) => { const t = e.touches[0].clientY; if (take(ty - t)) e.preventDefault(); ty = t; };
+    el.addEventListener('wheel', wheel, { passive: false });
+    el.addEventListener('touchstart', touchStart, { passive: true });
+    el.addEventListener('touchmove', touchMove, { passive: false });
     size();
     y = from;
     put();
@@ -88,7 +115,7 @@ export default function Cd12Credits() {
       // (2026-12-17) it rolls as soon as the section shows, from where the screen shows it
       seen = e.isIntersecting;
       // gone back above it: from the start, next time
-      if (!e.isIntersecting && e.boundingClientRect.top > 0) { begun = false; y = from; put(); }
+      if (!e.isIntersecting && e.boundingClientRect.top > 0) { begun = false; push = 0; y = from; put(); }
       if (seen && !begun) { begun = true; y = start(); put(); }
       if (seen && !raf) raf = requestAnimationFrame(tick);
     }, { threshold: [0] });
@@ -96,10 +123,13 @@ export default function Cd12Credits() {
     let alive = true;
     document.fonts.ready.then(() => { if (alive) size(); });
     window.addEventListener('resize', size);
-    return () => { alive = false; cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('resize', size); };
+    return () => {
+      alive = false; cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('resize', size);
+      el.removeEventListener('wheel', wheel); el.removeEventListener('touchstart', touchStart); el.removeEventListener('touchmove', touchMove);
+    };
   }, []);
 
-  const content = (dup: boolean) => (
+  const content = (
     <>
           <p className="cd12-cr-label">A note from the founders</p>
           <div className="cd12-cr-note">
@@ -130,7 +160,7 @@ export default function Cd12Credits() {
 
           {FOOT.map((g, i) => (
             <dl className="cd12-cr-list" key={i}>
-              {g.map((c) => <Row key={c.role} role={c.role}>{c.links.map((l, j) => <span key={l.label}>{j > 0 && <br />}<A l={l} dup={dup} /></span>)}</Row>)}
+              {g.map((c) => <Row key={c.role} role={c.role}>{c.links.map((l, j) => <span key={l.label}>{j > 0 && <br />}<A l={l} /></span>)}</Row>)}
             </dl>
           ))}
           <dl className="cd12-cr-list">
@@ -142,7 +172,7 @@ export default function Cd12Credits() {
           <div className="cd12-cr-end">
             <p className="cd12-cr-mark">Identity <i>Labs</i></p>
             <p className="cd12-cr-sub">© 2026</p>
-            <p className="cd12-cr-legal">{LEGAL.map((l) => <A key={l.label} l={l} dup={dup} />)}</p>
+            <p className="cd12-cr-legal">{LEGAL.map((l) => <A key={l.label} l={l} />)}</p>
           </div>
     </>
   );
@@ -150,8 +180,7 @@ export default function Cd12Credits() {
   return (
     <section className="cd12-cr" ref={root} aria-label="A note from the founders">
       <div className="cd12-cr-roll">
-        <div className="cd12-cr-loop">{content(false)}</div>
-        <div className="cd12-cr-loop" aria-hidden="true">{content(true)}</div>
+        {content}
       </div>
     </section>
   );
