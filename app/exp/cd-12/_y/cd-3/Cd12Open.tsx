@@ -44,7 +44,7 @@ const SHUTTER = '/assets/cd12/zoom-whoosh.m4a', SHUTTER_VOL = 1;
    the click sped up 1.7x (its pitch kept), at CLICK_AT in the sound; the box's blink (data-snap, cd12-open.css, 0.25s)
    started so it is shut on it */
 const CLICK_AT = 1253, SNAP_SHUT = 110;
-const CHEER = '/assets/cd12/cheer.m4a', CHEER_AT = 7.4, CHEER_VOL = 0.55, CHEER_REST = 0.6, FILM_OUT = 8.05, TAIL = 350, CHEER_IN = 3000; // (CHEER_IN: 2026-12-17, the user: the applause came in too suddenly; faded in over 3s) // (CHEER_VOL: 2026-12-16, the user: the applause too much, turned down)
+const CHEER = '/assets/cd12/cheer.m4a', CHEER_AT = 7.4, CHEER_VOL = 0.55, CHEER_REST = 0.6, FILM_OUT = 8.05, TAIL = 350, CHEER_IN = 4500; // (CHEER_IN: 2026-12-17, the user: the applause came in too suddenly; faded in over 3s, then a little more, 4.5s) // (CHEER_VOL: 2026-12-16, the user: the applause too much, turned down)
 
 /* The 'aha' as a note (2026-12-16, the user, the glitch's 'aha' not liked; the default now, the glitch's at
    ?open=glitch): no glitch, all smooth. The film, at its own size (no drift), stops at STOP, the frame where
