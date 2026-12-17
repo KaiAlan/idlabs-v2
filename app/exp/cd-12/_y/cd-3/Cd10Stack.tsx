@@ -20,10 +20,10 @@ const JIT: [number, number, number][] = [
   [0, 0, 0.6], [0, 0, -0.9], [0, 0, 0.4], [0, 0, -0.7],
   [0, 0, 0.8], [0, 0, -0.5], [0, 0, 0.9], [0, 0, -0.8],
 ];
-/* (2026-12-17, the user: the grid must tell the work from start to end; the extra stills meant nothing) the deck's
-   twelve boards and, before each card's board, a dark frame with that card's own line (as the 'aha' board): 20 on one
-   grid inside the frame, 5 by 4 (4 by 5 on phones), in reading order; a few arrows from step to step */
-const CELLS = 20;
+/* (2026-12-17, the user: the grid must tell the work from start to end; the extra stills meant nothing; then, too many
+   black text cards) only the deck's twelve boards, 4 by 3 (3 by 4 on phones), in the deck's order; each card's own line
+   in a dark band along its picture's foot once it is down; a few arrows from step to step */
+const CELLS = 12;
 // the cards' lines, as the deck has them (Cd3Page), *ink* words in ink
 const TEXTS = [
   'You’re rejecting *400+* ideas',
@@ -35,22 +35,9 @@ const TEXTS = [
   'You’re in the Meta *Ads Library*',
   'You’re up at *2am* briefing the editing team',
 ];
-// b: a board as the deck deals them (the office, the 'aha' line, the moodboard, then the eight cards, the launch); t: a line
-const ORDER = [
-  'b0', 'b1', 'b2', 't0', 'b3',
-  't1', 'b4', 't2', 'b5', 't3',
-  'b6', 't4', 'b7', 't5', 'b8',
-  't6', 'b9', 't7', 'b10', 'b11',
-];
-// the arrows: from one cell to the next, where a step ends and the next begins in the same row
-const ARROWS = [2, 6, 8, 10, 12, 16, 18];
-const TILT = [0.5, -0.7, 0.6, -0.5, 0.8, -0.6, 0.4, -0.8];
-const cellsOf = () => {
-  const boards = Array.from({ length: 12 }, (_, k) => ORDER.indexOf(`b${k}`)), texts = TEXTS.map((_, k) => ORDER.indexOf(`t${k}`));
-  // each line slides out from behind the board after it
-  const from = texts.map((i) => Number(ORDER[i + 1]?.[0] === 'b' ? ORDER[i + 1].slice(1) : ORDER[i - 1].slice(1)));
-  return { boards, texts, from };
-};
+// the arrows: from one cell to the next in the same row, where a step leads on to the next
+const ARROWS = [2, 4, 6, 8, 10];
+const cellsOf = () => ({ boards: Array.from({ length: CELLS }, (_, k) => k) });
 // along the curve (0 to 6, the boards' places): where the line leaves the first board, the launches, the turn
 const C_FROM = 0.28, C_TURN = 6;
 // between two stops: along, across (share of the way from one's offset to the next's), and a nudge: as a pen's (Cd9Timeline)
@@ -146,7 +133,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       node, veil: node.querySelector<HTMLElement>('.cd10-veil')!, reject: node.querySelector<HTMLElement>('.cd9-r, .cd12-i'),
       film: node.querySelector<HTMLElement>('.cd9-h-film'), time: node.querySelector<HTMLElement>('.cd3-ph-time span'), reel: node.querySelector('video'), on: false,
     }));
-    const texts = q('.cd12-t'), arrows = q('.cd12-arw');
+    const arrows = q('.cd12-arw');
     const says = q('.cd10-say'), unders = q('.cd10-under'), firsts = q('.cd10-first'), panels = q('.cd10-panel');
     const last = el.querySelector<HTMLElement>('.cd10-words')!, after = el.querySelector<HTMLElement>('.cd10-years')!;
     const frame1 = el.querySelector<HTMLElement>('.cd10-frame')!, frame2 = el.querySelector<HTMLElement>('.cd10-frame2')!;
@@ -203,7 +190,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
     type Plan = { tw: number; th: number; gap: number; cols: number; w: number; h: number; top: number; say: number; k: number; pw: number; ph: number; slot: (n: number) => [number, number]; cap: number; capY: number; pc: number; way: ((u: number) => [number, number]) | null; reel: { gap: number; y: number; k: number } | null; fw: number; fh: number; ftop: number; yy: number };
     const measure = (): Plan => {
       const H = window.innerHeight, W = document.documentElement.clientWidth, small = W <= 760;
-      const card = deck[0].node, ratio = card.offsetWidth / card.offsetHeight, cols = small ? 4 : 5, rows = CELLS / cols;
+      const card = deck[0].node, ratio = card.offsetWidth / card.offsetHeight, cols = small ? 3 : 4, rows = CELLS / cols;
       const head = Math.max(small ? 64 : 70, H * 0.105), foot = H - Math.max(72, H * 0.1); // clear of the wordmark and the tabs
       // a: the line, the frame under it
       // (/exp/cd-12: wider apart, room for the stray frames between them)
@@ -452,17 +439,8 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         n.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${(size * mix(0.84, 1, t)).toFixed(4)}) rotate(${tilt}deg)`;
         show(n, t);
       });
-      /* /exp/cd-12 (2026-12-17): the cards' lines, each slid out from behind its board once the deal is nearly done;
-         carried by the same zoom as the boards when they get small */
-      texts.forEach((n, i) => {
-        if (!b1 || b1.reel || !cells) { n.style.visibility = 'hidden'; return; }
-        const e = smooth(clamp((z - 0.78 - i * 0.012) / 0.14));
-        if (e <= 0) { n.style.visibility = 'hidden'; return; }
-        const [sx, sy] = slot(cells.from[i]), [ex, ey] = cell(cells.texts[i]);
-        n.style.visibility = 'visible';
-        n.style.zIndex = '0';
-        n.style.transform = `translate(-50%, -50%) translate3d(${mix(sx, ex, e).toFixed(1)}px, ${mix(sy, ey, e).toFixed(1)}px, 0) scale(${(size * mix(0.8, 1, e)).toFixed(4)}) rotate(${(TILT[i] * e).toFixed(2)}deg)`;
-      });
+      // the cards' lines in their bands, once all are down; gone as the board gets small (cd10-stack.css)
+      el.toggleAttribute('data-laid', !!b1 && !b1.reel && z >= 0.97 && m < 0.12);
       // the arrows in the gaps, from step to step, drawn once all are down; gone as the board gets small
       arrows.forEach((n, i) => {
         if (!b1 || b1.reel || !cells) return show(n, 0);
@@ -593,13 +571,12 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         {cards.map((c, k) => (
           <div key={k} className="cd10-part">
             <div className="cd10-say">{c.say}</div>
-            <div className="cd10-card" style={{ zIndex: k + 1 } as CSSProperties}>{c.node}<i className="cd10-veil" /></div>
+            <div className="cd10-card" style={{ zIndex: k + 1 } as CSSProperties}>{c.node}<i className="cd10-veil" />{TEXTS[k] && <p className="cd12-band" aria-hidden="true">{TEXTS[k].split('*').map((w, j) => (j % 2 ? <span key={j}>{w}</span> : w))}</p>}</div>
             {c.under && <div className="cd10-under" data-k={k}>{c.under}</div>}
           </div>
         ))}
         <i className="cd10-frame" aria-hidden="true"><span>Months 1–2</span></i>
         <i className="cd10-frame2" aria-hidden="true"><span>02 Months</span><span>24 Months</span></i>
-        {TEXTS.map((t, k) => <div key={k} className="cd12-t" aria-hidden="true"><p className="cd9-z-line">{t.split('*').map((w, j) => (j % 2 ? <span key={j}>{w}</span> : w))}</p></div>)}
         {ARROWS.map((a) => <svg key={a} className="cd12-arw" viewBox="0 0 40 12" preserveAspectRatio="none" aria-hidden="true"><path d="M1 6H38M32 1.5L38.5 6L32 10.5" pathLength={1} /></svg>)}
         {before.map((b, k) => <div key={k} className="cd10-first" aria-hidden="true">{b}</div>)}
         <div className="cd10-first" aria-hidden="true">{launch}</div>

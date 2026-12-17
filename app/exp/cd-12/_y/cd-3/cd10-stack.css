@@ -253,10 +253,11 @@ html[data-cd10-dark] .cd10[data-jolt='r'] :is(.cd10-say, .cd10-under) { margin-l
 /* the screen's light: a little softer and dimmer than the clip, as the picture's own screen */
 .cd12-edit-screen > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.9) contrast(0.95) saturate(0.95) blur(0.6px); }
 
-/* /exp/cd-12 (2026-12-17, the user): the cards' lines as frames on the board (Cd10Stack TEXTS), as the 'aha' board */
-.cd12-t { position: absolute; left: 50%; top: var(--mid); width: var(--cw); height: var(--ch); visibility: hidden; display: grid; place-items: center; background: #141517; border-radius: calc(var(--cw) * 0.009); pointer-events: none; will-change: transform; }
-.cd12-t .cd9-z-line { margin: 0; padding-inline: 9%; text-align: center; font: 400 calc(var(--cw) * 0.068)/1.24 var(--cd-serif); letter-spacing: -0.015em; color: var(--soft); }
-.cd12-t .cd9-z-line span { color: var(--ink); }
+/* /exp/cd-12 (2026-12-17, the user: too many black cards) each card's line inside its picture, in a dark band along its
+   foot, once the board is laid (Cd10Stack TEXTS, data-laid); sized by the card, so it scales with the tile */
+.cd12-band { position: absolute; left: 0; right: 0; bottom: 0; z-index: 40; transform: translateZ(400px); margin: 0; padding: calc(var(--cw) * 0.09) 6% calc(var(--cw) * 0.03); background: linear-gradient(to top, rgb(8 9 10 / 0.88), rgb(8 9 10 / 0.6) 60%, transparent); font: 400 calc(var(--cw) * 0.052)/1.2 var(--cd-serif); letter-spacing: -0.01em; color: #c9c9c4; text-align: left; border-radius: 0 0 calc(var(--cw) * 0.009) calc(var(--cw) * 0.009); opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
+.cd12-band span { color: #fff; }
+.cd10[data-laid] .cd12-band { opacity: 1; transition-duration: 0.6s; }
 /* the arrows from step to step, in the gaps: drawn in once there */
 .cd12-arw { position: absolute; left: 50%; top: var(--mid); height: 12px; visibility: hidden; overflow: visible; pointer-events: none; fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .cd12-arw path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.2s; vector-effect: non-scaling-stroke; }
