@@ -253,14 +253,14 @@ html[data-cd10-dark] .cd10[data-jolt='r'] :is(.cd10-say, .cd10-under) { margin-l
 /* the screen's light: a little softer and dimmer than the clip, as the picture's own screen */
 .cd12-edit-screen > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.9) contrast(0.95) saturate(0.95) blur(0.6px); }
 
-/* /exp/cd-12: the board's stray stills (Cd10Stack STRAYS), a card's box scaled down; some printed, a pale edge */
-.cd12-x { position: absolute; left: 50%; top: var(--mid); width: var(--cw); height: var(--ch); visibility: hidden; object-fit: cover; border-radius: calc(var(--cw) * 0.009); pointer-events: none; will-change: transform; }
-/* (2026-12-17, the user) a board's size and shape, no pale print edge */
-/* (2026-12-17, the user: the texts we have) each one's line under it (Cd10Stack CAPS): a box the card's size, scaled
-   with it, the words just under its foot; sized by the card, so they read about 11px at the board's size */
-.cd12-cap { position: absolute; left: 50%; top: var(--mid); width: var(--cw); height: var(--ch); visibility: hidden; pointer-events: none; will-change: transform; }
-.cd12-cap > span { position: absolute; left: 0; right: 0; top: calc(100% + var(--cw) * 0.035); text-align: center; white-space: nowrap; font: 400 calc(var(--cw) * 0.066)/1.2 var(--mono); letter-spacing: 0.02em; text-transform: uppercase; color: #9a9a96; }
-@media (max-width: 760px) { .cd12-cap { display: none; } }
+/* /exp/cd-12 (2026-12-17, the user): the cards' lines as frames on the board (Cd10Stack TEXTS), as the 'aha' board */
+.cd12-t { position: absolute; left: 50%; top: var(--mid); width: var(--cw); height: var(--ch); visibility: hidden; display: grid; place-items: center; background: #141517; border-radius: calc(var(--cw) * 0.009); pointer-events: none; will-change: transform; }
+.cd12-t .cd9-z-line { margin: 0; padding-inline: 9%; text-align: center; font: 400 calc(var(--cw) * 0.068)/1.24 var(--cd-serif); letter-spacing: -0.015em; color: var(--soft); }
+.cd12-t .cd9-z-line span { color: var(--ink); }
+/* the arrows from step to step, in the gaps: drawn in once there */
+.cd12-arw { position: absolute; left: 50%; top: var(--mid); height: 12px; visibility: hidden; overflow: visible; pointer-events: none; fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.cd12-arw path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.2s; vector-effect: non-scaling-stroke; }
+.cd12-arw[data-on] path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.7s cubic-bezier(0.2, 0, 0, 1); }
 
 /* /exp/cd-12: the burst between quiet and as ever (Cd12Calm): snow over everything, multiplied over the white,
    screened over the dark; under the set's own glitch */
