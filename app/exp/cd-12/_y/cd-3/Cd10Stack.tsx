@@ -16,9 +16,9 @@ type End = 'ring' | 'boards' | 'growth' | 'reel';
 /* /exp/cd-12 (2026-12-15, the user: the board a little chaotic): each of the twelve boards nudged off the grid
    (across and down, in its own width and height) and turned a little (deg) once dealt */
 const JIT: [number, number, number][] = [
-  [-0.03, 0.02, -0.8], [0.02, -0.03, 0.5], [-0.01, 0.04, 0.9], [0.03, -0.01, -0.6],
-  [0.04, -0.02, 0.6], [-0.02, 0.03, -0.9], [0.01, -0.04, 0.4], [-0.04, 0.02, -0.7],
-  [-0.02, -0.03, 0.8], [0.03, 0.02, -0.5], [-0.03, -0.02, 0.9], [0.02, 0.04, -0.8],
+  [0, 0, -0.8], [0, 0, 0.5], [0, 0, 0.9], [0, 0, -0.6],
+  [0, 0, 0.6], [0, 0, -0.9], [0, 0, 0.4], [0, 0, -0.7],
+  [0, 0, 0.8], [0, 0, -0.5], [0, 0, 0.9], [0, 0, -0.8],
 ];
 /* the stray stills: where they end (across and down the board, -0.5 to 0.5 of its width and height), their size
    (of a board's), their turn (deg), the board they slide out from behind, whether they end over the boards, and the
@@ -38,24 +38,16 @@ const STRAYS: [number, number, number, number, number, 0 | 1, string][] = [
   [0.488, 0.167, 0.28, 2, 11, 1, '/assets/cd/wispr-bts.jpg'],
   [0.0, -0.485, 0.28, -1, 1, 1, '/assets/launches/frames/gamma-100m-arr-announcement-1.webp'],
   [0.0, 0.485, 0.28, 1, 10, 1, '/assets/launches/frames/matic-robots-launch-2.webp'],
-  // (2026-12-17) eight more, for the grid behind
-  [0, 0, 0, -1, 0, 0, '/assets/cd/fishaudio-set-wide.jpg'],
-  [0, 0, 0, 1, 0, 0, '/assets/cd/matic-studio.jpg'],
-  [0, 0, 0, -1, 0, 0, '/assets/cd/playerzero-red.jpg'],
-  [0, 0, 0, 1, 0, 0, '/assets/cd/wispr-opening.jpg'],
-  [0, 0, 0, -1, 0, 0, '/assets/cd/matic-bts.jpg'],
-  [0, 0, 0, 1, 0, 0, '/assets/cd/lovable-200m.jpg'],
-  [0, 0, 0, -1, 0, 0, '/assets/cd/idlabs-moodboard.jpg'],
-  [0, 0, 0, 1, 0, 0, '/assets/launches/frames/pocket-fm-product-launch-1.webp'],
 ];
-/* (2026-12-17, the user's sketch: a little chaotic, two layers) behind, a dim grid of stills filling the frame, 5 by 4
-   (4 by 5 on phones); over it the twelve boards, the same size, 4 by 3 (3 by 4), each on a crossing of the grid's
-   gaps, nudged a little off it (JIT) */
-const GRID_BACK = 20;
-// a still's cell, and the board it slides out from behind: the one over its corner nearest the middle
-const backOf = (cols: number, i: number) => {
-  const rows = GRID_BACK / cols, c = i % cols, r = Math.floor(i / cols);
-  return { c, r, rows, from: Math.min(r, rows - 2) * (cols - 1) + Math.min(c, cols - 2) };
+/* (2026-12-17, the user: the small frames looked bad) the strays now the boards' own size, all 24 on one grid inside the
+   frame: 6 by 4 (4 by 6 on phones), boards and strays alternating as a checkerboard, in reading order */
+const CELLS = 24;
+const cellsOf = (cols: number) => {
+  const boards: number[] = [], strays: number[] = [];
+  for (let i = 0; i < CELLS; i++) ((Math.floor(i / cols) + (i % cols)) % 2 === 0 ? boards : strays).push(i);
+  // each stray slides out from behind the board beside it
+  const from = strays.map((i) => boards.indexOf(i % cols > 0 ? i - 1 : i + 1));
+  return { boards, strays, from };
 };
 // along the curve (0 to 6, the boards' places): where the line leaves the first board, the launches, the turn
 const C_FROM = 0.28, C_TURN = 6;
@@ -209,7 +201,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
     type Plan = { tw: number; th: number; gap: number; cols: number; w: number; h: number; top: number; say: number; k: number; pw: number; ph: number; slot: (n: number) => [number, number]; cap: number; capY: number; pc: number; way: ((u: number) => [number, number]) | null; reel: { gap: number; y: number; k: number } | null; fw: number; fh: number; ftop: number; yy: number };
     const measure = (): Plan => {
       const H = window.innerHeight, W = document.documentElement.clientWidth, small = W <= 760;
-      const card = deck[0].node, ratio = card.offsetWidth / card.offsetHeight, cols = small ? 4 : 5, rows = GRID_BACK / cols;
+      const card = deck[0].node, ratio = card.offsetWidth / card.offsetHeight, cols = small ? 4 : 6, rows = CELLS / cols;
       const head = Math.max(small ? 64 : 70, H * 0.105), foot = H - Math.max(72, H * 0.1); // clear of the wordmark and the tabs
       // a: the line, the frame under it
       // (/exp/cd-12: wider apart, room for the stray frames between them)
@@ -386,14 +378,13 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       const stand = b1?.reel ? mix(b1.top + b1.h / 2, b1.reel.y, smooth(clamp(q2 / 0.35))) : 0;
       const [bx, by] = b1?.reel ? [0, stand - gone12 * tall] : b1 ? [b1.slot(0)[0] * along, mix(b1.top + b1.h / 2, b1.slot(0)[1], along)] : [0, 0];
       const size = b1 ? (b1.tw / cw) * K : (ring.w * W) / cw;
-      // a still's place in the grid behind (c, r), or a board's over it (on the crossings: half a step in, one fewer across)
-      const place = (c: number, r: number, cols: number, rows: number, jx = 0, jy = 0): [number, number] =>
-        [bx + ((c - (cols - 1) / 2) * (b1!.tw + b1!.gap) + jx * b1!.tw) * K, by + ((r - (rows - 1) / 2) * (b1!.th + b1!.gap) + jy * b1!.th) * K - cy];
+      const cells = b1 ? cellsOf(b1.cols) : null;
+      const cell = (i: number): [number, number] => {
+        const c = i % b1!.cols, r = Math.floor(i / b1!.cols), rows = CELLS / b1!.cols;
+        return [bx + (c - (b1!.cols - 1) / 2) * (b1!.tw + b1!.gap) * K, by + (r - (rows - 1) / 2) * (b1!.th + b1!.gap) * K - cy];
+      };
       const slot = (n: number): [number, number] => {
-        if (b1 && !b1.reel) {
-          const fc = b1.cols - 1, m = n % 12, [jx, jy] = JIT[m];
-          return place(m % fc, Math.floor(m / fc), fc, 12 / fc, jx, jy);
-        }
+        if (b1 && !b1.reel) return cell(cells!.boards[n % 12]);
         if (b1) {
           const c = n % b1.cols, r = Math.floor(n / b1.cols), rows = 12 / b1.cols, [jx, jy] = b1.reel ? [0, 0] : JIT[n % 12];
           return [bx + ((c - (b1.cols - 1) / 2) * (b1.tw + b1.gap) + jx * b1.tw) * K, by + ((r - (rows - 1) / 2) * (b1.th + b1.gap) + jy * b1.th) * K - cy];
@@ -463,11 +454,11 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
          each slid out from behind a board once the deal is nearly done, some ending over the boards' corners;
          carried by the same zoom as the boards when they get small */
       strays.forEach((n, i) => {
-        if (!b1 || b1.reel) { n.style.visibility = 'hidden'; return; }
-        const r = STRAYS[i][3] * 0.4, g = backOf(b1.cols, i);
+        if (!b1 || b1.reel || !cells) { n.style.visibility = 'hidden'; return; }
+        const r = STRAYS[i][3] * 0.4, from = cells.from[i];
         const e = smooth(clamp((z - 0.78 - i * 0.01) / 0.14));
         if (e <= 0) { n.style.visibility = 'hidden'; return; }
-        const [sx, sy] = slot(g.from), [ex, ey] = place(g.c, g.r, b1.cols, g.rows);
+        const [sx, sy] = slot(from), [ex, ey] = cell(cells.strays[i]);
         n.style.visibility = 'visible';
         n.style.zIndex = '0';
         n.style.transform = `translate(-50%, -50%) translate3d(${mix(sx, ex, e).toFixed(1)}px, ${mix(sy, ey, e).toFixed(1)}px, 0) scale(${(size * mix(0.8, 1, e)).toFixed(4)}) rotate(${(r * e).toFixed(2)}deg)`;
