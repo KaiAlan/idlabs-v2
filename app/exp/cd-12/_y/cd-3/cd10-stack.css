@@ -256,6 +256,11 @@ html[data-cd10-dark] .cd10[data-jolt='r'] :is(.cd10-say, .cd10-under) { margin-l
 /* /exp/cd-12: the board's stray stills (Cd10Stack STRAYS), a card's box scaled down; some printed, a pale edge */
 .cd12-x { position: absolute; left: 50%; top: var(--mid); width: var(--cw); height: var(--ch); visibility: hidden; object-fit: cover; border-radius: calc(var(--cw) * 0.009); pointer-events: none; will-change: transform; }
 /* (2026-12-17, the user) a board's size and shape, no pale print edge */
+/* (2026-12-17, the user: the texts we have) each one's line under it (Cd10Stack CAPS): a box the card's size, scaled
+   with it, the words just under its foot; sized by the card, so they read about 11px at the board's size */
+.cd12-cap { position: absolute; left: 50%; top: var(--mid); width: var(--cw); height: var(--ch); visibility: hidden; pointer-events: none; will-change: transform; }
+.cd12-cap > span { position: absolute; left: 0; right: 0; top: calc(100% + var(--cw) * 0.035); text-align: center; white-space: nowrap; font: 400 calc(var(--cw) * 0.066)/1.2 var(--mono); letter-spacing: 0.02em; text-transform: uppercase; color: #9a9a96; }
+@media (max-width: 760px) { .cd12-cap { display: none; } }
 
 /* /exp/cd-12: the burst between quiet and as ever (Cd12Calm): snow over everything, multiplied over the white,
    screened over the dark; under the set's own glitch */

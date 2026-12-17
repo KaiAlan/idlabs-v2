@@ -53,6 +53,14 @@ const ORDER = [
   's9', 'b10', 'b9', 'b11', 's1', 's2',
   's3', 's5', 's7', 's10', 's11', 's8',
 ];
+/* (2026-12-17, the user: add the texts we have) a short line under each of the 24, in ORDER's order: the deck's
+   own lines for the boards, the launches' names for the stills */
+const CAPS = [
+  'Meeting the founder', 'On call with the founder', 'Back to the drawing board', 'Ideas flying around the room', 'Rejecting 400+ ideas', 'Inspiration at 2am',
+  'The moodboard', 'The first sketch', 'The storyboard, from scratch', 'Rigging the set', 'On set, hands on', 'Behind the scenes',
+  'Behind the scenes', 'Briefing the edit at 2am', 'Every ad in the Ads Library', 'Launch: Wispr Flow', 'Wispr Flow · feature release', 'Matic · the lab',
+  'Fish Audio · seed raise', 'PolyAI · product demo', 'Cartesia · model launch', 'Gamma · $100M ARR', 'Matic · robots launch', 'Pocket FM · launch film',
+];
 const cellsOf = () => {
   const boards = Array.from({ length: 12 }, (_, k) => ORDER.indexOf(`b${k}`)), strays = Array.from({ length: 12 }, (_, k) => ORDER.indexOf(`s${k}`));
   // each still slides out from behind the nearest board before it in the order (or after, at the start)
@@ -157,7 +165,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       node, veil: node.querySelector<HTMLElement>('.cd10-veil')!, reject: node.querySelector<HTMLElement>('.cd9-r, .cd12-i'),
       film: node.querySelector<HTMLElement>('.cd9-h-film'), time: node.querySelector<HTMLElement>('.cd3-ph-time span'), reel: node.querySelector('video'), on: false,
     }));
-    const strays = q('.cd12-x');
+    const strays = q('.cd12-x'), caps = q('.cd12-cap');
     const says = q('.cd10-say'), unders = q('.cd10-under'), firsts = q('.cd10-first'), panels = q('.cd10-panel');
     const last = el.querySelector<HTMLElement>('.cd10-words')!, after = el.querySelector<HTMLElement>('.cd10-years')!;
     const frame1 = el.querySelector<HTMLElement>('.cd10-frame')!, frame2 = el.querySelector<HTMLElement>('.cd10-frame2')!;
@@ -476,6 +484,14 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         n.style.zIndex = '0';
         n.style.transform = `translate(-50%, -50%) translate3d(${mix(sx, ex, e).toFixed(1)}px, ${mix(sy, ey, e).toFixed(1)}px, 0) scale(${(size * mix(0.8, 1, e)).toFixed(4)}) rotate(${(r * e).toFixed(2)}deg)`;
       });
+      // each one's line under it, once all of them are down; carried and turned with it, gone as the board gets small
+      caps.forEach((n, i) => {
+        if (!b1 || b1.reel || !cells) return show(n, 0);
+        const b = ORDER[i][0] === 'b', k = Number(ORDER[i].slice(1)), [x, y] = cell(i);
+        const tilt = b ? JIT[k][2] : STRAYS[k][3] * 0.4;
+        n.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${size.toFixed(4)}) rotate(${tilt.toFixed(2)}deg)`;
+        show(n, clamp((z - 0.92 - (i % 6) * 0.008) / 0.06) * (1 - clamp(m * 4)));
+      });
       show(last, clamp((z - 0.86) / 0.05));
       rise(last.querySelector('[data-reveal]'), z >= 0.9);
       if (!b1) last.style.transform = '';
@@ -602,6 +618,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         <i className="cd10-frame" aria-hidden="true"><span>Months 1–2</span></i>
         <i className="cd10-frame2" aria-hidden="true"><span>02 Months</span><span>24 Months</span></i>
         {STRAYS.map(([, , , , , , src], k) => <img key={k} className="cd12-x" src={src} alt="" loading="lazy" draggable={false} aria-hidden="true" />)}
+        {CAPS.map((t, k) => <span key={k} className="cd12-cap" aria-hidden="true"><span>{t}</span></span>)}
         {before.map((b, k) => <div key={k} className="cd10-first" aria-hidden="true">{b}</div>)}
         <div className="cd10-first" aria-hidden="true">{launch}</div>
         <div className="cd10-words">{words}</div>
