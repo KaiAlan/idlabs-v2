@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import './cd12-credits.css';
+import { TOOLS } from '../../../../../components/flow/ToolsCollage';
+import { PAPERS } from '../../../../../components/SectionThree';
 
 /* /exp/cd-12 (2026-12-15, the user): a founders' note right before Join, played as a film's end credits: one
    screen, dark, the note and then the credits rolling up through it on their own, slowly and evenly, faded
@@ -10,7 +12,30 @@ import './cd12-credits.css';
    while the section is on the screen; scrolled back above it, it starts over next time. Reduced motion: all
    of it laid out still. The words are stand-ins (the user: dummy content for now). */
 
+const LOGO = 76; // px: the fixed wordmark's strip at the screen's top
 const SPEED = 62; // px a second: a film's credits (2026-12-16, the user: very slightly slower, from 72)
+
+/* (2026-12-17, the user: the footer gone, its links and the rest in the end credits, at the end) the site footer's
+   (components/flow/FooterFib.tsx: its columns, offices, address, status and legal links), as credits */
+type Link = { label: string; href?: string };
+const FOOT: { role: string; links: Link[] }[][] = [
+  [
+    { role: 'Analytical tools', links: TOOLS.map((t) => ({ label: t.name, href: t.href })) },
+    { role: 'Research papers', links: [{ label: 'X Algorithm', href: PAPERS[0]?.href }, { label: 'LinkedIn Algorithm', href: PAPERS[1]?.href }] },
+  ],
+  [
+    { role: 'Join us', links: [{ label: 'About', href: '/about' }, { label: 'Creative director', href: '/careers/creative-director' }, { label: 'Head of growth', href: '/careers/head-of-growth' }, { label: 'Thinker-writer', href: '/careers/thinker-writer' }] },
+    { role: 'Socials', links: [{ label: 'X / Twitter', href: 'https://x.com/IdentityLabsInc' }, { label: 'LinkedIn', href: 'https://www.linkedin.com/company/theidentitylabs' }] },
+  ],
+];
+const OFFICES = ['San Francisco', 'London', 'Bangalore'];
+const ADDRESS = '50 California Street, San Francisco, 94111';
+const LEGAL = [{ label: 'Terms & Conditions', href: '/terms' }, { label: 'Privacy Policy', href: '/privacy' }];
+
+// a link in the roll; in its second copy (aria-hidden) kept out of the keyboard's way
+const A = ({ l, dup }: { l: Link; dup: boolean }) => (
+  <a href={l.href ?? '#'} tabIndex={dup ? -1 : undefined} {...(l.href?.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{l.label}</a>
+);
 
 const Row = ({ role, children }: { role: string; children: ReactNode }) => (
   <div className="cd12-cr-row"><dt>{role}</dt><dd>{children}</dd></div>
@@ -41,7 +66,11 @@ export default function Cd12Credits() {
     const put = () => {
       roll.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0)`;
       const H = el.clientHeight, top = el.getBoundingClientRect().top;
-      el.style.setProperty('--ft', `${Math.round(Math.max(80, H * 0.22 - Math.max(0, top)))}px`);
+      /* (2026-12-17, the user: at the page's end the roll ran under the wordmark at the top) the screen's top LOGO px kept
+         clear of the roll wherever the section reaches them, its fade starting under them */
+      const clear = Math.max(0, LOGO - top);
+      el.style.setProperty('--f0', `${Math.round(clear)}px`);
+      el.style.setProperty('--ft', `${Math.round(clear + Math.max(80, H * 0.22 - Math.max(0, top)))}px`);
     };
     const tick = (now: number) => {
       const dt = then ? Math.min(0.1, (now - then) / 1000) : 0;
@@ -70,7 +99,7 @@ export default function Cd12Credits() {
     return () => { alive = false; cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('resize', size); };
   }, []);
 
-  const content = (
+  const content = (dup: boolean) => (
     <>
           <p className="cd12-cr-label">A note from the founders</p>
           <div className="cd12-cr-note">
@@ -99,9 +128,21 @@ export default function Cd12Credits() {
             <Row role="Starring">You</Row>
           </dl>
 
+          {FOOT.map((g, i) => (
+            <dl className="cd12-cr-list" key={i}>
+              {g.map((c) => <Row key={c.role} role={c.role}>{c.links.map((l, j) => <span key={l.label}>{j > 0 && <br />}<A l={l} dup={dup} /></span>)}</Row>)}
+            </dl>
+          ))}
+          <dl className="cd12-cr-list">
+            <Row role="Offices">{OFFICES.map((o, j) => <span key={o}>{j > 0 && <br />}{o}</span>)}</Row>
+            <Row role="Address">{ADDRESS}</Row>
+            <Row role="Status"><span className="cd12-cr-dot" aria-hidden="true" />All systems operational</Row>
+          </dl>
+
           <div className="cd12-cr-end">
             <p className="cd12-cr-mark">Identity <i>Labs</i></p>
             <p className="cd12-cr-sub">© 2026</p>
+            <p className="cd12-cr-legal">{LEGAL.map((l) => <A key={l.label} l={l} dup={dup} />)}</p>
           </div>
     </>
   );
@@ -109,8 +150,8 @@ export default function Cd12Credits() {
   return (
     <section className="cd12-cr" ref={root} aria-label="A note from the founders">
       <div className="cd12-cr-roll">
-        <div className="cd12-cr-loop">{content}</div>
-        <div className="cd12-cr-loop" aria-hidden="true">{content}</div>
+        <div className="cd12-cr-loop">{content(false)}</div>
+        <div className="cd12-cr-loop" aria-hidden="true">{content(true)}</div>
       </div>
     </section>
   );
