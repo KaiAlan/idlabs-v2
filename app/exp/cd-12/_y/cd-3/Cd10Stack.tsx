@@ -39,6 +39,16 @@ const STRAYS: [number, number, number, number, number, 0 | 1, string][] = [
   [0.0, -0.485, 0.28, -1, 1, 1, '/assets/launches/frames/gamma-100m-arr-announcement-1.webp'],
   [0.0, 0.485, 0.28, 1, 10, 1, '/assets/launches/frames/matic-robots-launch-2.webp'],
 ];
+/* (2026-12-17, the user: the small frames looked bad) the strays now the boards' own size, all 24 on one grid inside the
+   frame: 6 by 4 (4 by 6 on phones), boards and strays alternating as a checkerboard, in reading order */
+const CELLS = 24;
+const cellsOf = (cols: number) => {
+  const boards: number[] = [], strays: number[] = [];
+  for (let i = 0; i < CELLS; i++) ((Math.floor(i / cols) + (i % cols)) % 2 === 0 ? boards : strays).push(i);
+  // each stray slides out from behind the board beside it
+  const from = strays.map((i) => boards.indexOf(i % cols > 0 ? i - 1 : i + 1));
+  return { boards, strays, from };
+};
 // along the curve (0 to 6, the boards' places): where the line leaves the first board, the launches, the turn
 const C_FROM = 0.28, C_TURN = 6;
 // between two stops: along, across (share of the way from one's offset to the next's), and a nudge: as a pen's (Cd9Timeline)
@@ -191,7 +201,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
     type Plan = { tw: number; th: number; gap: number; cols: number; w: number; h: number; top: number; say: number; k: number; pw: number; ph: number; slot: (n: number) => [number, number]; cap: number; capY: number; pc: number; way: ((u: number) => [number, number]) | null; reel: { gap: number; y: number; k: number } | null; fw: number; fh: number; ftop: number; yy: number };
     const measure = (): Plan => {
       const H = window.innerHeight, W = document.documentElement.clientWidth, small = W <= 760;
-      const card = deck[0].node, ratio = card.offsetWidth / card.offsetHeight, cols = small ? 3 : 4, rows = 12 / cols;
+      const card = deck[0].node, ratio = card.offsetWidth / card.offsetHeight, cols = small ? 4 : 6, rows = CELLS / cols;
       const head = Math.max(small ? 64 : 70, H * 0.105), foot = H - Math.max(72, H * 0.1); // clear of the wordmark and the tabs
       // a: the line, the frame under it
       // (/exp/cd-12: wider apart, room for the stray frames between them)
@@ -368,7 +378,13 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       const stand = b1?.reel ? mix(b1.top + b1.h / 2, b1.reel.y, smooth(clamp(q2 / 0.35))) : 0;
       const [bx, by] = b1?.reel ? [0, stand - gone12 * tall] : b1 ? [b1.slot(0)[0] * along, mix(b1.top + b1.h / 2, b1.slot(0)[1], along)] : [0, 0];
       const size = b1 ? (b1.tw / cw) * K : (ring.w * W) / cw;
+      const cells = b1 ? cellsOf(b1.cols) : null;
+      const cell = (i: number): [number, number] => {
+        const c = i % b1!.cols, r = Math.floor(i / b1!.cols), rows = CELLS / b1!.cols;
+        return [bx + (c - (b1!.cols - 1) / 2) * (b1!.tw + b1!.gap) * K, by + (r - (rows - 1) / 2) * (b1!.th + b1!.gap) * K - cy];
+      };
       const slot = (n: number): [number, number] => {
+        if (b1 && !b1.reel) return cell(cells!.boards[n % 12]);
         if (b1) {
           const c = n % b1.cols, r = Math.floor(n / b1.cols), rows = 12 / b1.cols, [jx, jy] = b1.reel ? [0, 0] : JIT[n % 12];
           return [bx + ((c - (b1.cols - 1) / 2) * (b1.tw + b1.gap) + jx * b1.tw) * K, by + ((r - (rows - 1) / 2) * (b1.th + b1.gap) + jy * b1.th) * K - cy];
@@ -438,14 +454,14 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
          each slid out from behind a board once the deal is nearly done, some ending over the boards' corners;
          carried by the same zoom as the boards when they get small */
       strays.forEach((n, i) => {
-        const [u, v, f, r, from, over] = STRAYS[i];
-        if (!b1 || b1.reel) { n.style.visibility = 'hidden'; return; }
+        if (!b1 || b1.reel || !cells) { n.style.visibility = 'hidden'; return; }
+        const r = STRAYS[i][3] * 0.4, from = cells.from[i];
         const e = smooth(clamp((z - 0.78 - i * 0.01) / 0.14));
         if (e <= 0) { n.style.visibility = 'hidden'; return; }
-        const [sx, sy] = slot(from), ex = bx + u * b1.w * K, ey = by + v * b1.h * K - cy;
+        const [sx, sy] = slot(from), [ex, ey] = cell(cells.strays[i]);
         n.style.visibility = 'visible';
-        n.style.zIndex = over && e > 0.7 ? '15' : '0';
-        n.style.transform = `translate(-50%, -50%) translate3d(${mix(sx, ex, e).toFixed(1)}px, ${mix(sy, ey, e).toFixed(1)}px, 0) scale(${(size * f * mix(0.6, 1, e)).toFixed(4)}) rotate(${(r * e).toFixed(2)}deg)`;
+        n.style.zIndex = '0';
+        n.style.transform = `translate(-50%, -50%) translate3d(${mix(sx, ex, e).toFixed(1)}px, ${mix(sy, ey, e).toFixed(1)}px, 0) scale(${(size * mix(0.8, 1, e)).toFixed(4)}) rotate(${(r * e).toFixed(2)}deg)`;
       });
       show(last, clamp((z - 0.86) / 0.05));
       rise(last.querySelector('[data-reveal]'), z >= 0.9);
