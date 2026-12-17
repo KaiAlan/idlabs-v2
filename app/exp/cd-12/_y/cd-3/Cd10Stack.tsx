@@ -23,17 +23,16 @@ const JIT: [number, number, number][] = [
 /* (2026-12-17, the user: the grid must tell the work from start to end; the extra stills meant nothing; then, too many
    black text cards) only the deck's twelve boards, 4 by 3 (3 by 4 on phones), in the deck's order; each card's own line
    in a dark band along its picture's foot once it is down; a few arrows from step to step */
-const CELLS = 10;
-/* (2026-12-17, the user: the story still didn't connect) one launch, Wispr Flow, as ten numbered steps in the order the
-   work happens: the boards by their deck index, step by step, and each step's number and name. The office and the
-   moodboard (0, 2) are not on the board. They run along the top row, down, and back along the bottom (a snake), an
-   arrow between every two */
+const CELLS = 12;
+/* (2026-12-17, the user: the story still didn't connect; then three rows, no step badges) one launch, Wispr Flow, in the
+   order the work happens: the boards by their deck index, step by step. Along the top row, down, back along the
+   middle, down, along the foot (a snake), an arrow between every two */
 const STEPS: [number, string][] = [
-  [5, 'The brief'], [9, 'Research'], [4, 'Ideas'], [3, 'The cut'], [6, 'The spark'],
-  [7, 'Storyboard'], [8, 'The shoot'], [10, 'The edit'], [11, 'Launch'], [1, 'The aha'],
+  [0, 'Meeting the founder'], [5, 'The brief'], [9, 'Research'], [1, 'Back to the drawing board'],
+  [4, 'Ideas'], [3, 'The cut'], [6, 'The spark'], [2, 'The moodboard'],
+  [7, 'Storyboard'], [8, 'The shoot'], [10, 'The edit'], [11, 'Launch'],
 ];
 const stepOf = (n: number) => STEPS.findIndex(([b]) => b === n);
-const stepLabel = (n: number) => { const s = stepOf(n); return s < 0 ? null : <small>{String(s + 1).padStart(2, '0')} · {STEPS[s][1]}</small>; };
 // the cards' lines, as the deck has them (Cd3Page), *ink* words in ink
 const TEXTS = [
   'You’re rejecting *400+* ideas',
@@ -200,7 +199,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
     type Plan = { tw: number; th: number; gap: number; cols: number; w: number; h: number; top: number; say: number; k: number; pw: number; ph: number; slot: (n: number) => [number, number]; cap: number; capY: number; pc: number; way: ((u: number) => [number, number]) | null; reel: { gap: number; y: number; k: number } | null; fw: number; fh: number; ftop: number; yy: number };
     const measure = (): Plan => {
       const H = window.innerHeight, W = document.documentElement.clientWidth, small = W <= 760;
-      const card = deck[0].node, ratio = card.offsetWidth / card.offsetHeight, cols = small ? 2 : 5, rows = CELLS / cols;
+      const card = deck[0].node, ratio = card.offsetWidth / card.offsetHeight, cols = small ? 3 : 4, rows = CELLS / cols;
       const head = Math.max(small ? 64 : 70, H * 0.105), foot = H - Math.max(72, H * 0.1); // clear of the wordmark and the tabs
       // a: the line, the frame under it
       // (/exp/cd-12: wider apart, room for the stray frames between them)
@@ -583,15 +582,15 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         {cards.map((c, k) => (
           <div key={k} className="cd10-part">
             <div className="cd10-say">{c.say}</div>
-            <div className="cd10-card" style={{ zIndex: k + 1 } as CSSProperties}>{c.node}<i className="cd10-veil" />{TEXTS[k] && <p className="cd12-band" aria-hidden="true">{stepLabel(before.length + k)}{TEXTS[k].split('*').map((w, j) => (j % 2 ? <span key={j}>{w}</span> : w))}</p>}</div>
+            <div className="cd10-card" style={{ zIndex: k + 1 } as CSSProperties}>{c.node}<i className="cd10-veil" />{TEXTS[k] && <p className="cd12-band" aria-hidden="true">{TEXTS[k].split('*').map((w, j) => (j % 2 ? <span key={j}>{w}</span> : w))}</p>}</div>
             {c.under && <div className="cd10-under" data-k={k}>{c.under}</div>}
           </div>
         ))}
         <i className="cd10-frame" aria-hidden="true"><span>Months 1–2</span></i>
         <i className="cd10-frame2" aria-hidden="true"><span>02 Months</span><span>24 Months</span></i>
         {ARROWS.map((a) => <svg key={a} className="cd12-arw" viewBox="0 0 40 12" preserveAspectRatio="none" aria-hidden="true"><path d="M1 6H38M32 1.5L38.5 6L32 10.5" pathLength={1} /></svg>)}
-        {before.map((b, k) => <div key={k} className="cd10-first" aria-hidden="true">{b}{stepLabel(k) && <p className="cd12-band cd12-band-only" aria-hidden="true">{stepLabel(k)}</p>}</div>)}
-        <div className="cd10-first" aria-hidden="true">{launch}<p className="cd12-band" aria-hidden="true">{stepLabel(11)}The Wispr Flow <span>launch</span></p></div>
+        {before.map((b, k) => <div key={k} className="cd10-first" aria-hidden="true">{b}</div>)}
+        <div className="cd10-first" aria-hidden="true">{launch}<p className="cd12-band" aria-hidden="true">The Wispr Flow <span>launch</span></p></div>
         <div className="cd10-words">{words}</div>
         {/* /exp/cd-12: the two years' line up the curve, its launches on it (no stand-in boards) */}
         <svg className="cd12-climb" aria-hidden="true"><g>
