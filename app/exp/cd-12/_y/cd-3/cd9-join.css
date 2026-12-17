@@ -81,3 +81,5 @@
 .cd9-foot .fff { aspect-ratio: auto; }
 .cd9-foot .ftf.ftf-low { padding-top: calc(40 * var(--px)); }
 .cd9-foot .ftf-box { border-inline: 0; border-top: 0; }
+/* cd-12 (2026-12-17, the user): the link columns hidden too; only the closing bar is left */
+.cd9-foot .ftf-box { display: none; }
