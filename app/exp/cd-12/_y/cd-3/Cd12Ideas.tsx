@@ -58,7 +58,7 @@ export default function Cd12Ideas() {
 
   return (
     <div className="cd12-i" ref={root} role="img"
-      aria-label="A Figma board of launch ideas, hand-annotated: references, four thumbnails crossed out, one idea circled; around it, the creative director drawing at a table">
+      aria-label="A Figma board of launch ideas, hand-annotated: references, four thumbnails crossed out, one idea circled">
       {/* the Figma screen */}
       <div className="cd12-i-fig cd12-i-piece" style={{ '--n': 0 } as CSSProperties}>
         {/* the toolbar: the window's dots, the tools (move on), the file, who's in it, share, zoom */}
@@ -160,9 +160,6 @@ export default function Cd12Ideas() {
         </div>
       </div>
 
-      {/* the creative director at work */}
-      <img className="cd12-i-shot is-a cd12-i-piece" style={{ '--n': 1 } as CSSProperties} src="/assets/cd12/cd-drafting.webp" alt="" loading="lazy" draggable={false} />
-      <img className="cd12-i-shot is-b cd12-i-piece" style={{ '--n': 2 } as CSSProperties} src="/assets/cd12/cd-table.webp" alt="" loading="lazy" draggable={false} />
     </div>
   );
 }
