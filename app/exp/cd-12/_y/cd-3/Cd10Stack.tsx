@@ -50,6 +50,12 @@ const TEXTS = [
 const PEEKS: [string, string][] = [[6, 10], [0, 5], [1, 14], [9, 11], [2, 18], [3, 13], [7, 8], [15, 16]].map(
   ([a, b]) => [`/assets/cd12/candid/cd-${String(a).padStart(2, '0')}.webp`, `/assets/cd12/candid/cd-${String(b).padStart(2, '0')}.webp`],
 );
+/* each card its own way out: the left shot's and the right's height off the middle (of the card's height), tilt
+   (deg) and size (of the card's height) */
+const PEEK_AT: [number, number, number, number, number, number][] = [
+  [-0.16, -6, 0.2, 5, 0.5, 0.44], [0.18, 4, -0.14, -7, 0.44, 0.52], [-0.05, -3, 0.12, 8, 0.54, 0.42], [0.2, -8, -0.18, 3, 0.42, 0.5],
+  [-0.2, 5, 0.06, -4, 0.48, 0.46], [0.08, -5, -0.2, 6, 0.52, 0.44], [-0.12, 7, 0.18, -3, 0.44, 0.5], [0.16, -4, -0.08, 5, 0.5, 0.46],
+];
 const ARROWS = Array.from({ length: CELLS - 1 }, (_, k) => k);
 const cellsOf = () => ({});
 // along the curve (0 to 6, the boards' places): where the line leaves the first board, the launches, the turn
@@ -601,7 +607,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         {cards.map((c, k) => (
           <div key={k} className="cd10-part">
             <div className="cd10-say">{c.say}</div>
-            {PEEKS[k] && <div className="cd12-peek" style={{ zIndex: k + 1 } as CSSProperties} aria-hidden="true">{PEEKS[k].map((src) => <img key={src} src={src} alt="" loading="lazy" draggable={false} />)}</div>}
+            {PEEKS[k] && <div className="cd12-peek" style={{ zIndex: k + 1, '--ly': PEEK_AT[k][0], '--lr': `${PEEK_AT[k][1]}deg`, '--ry': PEEK_AT[k][2], '--rr': `${PEEK_AT[k][3]}deg`, '--ls': PEEK_AT[k][4], '--rs': PEEK_AT[k][5] } as CSSProperties} aria-hidden="true">{PEEKS[k].map((src) => <img key={src} src={src} alt="" loading="lazy" draggable={false} />)}</div>}
             <div className="cd10-card" style={{ zIndex: k + 1 } as CSSProperties}>{c.node}<i className="cd10-veil" />{TEXTS[k] && <p className="cd12-band" aria-hidden="true">{TEXTS[k].split('*').map((w, j) => (j % 2 ? <span key={j}>{w}</span> : w))}</p>}</div>
             {c.under && <div className="cd10-under" data-k={k}>{c.under}</div>}
           </div>
