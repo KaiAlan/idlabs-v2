@@ -4,6 +4,7 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { startStatic } from './cd9-static';
+import OptionTabs, { useOption } from '../../../../../components/flow/OptionTabs';
 import type { Launch } from './Cd9Timeline';
 import './cd10-stack.css';
 
@@ -56,6 +57,10 @@ const PEEK_AT: [number, number, number, number, number, number][] = [
   [-0.16, -6, 0.2, 5, 0.5, 0.44], [0.18, 4, -0.14, -7, 0.44, 0.52], [-0.05, -3, 0.12, 8, 0.54, 0.42], [0.2, -8, -0.18, 3, 0.42, 0.5],
   [-0.2, 5, 0.06, -4, 0.48, 0.46], [0.08, -5, -0.2, 6, 0.52, 0.44], [-0.12, 7, 0.18, -3, 0.44, 0.5], [0.16, -4, -0.08, 5, 0.5, 0.46],
 ];
+type Peek = 'behind' | 'apart';
+const PEEK_WAYS: [Peek, string][] = [['behind', 'Behind'], ['apart', 'Apart']];
+// the tabs while the deck is pinned and its cards still one on another (not yet dealt)
+const decked = (r: DOMRect, vh: number) => r.top <= 1 && r.bottom >= vh - 1 && !!document.querySelector('.cd10-card[data-now]') && !document.querySelector('.cd10[data-laid]');
 const ARROWS = Array.from({ length: CELLS - 1 }, (_, k) => k);
 const cellsOf = () => ({});
 // along the curve (0 to 6, the boards' places): where the line leaves the first board, the launches, the turn
@@ -135,6 +140,9 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export default function Cd10Stack({ label, cards, before, words, launch, years, launches, end: ending = 'growth' }: { label: string; cards: Card[]; before: ReactNode[]; words: ReactNode; launch: ReactNode; years: ReactNode; launches: Launch[]; end?: End }) {
   const root = useRef<HTMLElement>(null);
+  // the candid shots: tucked behind the card's edge, or apart, wholly beside it (?peek=…, the tabs at the bottom)
+  const [peek, pickPeek] = useOption<Peek>('peek', PEEK_WAYS, 'behind');
+  useEffect(() => { root.current?.toggleAttribute('data-peek-apart', peek === 'apart'); }, [peek]);
   const hiss = useRef<HTMLCanvasElement>(null);
   const mode = useRef<End>(ending);
 
@@ -632,6 +640,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         <div className="cd10-years" aria-hidden={ending === 'ring' || undefined}>{years}</div>
         <canvas className="cd10-hiss" ref={hiss} aria-hidden="true" />
       </div>
+      <OptionTabs groups={[{ label: 'Shots', options: PEEK_WAYS, value: peek, onChange: (x) => pickPeek(x as Peek) }]} selector=".cd10" when={decked} label="Shot options" dark />
     </section>
   );
 }
