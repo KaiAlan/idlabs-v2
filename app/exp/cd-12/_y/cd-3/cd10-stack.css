@@ -275,3 +275,11 @@ html[data-cd10-dark] .cd10[data-jolt='r'] :is(.cd10-say, .cd10-under) { margin-l
 @property --cd-fill { syntax: '<color>'; inherits: true; initial-value: #f4f4f4; }
 html[data-cd12-fade] .cd.cd3 { transition: --ink 0.9s ease, --soft 0.9s ease, --label 0.9s ease, --cd-fill 0.9s ease, background-color 0.9s ease; }
 html[data-cd12-fade], html[data-cd12-fade] .tv-pic-in { transition: background-color 0.9s ease; }
+
+/* (2026-12-17, the user) the creative director's candid shots behind each card, peeking out left and right on hover */
+.cd12-peek { position: absolute; left: 50%; top: var(--mid); width: var(--cw); height: var(--ch); transform: translate(-50%, -50%); visibility: hidden; pointer-events: none; will-change: transform; }
+.cd12-peek img { position: absolute; top: 50%; left: 50%; height: 82%; aspect-ratio: 3 / 4; width: auto; object-fit: cover; border-radius: calc(var(--cw) * 0.009); box-shadow: 0 18px 50px rgb(0 0 0 / 0.45); translate: -50% -50%; rotate: 0deg; opacity: 0; transition: translate 0.55s cubic-bezier(0.2, 0, 0, 1), rotate 0.55s cubic-bezier(0.2, 0, 0, 1), opacity 0.25s ease 0.2s; }
+.cd12-peek[data-out] img { opacity: 1; transition-delay: 0s; }
+.cd12-peek[data-out] img:first-child { translate: calc(-50% - var(--cw) * 0.5) -50%; rotate: -5deg; }
+.cd12-peek[data-out] img:last-child { translate: calc(-50% + var(--cw) * 0.5) -48%; rotate: 4deg; }
+@media (prefers-reduced-motion: reduce) { .cd12-peek img { transition: opacity 0.2s; } }

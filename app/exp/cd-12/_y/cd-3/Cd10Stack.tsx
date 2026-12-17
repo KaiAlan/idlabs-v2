@@ -45,6 +45,11 @@ const TEXTS = [
   'You’re up at *2am* briefing the editing team',
 ];
 // the arrows: from one cell to the next in the same row, where a step leads on to the next
+/* (2026-12-17, the user) the creative director's candid shots: two behind each card, in its own scene, that peek
+   out left and right while the card is hovered */
+const PEEKS: [string, string][] = [[6, 10], [0, 5], [1, 14], [9, 11], [2, 18], [3, 13], [7, 8], [15, 16]].map(
+  ([a, b]) => [`/assets/cd12/candid/cd-${String(a).padStart(2, '0')}.webp`, `/assets/cd12/candid/cd-${String(b).padStart(2, '0')}.webp`],
+);
 const ARROWS = Array.from({ length: CELLS - 1 }, (_, k) => k);
 const cellsOf = () => ({});
 // along the curve (0 to 6, the boards' places): where the line leaves the first board, the launches, the turn
@@ -139,7 +144,8 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
     const q = (s: string) => [...el.querySelectorAll<HTMLElement>(s)];
     const N = cards.length;
     const deck = q('.cd10-card').map((node) => ({
-      node, veil: node.querySelector<HTMLElement>('.cd10-veil')!, reject: node.querySelector<HTMLElement>('.cd9-r, .cd12-i'),
+      node, peek: node.previousElementSibling?.classList.contains('cd12-peek') ? node.previousElementSibling as HTMLElement : null, hover: false,
+      veil: node.querySelector<HTMLElement>('.cd10-veil')!, reject: node.querySelector<HTMLElement>('.cd9-r, .cd12-i'),
       film: node.querySelector<HTMLElement>('.cd9-h-film'), time: node.querySelector<HTMLElement>('.cd3-ph-time span'), reel: node.querySelector('video'), on: false,
     }));
     const arrows = q('.cd12-arw');
@@ -415,6 +421,12 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         // gone up into their places, the cards no longer lie on one another: the dealt ones over the deck
         c.node.style.visibility = o > 0 && d <= 1 ? 'visible' : 'hidden';
         c.node.style.opacity = o.toFixed(3);
+        if (c.peek) {
+          // the shots ride with the card; out only while it rests, alone, at the front
+          c.peek.style.transform = c.node.style.transform;
+          c.peek.style.visibility = c.node.style.visibility;
+          c.peek.toggleAttribute('data-out', c.hover && z === 0 && Math.abs(d) < 0.04);
+        }
         c.veil.style.opacity = veil.toFixed(3);
         // the card showing (or coming in), and all of them on the board: what moves in it moves, its film plays
         const on = b1?.reel && by < -b1.h ? false : z > 0 ? z > 0.9 || Math.abs(d) < 0.98 : Math.abs(d) < 0.98 && r.top < H;
@@ -563,6 +575,12 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       else then = 0;
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    // a card hovered: its shots peek out (a mouse only; a finger has no hover)
+    const hovers = deck.filter((c) => c.peek).map((c) => {
+      const on = (e: PointerEvent) => { if (e.pointerType === 'mouse') { c.hover = e.type === 'pointerenter'; kick(); } };
+      c.node.addEventListener('pointerenter', on); c.node.addEventListener('pointerleave', on);
+      return () => { c.node.removeEventListener('pointerenter', on); c.node.removeEventListener('pointerleave', on); };
+    });
     // the tabs: back to where the deck starts to be dealt, the transition seen from its start
     const replay = () => requestAnimationFrame(() => { put(end + (still ? DEAL : 0.05)); cur = -1; kick(); });
     size();
@@ -572,7 +590,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
     window.addEventListener('resize', size);
     window.addEventListener('cd10-end', size);
     window.addEventListener('cd10-replay', replay);
-    return () => { alive = false; play(0); want = dark = false; window.clearTimeout(retry); quiet?.(); html.removeAttribute('data-cd10-dark'); cancelAnimationFrame(raf); window.removeEventListener('scroll', kick); window.removeEventListener('resize', size); window.removeEventListener('cd10-end', size); window.removeEventListener('cd10-replay', replay); };
+    return () => { hovers.forEach((off) => off()); alive = false; play(0); want = dark = false; window.clearTimeout(retry); quiet?.(); html.removeAttribute('data-cd10-dark'); cancelAnimationFrame(raf); window.removeEventListener('scroll', kick); window.removeEventListener('resize', size); window.removeEventListener('cd10-end', size); window.removeEventListener('cd10-replay', replay); };
     // the cards are written in the page, the same for good
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -583,6 +601,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         {cards.map((c, k) => (
           <div key={k} className="cd10-part">
             <div className="cd10-say">{c.say}</div>
+            {PEEKS[k] && <div className="cd12-peek" style={{ zIndex: k + 1 } as CSSProperties} aria-hidden="true">{PEEKS[k].map((src) => <img key={src} src={src} alt="" loading="lazy" draggable={false} />)}</div>}
             <div className="cd10-card" style={{ zIndex: k + 1 } as CSSProperties}>{c.node}<i className="cd10-veil" />{TEXTS[k] && <p className="cd12-band" aria-hidden="true">{TEXTS[k].split('*').map((w, j) => (j % 2 ? <span key={j}>{w}</span> : w))}</p>}</div>
             {c.under && <div className="cd10-under" data-k={k}>{c.under}</div>}
           </div>
