@@ -13,7 +13,7 @@ import { PAPERS } from '../../../../../components/SectionThree';
    of it laid out still. The words are stand-ins (the user: dummy content for now). */
 
 const LOGO = 120; // px: the fixed wordmark's strip at the screen's top, kept clear (2026-12-17, the user: stronger, from 76)
-const END = 0.64; // the last card's rest, its middle as a fraction of the screen's height (2026-12-17, the user: lower than the middle)
+const END = 0.78; // the last card's rest, its middle as a fraction of the screen's height (2026-12-17, the user: lower than the middle; then lower still, 0.64 to 0.78)
 const SPEED = 62; // px a second: a film's credits (2026-12-16, the user: very slightly slower, from 72)
 
 /* (2026-12-17, the user: the footer gone, its links and the rest in the end credits, at the end) the site footer's

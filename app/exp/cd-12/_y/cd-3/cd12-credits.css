@@ -2,8 +2,8 @@
    the top and the foot. The serif for the note and the names, Plex Mono caps for the roles; no bold. */
 .cd12-cr {
   position: relative; height: 100svh; overflow: hidden; color: #e9e8e3;
-  -webkit-mask-image: linear-gradient(transparent 0, transparent var(--f0, 0px), #000 var(--ft, 22%), #000 78%, transparent 100%);
-  mask-image: linear-gradient(transparent 0, transparent var(--f0, 0px), #000 var(--ft, 22%), #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(transparent 0, transparent var(--f0, 0px), #000 var(--ft, 22%), #000 90%, transparent 100%);
+  mask-image: linear-gradient(transparent 0, transparent var(--f0, 0px), #000 var(--ft, 22%), #000 90%, transparent 100%);
 }
 .cd12-cr-roll { position: absolute; left: 50%; top: 0; width: min(760px, 88vw); transform: translate3d(-50%, 100svh, 0); text-align: center; will-change: transform; }
 .cd12-cr p { margin: 0; }
