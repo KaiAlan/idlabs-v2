@@ -190,9 +190,9 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
     // eslint-disable-next-line @next/next/no-img-element
     <img key="film" src={office ? `${office.dir}/000.webp` : '/assets/cd9/office-seq/000.webp'} alt="" width={1440} height={810} loading="lazy" draggable={false} />,
     <p key="aha" className="cd9-z-line">Then it’s back to the drawing board to find the product’s <span>‘aha’ moments™</span></p>,
-// (the deck's board: a moodboard of ours in the whiteboard scene's place, no grey among the pictures)
+// (the deck's board: the Wispr Flow shot plan in the whiteboard scene's place, 2026-12-17, the user: the moodboard looked random)
     // eslint-disable-next-line @next/next/no-img-element
-    stack ? <img key="board" src="/assets/cd/idlabs-moodboard.jpg" alt="" loading="lazy" draggable={false} /> : <div key="board" className="cd3-ph"><p className="cd3-ph-name">Scene 2 · video to come</p></div>,
+    stack ? <img key="board" src="/assets/careers/cd/wispr-storyboard.webp" alt="" loading="lazy" draggable={false} /> : <div key="board" className="cd3-ph"><p className="cd3-ph-name">Scene 2 · video to come</p></div>,
   ];
   return (
     <main className={`cd cd3${noteApart ? ' cd3-c5' : ''}`}>
@@ -304,7 +304,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
           /* /exp/cd-12 (2026-12-15, the user): cd-10's growth ending, the two years' line up its curve (Cd10Stack) */
           years={<p data-reveal="" style={d0(0, 14)}><T text={YEARS} /></p>}
           // eslint-disable-next-line @next/next/no-img-element
-          launch={<img src="/assets/launches/frames/wispr-flow-feature-release-4.webp" alt="" loading="lazy" draggable={false} />}
+          launch={<img src="/assets/launches/hd/wispr-flow-feature-release.webp" alt="" loading="lazy" draggable={false} />}
           cards={[
           // the line over a card and the words beneath it each make sense read alone (2026-12-13, the
           // user: not one sentence split across the card); the doc’s words, reworded only for that

@@ -459,7 +459,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         const turn = Math.abs(y1 - y0) > 1 ? 90 : x1 < x0 ? 180 : 0;
         n.style.width = `${(b1.gap * K * 0.8).toFixed(1)}px`;
         n.style.transform = `translate(-50%, -50%) translate3d(${((x0 + x1) / 2).toFixed(1)}px, ${((y0 + y1) / 2).toFixed(1)}px, 0) rotate(${turn}deg)`;
-        const o = clamp((z - 0.94 - i * 0.006) / 0.05) * (1 - clamp(m * 4));
+        const o = clamp((z - 0.9 - i * 0.004) / 0.05) * (1 - clamp(m * 4));
         show(n, o);
         n.toggleAttribute('data-on', o > 0.5);
       });
