@@ -8,12 +8,12 @@ import { PAPERS } from '../../../../../components/SectionThree';
 /* /exp/cd-12 (2026-12-15, the user): a founders' note right before Join, played as a film's end credits: one
    screen, dark, the note and then the credits rolling up through it on their own, slowly and evenly, faded
    at the top and the foot. (2026-12-17, the user: no loop) once, up to the last card, which then stays in the middle;
-   the wheel or a finger moves it up and down meanwhile, and it goes on rolling by itself. It rolls only
+   the wheel or a finger takes it back up meanwhile (not forward), and it goes on rolling by itself. It rolls only
    while the section is on the screen; scrolled back above it, it starts over next time. Reduced motion: all
    of it laid out still. The words are stand-ins (the user: dummy content for now). */
 
 const LOGO = 120; // px: the fixed wordmark's strip at the screen's top, kept clear (2026-12-17, the user: stronger, from 76)
-const RESUME = 1200; // ms after the wheel or a finger last moved it, it rolls on by itself
+const END = 0.64; // the last card's rest, its middle as a fraction of the screen's height (2026-12-17, the user: lower than the middle)
 const SPEED = 62; // px a second: a film's credits (2026-12-16, the user: very slightly slower, from 72)
 
 /* (2026-12-17, the user: the footer gone, its links and the rest in the end credits, at the end) the site footer's
@@ -51,11 +51,11 @@ export default function Cd12Credits() {
     const roll = el.querySelector<HTMLElement>('.cd12-cr-roll')!;
     const last = el.querySelector<HTMLElement>('.cd12-cr-end')!;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.dataset.still = ''; return; }
-    let y = 0, from = 0, to = 0, push = 0, touched = -1e9, raf = 0, then = 0, seen = false, begun = false;
+    let y = 0, from = 0, to = 0, push = 0, raf = 0, then = 0, seen = false, begun = false;
     const size = () => {
       const H = el.clientHeight;
       from = H * 0.645; // the note just begun as it comes in: its label a little past the middle, the first lines under it
-      to = H / 2 - (last.offsetTop + last.offsetHeight / 2); // (2026-12-17, the user: once, no loop) the last card at rest in the middle
+      to = H * END - (last.offsetTop + last.offsetHeight / 2); // (2026-12-17, the user: once, no loop) the last card at rest, a little below the middle
     };
     /* (2026-12-17, the user: the credits seen already from Join's screen) started where the screen shows it: the label
        near the screen's foot (80%), out of the section's faded top (a quarter), never lower than its own start */
@@ -82,8 +82,8 @@ export default function Cd12Credits() {
       then = now;
       const step = push * Math.min(1, dt * 12);
       push -= step;
-      // (its own roll paused while it is being moved, and RESUME ms after, so it rests where it was put)
-      y = Math.min(top(), Math.max(to, y + step - (now - touched > RESUME ? SPEED * dt : 0)));
+      // (2026-12-17, the user: never paused) rolling on while it is moved
+      y = Math.min(top(), Math.max(to, y + step - SPEED * dt));
       put();
       raf = seen ? requestAnimationFrame(tick) : 0;
       if (!raf) then = 0;
@@ -94,9 +94,10 @@ export default function Cd12Credits() {
     const fills = () => { const r = el.getBoundingClientRect(); return r.top <= 2 && r.bottom >= window.innerHeight - 2; };
     const take = (dy: number) => {
       const at = y + push;
-      if (!fills() || (dy < 0 && at >= top() - 2) || (dy > 0 && at <= to + 2)) { el.removeAttribute('data-lenis-prevent'); return false; }
+      /* (2026-12-17, the user: only back, upward, never forward) the wheel down left to the page. Near its start (within
+         what it rolls in a third of a second) the wheel up goes to the page, as the roll moving on keeps it just under */
+      if (!fills() || dy >= 0 || at >= top() - SPEED / 3) { el.removeAttribute('data-lenis-prevent'); return false; }
       el.setAttribute('data-lenis-prevent', '');
-      touched = performance.now();
       push = Math.min(top(), Math.max(to, at - dy)) - y;
       if (!raf) { seen = true; raf = requestAnimationFrame(tick); }
       return true;
