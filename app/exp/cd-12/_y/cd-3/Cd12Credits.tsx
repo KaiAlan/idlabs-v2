@@ -8,7 +8,7 @@ import { PAPERS } from '../../../../../components/SectionThree';
 /* /exp/cd-12 (2026-12-15, the user): a founders' note right before Join, played as a film's end credits: one
    screen, dark, the note and then the credits rolling up through it on their own, slowly and evenly, faded
    at the top and the foot. (2026-12-17, the user: no loop) once, up to the last card, which then stays in the middle;
-   the wheel or a finger takes it back up meanwhile (not forward), and it goes on rolling by itself. It rolls only
+   the wheel or a finger moves it back or forward meanwhile, and it goes on rolling by itself. It rolls only
    while the section is on the screen; scrolled back above it, it starts over next time. Reduced motion: all
    of it laid out still. The words are stand-ins (the user: dummy content for now). */
 
@@ -94,9 +94,9 @@ export default function Cd12Credits() {
     const fills = () => { const r = el.getBoundingClientRect(); return r.top <= 2 && r.bottom >= window.innerHeight - 2; };
     const take = (dy: number) => {
       const at = y + push;
-      /* (2026-12-17, the user: only back, upward, never forward) the wheel down left to the page. Near its start (within
-         what it rolls in a third of a second) the wheel up goes to the page, as the roll moving on keeps it just under */
-      if (!fills() || dy >= 0 || at >= top() - SPEED / 3) { el.removeAttribute('data-lenis-prevent'); return false; }
+      /* (2026-12-17, the user: back and forward both) near its start (within what it rolls in a third of a second) the
+         wheel up goes to the page, as the roll moving on keeps it just under; at its end the wheel down is the page's */
+      if (!fills() || dy === 0 || (dy < 0 && at >= top() - SPEED / 3) || (dy > 0 && at <= to + 2)) { el.removeAttribute('data-lenis-prevent'); return false; }
       el.setAttribute('data-lenis-prevent', '');
       push = Math.min(top(), Math.max(to, at - dy)) - y;
       if (!raf) { seen = true; raf = requestAnimationFrame(tick); }
