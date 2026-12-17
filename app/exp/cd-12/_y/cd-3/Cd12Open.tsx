@@ -36,7 +36,10 @@ const HIT = '/assets/cd12/aha-hit.mp3';
    first three frames of BigSoundBank's 'SLR camera in burst mode #2' (#2391, a Canon EOS in burst, CC0), 0.47s,
    compressed and over a quieter whoosh (7dB under it): then the user kept the iPhone's click on the plain page, the
    burst at ?shutter=reel (below). The applause ducked to a third round the click (cheerTick) */
-const SHUTTER = '/assets/cd12/zoom-shutter-iphone.m4a', SHUTTER_VOL = 1;
+/* (2026-12-17, the user: the shutter's sound off, and the box's blink with it, for now; the whoosh kept, a little louder)
+   the whoosh alone (zoom-whoosh.m4a: the same 1.25s of cinematic-whoosh-reverse-4, 3dB up, eased out over 0.3s where
+   the click was); the click's forms still at ?shutter=iphone|reel|single, the blink with them */
+const SHUTTER = '/assets/cd12/zoom-whoosh.m4a', SHUTTER_VOL = 1;
 /* (the user: then the box shut to nothing and open again with the click, quick, a shutter's blink; the click quicker)
    the click sped up 1.7x (its pitch kept), at CLICK_AT in the sound; the box's blink (data-snap, cd12-open.css, 0.25s)
    started so it is shut on it */
@@ -62,7 +65,9 @@ const PRE = 1.6, ZOOM_AT = 200, ZOOM_MS = 1250, NOTE_AT = ZOOM_AT + ZOOM_MS; // 
 const WEAVE = { f: 12, px: 2, ef: 14, stops: 0.2, from: 1000 }; // the flicker from when the grey has settled
 /* the box, in the 1920x1080 frame's px (2026-12-16, the user): drawn round Steve on the stage PRE s before the stop,
    the film still playing; held there; zooming, it closes in to the laptop in his hand, the colour with it */
-const BOX0 = { x0: 274, y0: 662, x1: 450, y1: 992 }, BOX = { x0: 326, y0: 758, x1: 414, y1: 832 };
+/* (2026-12-17, the user: the small box over the envelope too, and so the big one a little bigger) the laptop and the
+   envelope under his other hand (x 373-438, y 820-858) both inside it */
+const BOX0 = { x0: 262, y0: 652, x1: 462, y1: 1002 }, BOX = { x0: 322, y0: 754, x1: 446, y1: 866 };
 const ARROW = { w: 74, h: 54, head: 9 };
 /* the mouse's drift in the note's form (2026-12-16, the user missed it: it had gone with the start's 8% zoom): 5% bigger
    than the screen, moved at most 1.6% toward the pointer (cd12-open.css has the same for the film and the drawn layer) */
@@ -140,7 +145,8 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
        the reel's camera burst recreated clean, its own cut having a voice in it): ?shutter=reel the CC0 SLR burst's
        first three frames (zoom-shutter-burst.m4a), ?shutter=single its first frame alone (zoom-shutter-single.m4a) */
     const shutterQ = new URLSearchParams(location.search).get('shutter');
-    const shot = new Audio(shutterQ === 'reel' ? '/assets/cd12/zoom-shutter-burst.m4a' : shutterQ === 'single' ? '/assets/cd12/zoom-shutter-single.m4a' : SHUTTER); shot.preload = 'auto'; shot.volume = SHUTTER_VOL;
+    const shot = new Audio(shutterQ === 'reel' ? '/assets/cd12/zoom-shutter-burst.m4a' : shutterQ === 'single' ? '/assets/cd12/zoom-shutter-single.m4a' : shutterQ === 'iphone' ? '/assets/cd12/zoom-shutter-iphone.m4a' : SHUTTER); shot.preload = 'auto'; shot.volume = SHUTTER_VOL;
+    const clicks = !!shutterQ; // a click in the sound: the box blinks with it, and the applause makes way
     let cheered = false, tailAt = 0, restAt = 0, clickAt = 0;
     // the cheer's player: fetched now, decoded and started once the browser lets sound (a context made before the
     // visitor's first click would sit suspended)
@@ -344,10 +350,10 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       place();
       heldAt = performance.now();
       restAt = heldAt + ZOOM_AT + ZOOM_MS + 1500; // (the cheer settling lower once the note is up)
-      clickAt = heldAt + ZOOM_AT + CLICK_AT;
+      clickAt = clicks ? heldAt + ZOOM_AT + CLICK_AT : 0;
       if (!zoomAt) zoomAt = heldAt + ZOOM_AT;
       timers.push(window.setTimeout(() => { if (soundOn() && active() && near) { shot.currentTime = 0; shot.play().catch(() => {}); } }, ZOOM_AT));
-      timers.push(window.setTimeout(() => { el.dataset.snap = ''; }, ZOOM_AT + CLICK_AT - SNAP_SHUT));
+      if (clicks) timers.push(window.setTimeout(() => { el.dataset.snap = ''; }, ZOOM_AT + CLICK_AT - SNAP_SHUT));
       track(heldAt);
       el.dataset.held = '';
       timers.push(window.setTimeout(() => { el.dataset.note = ''; }, NOTE_AT));
