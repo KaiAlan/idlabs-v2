@@ -257,6 +257,10 @@ html[data-cd10-dark] .cd10[data-jolt='r'] :is(.cd10-say, .cd10-under) { margin-l
    foot, once the board is laid (Cd10Stack TEXTS, data-laid); sized by the card, so it scales with the tile */
 .cd12-band { position: absolute; left: 0; right: 0; bottom: 0; z-index: 40; transform: translateZ(400px); margin: 0; padding: calc(var(--cw) * 0.09) 6% calc(var(--cw) * 0.03); background: linear-gradient(to top, rgb(8 9 10 / 0.88), rgb(8 9 10 / 0.6) 60%, transparent); font: 400 calc(var(--cw) * 0.052)/1.2 var(--cd-serif); letter-spacing: -0.01em; color: #c9c9c4; text-align: left; border-radius: 0 0 calc(var(--cw) * 0.009) calc(var(--cw) * 0.009); opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
 .cd12-band span { color: #fff; }
+/* (the step's number and name over its line, cd-12 2026-12-17) */
+.cd12-band small { display: block; margin-bottom: 0.5em; font: 400 0.78em/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #f0883a; }
+.cd12-band-only { background: none; padding-bottom: calc(var(--cw) * 0.045); }
+.cd10-first .cd12-band { grid-area: auto; }
 .cd10[data-laid] .cd12-band { opacity: 1; transition-duration: 0.6s; }
 /* the arrows from step to step, in the gaps: drawn in once there */
 .cd12-arw { position: absolute; left: 50%; top: var(--mid); height: 12px; visibility: hidden; overflow: visible; pointer-events: none; fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
