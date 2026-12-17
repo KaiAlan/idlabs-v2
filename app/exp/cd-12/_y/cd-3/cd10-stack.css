@@ -260,7 +260,7 @@ html[data-cd10-dark] .cd10[data-jolt='r'] :is(.cd10-say, .cd10-under) { margin-l
 .cd10-first .cd12-band { grid-area: auto; }
 .cd10[data-laid] .cd12-band { opacity: 1; transition-duration: 0.6s; }
 /* the arrows from step to step, in the gaps: drawn in once there */
-.cd12-arw { position: absolute; left: 50%; top: var(--mid); height: 12px; visibility: hidden; overflow: visible; pointer-events: none; fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.cd12-arw { position: absolute; left: 50%; top: var(--mid); height: 12px; visibility: hidden; overflow: visible; pointer-events: none; fill: none; stroke: rgb(255 255 255 / 0.22); stroke-width: 0.8; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .cd12-arw path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.2s; vector-effect: non-scaling-stroke; }
 .cd12-arw[data-on] path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.7s cubic-bezier(0.2, 0, 0, 1); }
 
