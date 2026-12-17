@@ -79,7 +79,8 @@
 .cd9-foot :is(.fff-art, .fff-top, .ftf-sqs) { display: none; }
 .cd9-foot .ft-frame::before, .cd9-foot .ft-frame::after { display: none; }
 .cd9-foot .fff { aspect-ratio: auto; }
-.cd9-foot .ftf.ftf-low { padding-top: calc(40 * var(--px)); }
+.cd9-foot .ftf.ftf-low { padding-top: 0; } /* cd-12 (2026-12-17, the user): the page's last thing, a thin strip */
+.cd9-foot .ftf-bar { padding-block: 12px; }
 .cd9-foot .ftf-box { border-inline: 0; border-top: 0; }
 /* cd-12 (2026-12-17, the user): the link columns hidden too; only the closing bar is left */
 .cd9-foot .ftf-box { display: none; }

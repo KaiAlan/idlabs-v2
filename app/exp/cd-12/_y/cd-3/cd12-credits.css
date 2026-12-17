@@ -2,8 +2,8 @@
    the top and the foot. The serif for the note and the names, Plex Mono caps for the roles; no bold. */
 .cd12-cr {
   position: relative; height: 100svh; overflow: hidden; color: #e9e8e3;
-  -webkit-mask-image: linear-gradient(transparent 0, #000 22%, #000 78%, transparent 100%);
-  mask-image: linear-gradient(transparent 0, #000 22%, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(transparent 0, #000 var(--ft, 22%), #000 78%, transparent 100%);
+  mask-image: linear-gradient(transparent 0, #000 var(--ft, 22%), #000 78%, transparent 100%);
 }
 .cd12-cr-roll { position: absolute; left: 50%; top: 0; width: min(760px, 88vw); transform: translate3d(-50%, 100svh, 0); text-align: center; will-change: transform; }
 .cd12-cr p { margin: 0; }
@@ -22,6 +22,8 @@
 .cd12-cr-list dd { margin: 0; text-align: left; font: 400 clamp(18px, 1.5vw, 23px)/1.5 var(--cd-serif); }
 
 .cd12-cr-end { margin-top: 220px; padding-bottom: 40px; }
+/* one turn of the loop: the wordmark, then half a screen of dark before the note again (2026-12-17) */
+.cd12-cr-loop { padding-bottom: 50svh; }
 .cd12-cr-mark { font: 400 clamp(34px, 3.6vw, 52px)/1 var(--cd-serif); letter-spacing: -0.02em; }
 .cd12-cr-mark i { font-style: italic; }
 .cd12-cr-end .cd12-cr-sub { margin-top: 18px; }
@@ -29,6 +31,8 @@
 /* reduced motion: laid out still, nothing faded */
 .cd12-cr[data-still] { height: auto; padding-block: 120px; -webkit-mask-image: none; mask-image: none; }
 .cd12-cr[data-still] .cd12-cr-roll { position: relative; transform: translateX(-50%); }
+.cd12-cr[data-still] .cd12-cr-loop { padding-bottom: 0; }
+.cd12-cr[data-still] .cd12-cr-loop + .cd12-cr-loop { display: none; }
 
 @media (max-width: 760px) {
   .cd12-cr-row { column-gap: 16px; }
