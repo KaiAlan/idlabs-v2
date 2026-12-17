@@ -193,7 +193,7 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       if (lp) {
         s.loop = true; s.loopStart = lp[0]; s.loopEnd = lp[1];
         g.gain.setValueAtTime(0.0001, at);
-        g.gain.exponentialRampToValueAtTime(1, at + 2.5);
+        g.gain.exponentialRampToValueAtTime(1, at + 5); // (2026-12-17, the user: a longer fade in, 2.5s to 5s)
         s.connect(g); g.connect(mainBus);
         s.start(at);
         return;
