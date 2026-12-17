@@ -32,6 +32,7 @@ import { hiss } from './hiss';
    hover blips quiet; switched on again, the bed and the music come back after the glitch. */
 
 const KEY = 'cd5-sound';
+const HISS_KEY = 'cd12-hiss'; // (2026-12-17, the user: the set's hiss off over the whole page, a button beside the sound's to have it)
 const VOLUME = 0.9;
 const LEVEL = { on: 0.6, bed: 0.45, blip: 0.4, hover: 0.4, music: 0.13, glitch: 0.9, chan: 0.7, clip: 0.55 };
 const FILES = { on: '/assets/cd5/tv-on.mp3', blips: '/assets/cd5/tv-blips.wav', bed: '/assets/cd5/tv-bed.wav', glitch: '/assets/cd5/tv-glitch.mp3', music: '', chan: '' };
@@ -45,7 +46,8 @@ const SECTIONS = '.cd3 section'; // cd-3's sections
 // channel={false}: no channel change into the gallery (/exp/cd-8, where the set switches off for it instead)
 export default function Cd5Sound({ channel = true }: { channel?: boolean } = {}) {
   const [on, setOn] = useState(false); // shown: wanted and playing
-  const api = useRef<{ toggle: () => void } | null>(null);
+  const [hissOn, setHissOn] = useState(false);
+  const api = useRef<{ toggle: () => void; toggleHiss: () => void } | null>(null);
 
   useEffect(() => {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -60,6 +62,12 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
     const master = ctx.createGain();
     master.gain.value = want ? VOLUME : 0;
     master.connect(ctx.destination);
+    /* the set's hiss (2026-12-17, the user): the loader's switching on, the bed and the whispers, off by default, on by
+       its own button (HISS_KEY kept); the backtrack, the films, the applause and the shutter go on as they are */
+    let hissWant = localStorage.getItem(HISS_KEY) === 'on';
+    setHissOn(hissWant);
+    const tvg = ctx.createGain();
+    tvg.gain.value = hissWant ? 1 : 0;
 
     /* the music: (2026-12-16, the user) by default the backtrack, low: the track of an Instagram reel the user gave
        (BACKTRACK), played as it is (not through the set's speaker), at BACKTRACK_LEVEL; ?music=<key> for one of
@@ -111,7 +119,7 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       const at = hit - HIT, skip = Math.min(HIT, Math.max(0, now + 0.02 - at));
       const s = ctx.createBufferSource(), g = ctx.createGain();
       s.buffer = buf.on; g.gain.value = LEVEL.on;
-      s.connect(g); g.connect(master);
+      s.connect(g); g.connect(tvg);
       s.start(Math.max(now + 0.02, at + skip), skip);
       // the bed under the loader's hiss, coming in as that fades
       window.setTimeout(() => alive && bed(), Math.max(0, (hit - now + 0.7) * 1000));
@@ -142,7 +150,7 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(level, t + len * 0.35);
       g.gain.linearRampToValueAtTime(0.0001, t + len);
-      s.connect(f); f.connect(g); g.connect(master);
+      s.connect(f); f.connect(g); g.connect(tvg);
       s.start(t, Math.random() * Math.max(0, buf.bed.duration - len - 0.1));
       s.stop(t + len + 0.02);
     };
@@ -150,6 +158,7 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
     // the set's own sound (the bed and the music), faded out while it is switched off
     const set = ctx.createGain();
     set.connect(master);
+    tvg.connect(set);
 
     // the music: through the set's small speaker
     const mg = ctx.createGain(); mg.gain.value = backtrack ? BACKTRACK_LEVEL : LEVEL.music;
@@ -220,7 +229,7 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       hush();
       watch.observe(root, { attributes: true, attributeFilter: ['data-tv-calm', 'data-cd12-open'] });
       // (2026-12-16, the user: no swell of the hiss between the page's two kinds any more; Cd12Calm no longer asks)
-      s.connect(g); g.connect(quiet); quiet.connect(set);
+      s.connect(g); g.connect(quiet); quiet.connect(tvg);
       s.start(t, Math.random() * 5);
       /* its loudness for the tube's texture (hiss.ts, Cd5Tv): an analyser on the bed as recorded (before
          its fade), each read against a slow average of itself; only while it is heard */
@@ -230,7 +239,7 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       const data = new Float32Array(an.fftSize);
       let avg = 0;
       hiss.read = () => {
-        if (!live() || 'tvOff' in root.dataset) return NaN;
+        if (!live() || !hissWant || 'tvOff' in root.dataset) return NaN;
         an.getFloatTimeDomainData(data);
         let e = 0;
         for (let i = 0; i < data.length; i++) e += data[i] * data[i];
@@ -451,7 +460,7 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       // the toggle's own click is the toggle's (else this turns it on and the click straight off)
       if (!want || (ev.target as Element | null)?.closest?.('.tv-sound-btn')) return;
       // the set's switch as the first click: no power click over its glitch, the set's sound only
-      if (!started && (ev.target as Element | null)?.closest?.('.tv-switch')) {
+      if (!started && (ev.target as Element | null)?.closest?.('.tv-switch:not(.tv-hiss-btn)')) {
         started = true;
         ctx.resume().then(() => { if (alive) { setOn(true); if ('tvUp' in root.dataset) bed(); } });
         return;
@@ -490,6 +499,15 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
           });
         } else setOn(false);
       },
+      toggleHiss: () => {
+        hissWant = !hissWant;
+        localStorage.setItem(HISS_KEY, hissWant ? 'on' : 'off');
+        setHissOn(hissWant);
+        const now = ctx.currentTime;
+        tvg.gain.cancelScheduledValues(now);
+        tvg.gain.setValueAtTime(tvg.gain.value, now);
+        tvg.gain.linearRampToValueAtTime(hissWant ? 1 : 0, now + 0.4);
+      },
     };
 
     return () => {
@@ -511,9 +529,9 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
     };
   }, []);
 
-  return (
-    /* /exp/cd-12 (2026-12-15, the user): a button as the set's power button (Cd5Switch, cd5.css .tv-switch), just
-       left of it, in place of the words at the top right: a speaker, its waves while on, crossed out while off */
+  return (<>
+    {/* /exp/cd-12 (2026-12-15, the user): a button as the set's power button (Cd5Switch, cd5.css .tv-switch), just
+       left of it, in place of the words at the top right: a speaker, its waves while on, crossed out while off */}
     <button type="button" className="tv-switch tv-sound-btn" aria-label="Sound" title={on ? 'Sound on' : 'Sound off'} aria-pressed={on} onClick={() => api.current?.toggle()}>
       <span className="tv-switch-cap">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -522,5 +540,14 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
         </svg>
       </span>
     </button>
-  );
+    {/* (2026-12-17, the user) the set's hiss, its own button just left of the sound's: a static wave, crossed out while off */}
+    <button type="button" className="tv-switch tv-hiss-btn" aria-label="TV hiss" title={hissOn ? 'TV hiss on' : 'TV hiss off'} aria-pressed={hissOn} onClick={() => api.current?.toggleHiss()}>
+      <span className="tv-switch-cap">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 12h2l1.5-4 2 8 2-10 2 12 2-9 2 6 1.5-3H21" />
+          {!hissOn && <path d="M5 19L19 5" />}
+        </svg>
+      </span>
+    </button>
+  </>);
 }
