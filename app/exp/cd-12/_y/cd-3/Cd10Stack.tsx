@@ -457,7 +457,8 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         const a = ARROWS[i], [x0, y0] = cell(a), [x1, y1] = cell(a + 1);
         // along the row, either way, or down at its end
         const turn = Math.abs(y1 - y0) > 1 ? 90 : x1 < x0 ? 180 : 0;
-        n.style.width = `${(b1.gap * K * 0.32).toFixed(1)}px`;
+        const aw = b1.gap * K * 0.32;
+        n.style.width = `${aw.toFixed(1)}px`; n.style.height = `${(aw * 0.6).toFixed(1)}px`; // (its head in proportion)
         n.style.transform = `translate(-50%, -50%) translate3d(${((x0 + x1) / 2).toFixed(1)}px, ${((y0 + y1) / 2).toFixed(1)}px, 0) rotate(${turn}deg)`;
         const o = clamp((z - 0.9 - i * 0.004) / 0.05) * (1 - clamp(m * 4));
         show(n, o);
@@ -588,7 +589,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         ))}
         <i className="cd10-frame" aria-hidden="true"><span>Months 1–2</span></i>
         <i className="cd10-frame2" aria-hidden="true"><span>02 Months</span><span>24 Months</span></i>
-        {ARROWS.map((a) => <svg key={a} className="cd12-arw" viewBox="0 0 40 12" preserveAspectRatio="none" aria-hidden="true"><path d="M1 6H38M32 1.5L38.5 6L32 10.5" pathLength={1} /></svg>)}
+        {ARROWS.map((a) => <svg key={a} className="cd12-arw" viewBox="0 0 20 12" aria-hidden="true"><path d="M1 6H18.5M14 2.5L18.5 6L14 9.5" pathLength={1} /></svg>)}
         {before.map((b, k) => <div key={k} className="cd10-first" aria-hidden="true">{b}</div>)}
         <div className="cd10-first" aria-hidden="true">{launch}<p className="cd12-band" aria-hidden="true">The Wispr Flow <span>launch</span></p></div>
         <div className="cd10-words">{words}</div>
