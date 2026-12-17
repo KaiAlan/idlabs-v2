@@ -42,11 +42,24 @@ const STRAYS: [number, number, number, number, number, 0 | 1, string][] = [
 /* (2026-12-17, the user: the small frames looked bad) the strays now the boards' own size, all 24 on one grid inside the
    frame: 6 by 4 (4 by 6 on phones), boards and strays alternating as a checkerboard, in reading order */
 const CELLS = 24;
-const cellsOf = (cols: number) => {
-  const boards: number[] = [], strays: number[] = [];
-  for (let i = 0; i < CELLS; i++) ((Math.floor(i / cols) + (i % cols)) % 2 === 0 ? boards : strays).push(i);
-  // each stray slides out from behind the board beside it
-  const from = strays.map((i) => boards.indexOf(i % cols > 0 ? i - 1 : i + 1));
+/* (2026-12-17, the user: the grid read as random; it must tell the work from the start of the process to the end)
+   the 24 in reading order: boards (b, as the deck deals them) and stills (s, STRAYS) by when they happen.
+   Meeting the founder, the call, back to the drawing board, ideas in the room, 400 cut, inspiration at 2am;
+   moodboard, sketch, storyboard, the rig, on set, behind the scenes; the edit, the ads, the launch; then the
+   launches out in the world */
+const ORDER = [
+  'b0', 'b5', 'b1', 'b4', 'b3', 'b6',
+  'b2', 's4', 'b7', 's0', 'b8', 's6',
+  's9', 'b10', 'b9', 'b11', 's1', 's2',
+  's3', 's5', 's7', 's10', 's11', 's8',
+];
+const cellsOf = () => {
+  const boards = Array.from({ length: 12 }, (_, k) => ORDER.indexOf(`b${k}`)), strays = Array.from({ length: 12 }, (_, k) => ORDER.indexOf(`s${k}`));
+  // each still slides out from behind the nearest board before it in the order (or after, at the start)
+  const from = strays.map((i) => {
+    for (let d = 1; d < CELLS; d++) for (const t of [i - d, i + d]) if (ORDER[t]?.[0] === 'b') return Number(ORDER[t].slice(1));
+    return 0;
+  });
   return { boards, strays, from };
 };
 // along the curve (0 to 6, the boards' places): where the line leaves the first board, the launches, the turn
@@ -378,7 +391,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       const stand = b1?.reel ? mix(b1.top + b1.h / 2, b1.reel.y, smooth(clamp(q2 / 0.35))) : 0;
       const [bx, by] = b1?.reel ? [0, stand - gone12 * tall] : b1 ? [b1.slot(0)[0] * along, mix(b1.top + b1.h / 2, b1.slot(0)[1], along)] : [0, 0];
       const size = b1 ? (b1.tw / cw) * K : (ring.w * W) / cw;
-      const cells = b1 ? cellsOf(b1.cols) : null;
+      const cells = b1 ? cellsOf() : null;
       const cell = (i: number): [number, number] => {
         const c = i % b1!.cols, r = Math.floor(i / b1!.cols), rows = CELLS / b1!.cols;
         return [bx + (c - (b1!.cols - 1) / 2) * (b1!.tw + b1!.gap) * K, by + (r - (rows - 1) / 2) * (b1!.th + b1!.gap) * K - cy];
