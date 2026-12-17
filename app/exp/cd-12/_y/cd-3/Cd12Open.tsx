@@ -44,7 +44,7 @@ const SHUTTER = '/assets/cd12/zoom-whoosh.m4a', SHUTTER_VOL = 1;
    the click sped up 1.7x (its pitch kept), at CLICK_AT in the sound; the box's blink (data-snap, cd12-open.css, 0.25s)
    started so it is shut on it */
 const CLICK_AT = 1253, SNAP_SHUT = 110;
-const CHEER = '/assets/cd12/cheer.m4a', CHEER_AT = 7.4, CHEER_VOL = 0.55, CHEER_REST = 0.6, FILM_OUT = 8.05, TAIL = 350; // (CHEER_VOL: 2026-12-16, the user: the applause too much, turned down)
+const CHEER = '/assets/cd12/cheer.m4a', CHEER_AT = 7.4, CHEER_VOL = 0.55, CHEER_REST = 0.6, FILM_OUT = 8.05, TAIL = 350, CHEER_IN = 3000; // (CHEER_IN: 2026-12-17, the user: the applause came in too suddenly; faded in over 3s) // (CHEER_VOL: 2026-12-16, the user: the applause too much, turned down)
 
 /* The 'aha' as a note (2026-12-16, the user, the glitch's 'aha' not liked; the default now, the glitch's at
    ?open=glitch): no glitch, all smooth. The film, at its own size (no drift), stops at STOP, the frame where
@@ -152,12 +152,12 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     // visitor's first click would sit suspended)
     const cheerBytes = fetch(CHEER).then((r) => r.arrayBuffer()).catch(() => null);
     let actx: AudioContext | null = null, cbuf: AudioBuffer | null = null, csrc: AudioBufferSourceNode | null = null, cgain: GainNode | null = null;
-    let cheerOn = false, cheerLevel = -1, decoding = false;
+    let cheerOn = false, cheerLevel = -1, decoding = false, cheerT0 = 0;
     const cheerStart = () => {
       if (csrc || !actx || !cbuf) return;
       cgain = actx.createGain(); cgain.gain.value = 0; cgain.connect(actx.destination);
       csrc = actx.createBufferSource(); csrc.buffer = cbuf; csrc.loop = true; csrc.loopStart = 0.03; csrc.loopEnd = cbuf.duration - 0.03;
-      csrc.connect(cgain); csrc.start(); cheerLevel = -1;
+      csrc.connect(cgain); csrc.start(); cheerLevel = -1; cheerT0 = performance.now();
     };
     const cheerStop = () => {
       cheerOn = false;
@@ -175,7 +175,8 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       if (!cgain || !actx) return;
       // (ducked to a third round the shutter's click, so it is heard)
       const nowT = performance.now(), duck = clickAt && nowT > clickAt - 200 && nowT < clickAt + 500 ? 0.33 : 1;
-      const lv = heardNow ? CHEER_VOL * op * duck * (restAt && nowT > restAt ? CHEER_REST : 1) : 0;
+      const u = Math.min(1, (nowT - cheerT0) / CHEER_IN), fadeIn = u * u; // (slow at first, as a crowd joins in)
+      const lv = heardNow ? CHEER_VOL * op * duck * fadeIn * (restAt && nowT > restAt ? CHEER_REST : 1) : 0;
       if (Math.abs(lv - cheerLevel) > 0.01) { cheerLevel = lv; cgain.gain.setTargetAtTime(lv, actx.currentTime, lv > 0 ? 0.25 : 0.12); }
     };
     const soundOn = () => !!document.querySelector('.tv-sound-btn[aria-pressed="true"]') && !html.hasAttribute('data-tv-off');
