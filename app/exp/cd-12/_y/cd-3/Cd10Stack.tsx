@@ -58,8 +58,9 @@ const PEEK_AT: [number, number, number, number, number, number][] = [
   [-0.16, -6, 0.2, 5, 0.5, 0.44], [0.18, 4, -0.14, -7, 0.44, 0.52], [-0.05, -3, 0.12, 8, 0.54, 0.42], [0.2, -8, -0.18, 3, 0.42, 0.5],
   [-0.2, 5, 0.06, -4, 0.48, 0.46], [0.08, -5, -0.2, 6, 0.52, 0.44], [-0.12, 7, 0.18, -3, 0.44, 0.5], [0.16, -4, -0.08, 5, 0.5, 0.46],
 ];
-type Peek = 'behind' | 'apart';
-const PEEK_WAYS: [Peek, string][] = [['apart', 'Apart'], ['behind', 'Behind']];
+type Peek = 'behind' | 'apart' | 'shown';
+// (2026-12-18, the user) a third: apart, out whenever the card rests in front, no hover
+const PEEK_WAYS: [Peek, string][] = [['apart', 'Apart'], ['behind', 'Behind'], ['shown', 'No hover']];
 // the tabs while the deck is pinned and its cards still one on another (not yet dealt)
 const decked = (r: DOMRect, vh: number) => r.top <= 1 && r.bottom >= vh - 1 && !!document.querySelector('.cd10-card[data-now]') && !document.querySelector('.cd10[data-laid]');
 const ARROWS = Array.from({ length: CELLS - 1 }, (_, k) => k);
@@ -143,7 +144,11 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
   const root = useRef<HTMLElement>(null);
   // the candid shots: apart, wholly beside the card (the default, 2026-12-17, the user), or tucked behind its edge (?peek=…, the tabs at the bottom)
   const [peek, pickPeek] = useOption<Peek>('peek', PEEK_WAYS, 'apart');
-  useEffect(() => { root.current?.toggleAttribute('data-peek-apart', peek === 'apart'); }, [peek]);
+  useEffect(() => {
+    root.current?.toggleAttribute('data-peek-apart', peek !== 'behind');
+    root.current?.toggleAttribute('data-peek-shown', peek === 'shown');
+    window.dispatchEvent(new Event('scroll'));
+  }, [peek]);
   const hiss = useRef<HTMLCanvasElement>(null);
   const mode = useRef<End>(ending);
 
@@ -450,7 +455,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
           if (front && c.peek.style.transform !== c.node.style.transform) c.peek.style.transform = c.node.style.transform;
           const vis = front ? 'visible' : 'hidden';
           if (c.peek.style.visibility !== vis) c.peek.style.visibility = vis;
-          const out = c.hover && z === 0 && Math.abs(d) < 0.04;
+          const out = (c.hover || el.hasAttribute('data-peek-shown')) && z === 0 && Math.abs(d) < 0.04;
           if (out !== c.peek.hasAttribute('data-out')) c.peek.toggleAttribute('data-out', out);
         }
         c.veil.style.opacity = veil.toFixed(3);
