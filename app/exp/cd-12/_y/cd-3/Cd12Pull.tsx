@@ -33,7 +33,9 @@ const PEEK: Record<Pull, number> = { dome: 1, tape: 0.62, cd: 0.15, vinyl: 0.15,
 
 type Spring = { k: number; c: number };
 const spring = (ratio: number, response: number): Spring => { const w = (2 * Math.PI) / response; return { k: w * w, c: 2 * ratio * w }; };
-const DRAG = spring(0.92, 0.34), THROW = spring(0.8, 1.2), ENTER = spring(1, 0.5);
+/* (2026-12-18, the user: the pull not feeling good) held, it is under the finger at once (DRAG all but rigid); let go,
+   it flies on a quicker, livelier spring */
+const DRAG = spring(1, 0.06), THROW = spring(0.82, 0.62), ENTER = spring(1, 0.5);
 const SLOP = 10;
 /* (2026-12-18, the user: the small disc kept, taken to the bottom right corner, over the set's three buttons there, and
    named Join, a hand's arrow beside it, "click to join") its size and where it sits: its middle over the buttons' (they
@@ -56,18 +58,19 @@ const atEnd = (r: DOMRect, vh: number) => r.top < vh && r.bottom > vh * 0.5;
 function Handle({ kind }: { kind: Pull }) {
   if (kind === 'dome') return (
     <span className="cd12-h cd12-h-dome" aria-hidden="true">
-      {/* (2026-12-18, the user: Apple's liquid glass) the lens's bend: the page behind pushed out toward the rim, still in the
-         middle (a displacement map: red across, green down, a neutral grey disc blurred over the middle) */}
+      {/* (2026-12-18, the user: Apple's liquid glass; then: not real yet) the lens's bend: still in the middle, and toward the
+         rim the page behind taken from further in, so it is magnified and curls round the edge as through thick glass (a
+         displacement map: red across and green down, falling toward the far side; a neutral grey disc over the middle) */}
       <svg className="cd12-lg-defs" width="0" height="0" aria-hidden="true">
         <filter id="cd12-lg" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
           <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"
-            href={`data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><defs><linearGradient id="r"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#f00"/></linearGradient><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#0f0"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="9"/></filter></defs><rect width="100" height="100" fill="url(#r)"/><rect width="100" height="100" fill="url(#g)" style="mix-blend-mode:screen"/><circle cx="50" cy="50" r="34" fill="#808000" filter="url(#b)"/></svg>')}`} />
+            href={`data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><defs><linearGradient id="r"><stop offset="0" stop-color="#f00"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#0f0"/><stop offset="1" stop-color="#000"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="13"/></filter></defs><rect width="100" height="100" fill="url(#r)"/><rect width="100" height="100" fill="url(#g)" style="mix-blend-mode:screen"/><circle cx="50" cy="50" r="33" fill="#808000" filter="url(#b)"/></svg>')}`} />
           {/* (the user: colour split, as liquid glass has) each channel bent a little more than the last, red least, blue most, and laid back together */}
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="0.1" xChannelSelector="R" yChannelSelector="G" result="dr" />
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="0.12" xChannelSelector="R" yChannelSelector="G" result="dr" />
           <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="0.12" xChannelSelector="R" yChannelSelector="G" result="dg" />
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="0.128" xChannelSelector="R" yChannelSelector="G" result="dg" />
           <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="0.15" xChannelSelector="R" yChannelSelector="G" result="db" />
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="0.138" xChannelSelector="R" yChannelSelector="G" result="db" />
           <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
           <feBlend in="r" in2="g" mode="screen" result="rg" />
           <feBlend in="rg" in2="b" mode="screen" />
@@ -355,7 +358,8 @@ export default function Cd12Pull({ href }: { href: string }) {
     const toCorner = () => {
       const d = el.querySelector<HTMLElement>('.cd12-h');
       // (the dome's glass is a whole circle hanging under its box: its full height counted, or it sat over the buttons)
-      const tall = d ? Math.max(d.offsetHeight, ...[...d.children].map((c) => (c as HTMLElement).offsetTop + (c as HTMLElement).offsetHeight || 0)) : CORNER;
+      // (the dome's glass shrinks within an unscaled box: its whole circle is the box's width)
+      const tall = d?.classList.contains('cd12-h-dome') ? d.offsetWidth : d ? Math.max(d.offsetHeight, ...[...d.children].map((c) => (c as HTMLElement).offsetTop + (c as HTMLElement).offsetHeight || 0)) : CORNER;
       const k = d ? Math.min(1, CORNER / Math.max(d.offsetWidth, tall)) : 1;
       el.style.setProperty('--cscale', k.toFixed(4));
       el.dataset.corner = '';
@@ -422,7 +426,7 @@ export default function Cd12Pull({ href }: { href: string }) {
     const toPeek = () => { measure(); setState('peek'); delete el.dataset.corner; hs = THROW; fs = THROW; hT = peek(); hxT = 0; fT = 0; go(); };
     // let go past the middle (or tapped): the page all black, the handle settling down to the foot as Join; the credits
     // rolling in from the foot (Cd12Credits `from="foot"`) as it lands
-    const present = () => { measure(); setState('open'); hs = THROW; fs = DRAG; hT = dock(); fT = 1; toCorner(); go(); };
+    const present = () => { measure(); setState('open'); hs = THROW; fs = ENTER; hT = dock(); fT = 1; toCorner(); go(); };
     api.current = {
       present, moved: () => wasMoved,
       // (a tab switched: the new handle's or button's height)

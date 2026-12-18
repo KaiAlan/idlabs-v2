@@ -36,7 +36,7 @@
    after wabi's orb: a thin rim of light that is brightest along its crown and fades down its sides, a frosted body
    (the page blurred through it), a soft light pooled under its crown, a faint halo; no drawn highlight. "Pull up"
    in the page's sans, the chevron over it. It swells a little as it is pulled */
-.cd12-h-dome { --d: clamp(210px, 17vw, 280px); width: var(--d); height: calc(var(--d) * 0.6); display: grid; justify-items: center; align-content: start; gap: 9px; padding-top: calc(var(--d) * 0.15); box-sizing: border-box; }
+.cd12-h-dome { --d: clamp(320px, 26vw, 460px); /* (2026-12-18, the user: bigger, as the CD's) */ width: var(--d); height: calc(var(--d) * 0.6); display: grid; justify-items: center; align-content: start; gap: 9px; padding-top: calc(var(--d) * 0.15); box-sizing: border-box; }
 /* (2026-12-18, the user: Apple's liquid glass) the page behind seen through it bent toward the rim (#cd12-lg, Chromium;
    elsewhere just the blur), a touch brighter and more saturated; a hair of light round the rim, strongest where the light
    falls (top left) and where it comes out again (bottom right); a soft glow within; a sheen across its crown */
@@ -45,8 +45,10 @@
   position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); border-radius: 50%;
   background: radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015) 60%), rgb(255 255 255 / 0.02);
   -webkit-backdrop-filter: blur(2px) saturate(1.7) brightness(1.12); backdrop-filter: blur(2px) saturate(1.7) brightness(1.12);
-  -webkit-backdrop-filter: url(#cd12-lg) blur(1.5px) saturate(1.7) brightness(1.12); backdrop-filter: url(#cd12-lg) blur(1.5px) saturate(1.7) brightness(1.12);
-  box-shadow: inset 0 1px 1.5px rgb(255 255 255 / 0.45), inset 0 0 calc(var(--d) * 0.08) rgb(255 255 255 / 0.07), inset 0 calc(var(--d) * -0.04) calc(var(--d) * 0.1) rgb(255 255 255 / 0.04);
+  /* (2026-12-18, the user: not real liquid glass) clear, not frosted: the bend does the work */
+  -webkit-backdrop-filter: url(#cd12-lg) blur(0.4px) saturate(1.5) brightness(1.1); backdrop-filter: url(#cd12-lg) blur(0.4px) saturate(1.5) brightness(1.1);
+  /* its thickness: light caught along the top inside edge, the far side darker, a soft light gathered at the foot inside */
+  box-shadow: inset 0 2px 1px rgb(255 255 255 / 0.55), inset 0 calc(var(--d) * 0.02) calc(var(--d) * 0.05) rgb(255 255 255 / 0.12), inset 0 calc(var(--d) * -0.06) calc(var(--d) * 0.12) rgb(0 0 0 / 0.28), inset 0 calc(var(--d) * -0.015) calc(var(--d) * 0.03) rgb(255 255 255 / 0.18), 0 calc(var(--d) * 0.03) calc(var(--d) * 0.08) rgb(0 0 0 / 0.35);
 }
 /* the rim: a 1.5px ring of light, bright at the top left and the bottom right, faint between */
 .cd12-h-dome-glass::before {
@@ -57,8 +59,9 @@
 /* the sheen: a soft band of light across its crown, brighter toward the top left */
 /* (the user: it showed outside the dome at its top left) drawn within the dome's own circle, no blur spilling past it */
 .cd12-h-dome-sheen { position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); border-radius: 50%; overflow: hidden; pointer-events: none;
-  background: radial-gradient(36% 11% at 42% 7%, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.04) 60%, transparent 100%); }
-.cd12-h-dome .cd12-h-say { position: relative; flex-direction: column; gap: 9px; font: 400 clamp(15px, 1.1vw, 18px)/1 var(--sans); letter-spacing: -0.01em; text-transform: none; color: #f6f6f3; text-shadow: 0 1px 8px rgb(0 0 0 / 0.35); }
+  /* a specular streak along the crown, and its smaller twin low on the far side, as a glass ball's */
+  background: radial-gradient(30% 7% at 40% 6%, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.08) 60%, transparent 100%), radial-gradient(18% 5% at 66% 93%, rgb(255 255 255 / 0.22), transparent 100%); }
+.cd12-h-dome .cd12-h-say { position: relative; flex-direction: column; gap: 9px; font: 400 clamp(18px, 1.45vw, 25px)/1 var(--sans); letter-spacing: -0.01em; text-transform: none; color: #f6f6f3; text-shadow: 0 1px 8px rgb(0 0 0 / 0.35); }
 .cd12-h-dome .cd12-h-say svg { width: 13px; height: 8px; }
 .cd12-pull-btn:hover .cd12-h-dome-glass { background: radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.025) 60%), rgb(255 255 255 / 0.03); }
 
@@ -218,3 +221,13 @@ html:not([data-theme]) :is(.opt-tabs[aria-label='End options'], .opt-tabs-open[a
 
 /* (2026-12-18, the user) the reel turning with the film let out, not on its own, once it is being pulled or is in the corner */
 .cd12-pull:is([data-dragging], [data-corner], [data-rolling]) .cd12-reel-spin { animation: none; rotate: var(--reel-turn, 0deg); }
+
+/* (2026-12-18: the dome's glass mirrored the page past its edge when the dome was scaled: Chrome's backdrop url() filter
+   doesn't follow a transform) the dome never scaled: its glass circle itself made smaller instead (--gs: as it is
+   pulled, and to its corner size there), from the middle of its top, as the scale did */
+.cd12-pull .cd12-h.cd12-h-dome { scale: none !important; --gs: calc(1 - var(--pull, 0) * 0.5); padding-top: calc(var(--d) * var(--gs) * 0.15); }
+.cd12-pull[data-corner] .cd12-h.cd12-h-dome { --gs: var(--cscale, 0.3); }
+.cd12-h-dome :is(.cd12-h-dome-glass, .cd12-h-dome-sheen) { width: calc(var(--d) * var(--gs, 1)); height: calc(var(--d) * var(--gs, 1)); left: calc(var(--d) * (1 - var(--gs, 1)) / 2); }
+.cd12-pull[data-corner] .cd12-h-dome :is(.cd12-h-dome-glass, .cd12-h-dome-sheen) { transition: width 0.95s cubic-bezier(0.05, 0.7, 0.1, 1), height 0.95s cubic-bezier(0.05, 0.7, 0.1, 1), left 0.95s cubic-bezier(0.05, 0.7, 0.1, 1); }
+.cd12-h-dome .cd12-h-say { font-size: calc(clamp(18px, 1.45vw, 25px) * max(0.62, var(--gs, 1))); }
+.cd12-pull[data-corner] .cd12-h-dome .cd12-h-say { font-size: 13px; }
