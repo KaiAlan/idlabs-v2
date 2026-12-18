@@ -5,7 +5,10 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { startStatic } from './cd9-static';
 import OptionTabs, { useOption } from '../../../../../components/flow/OptionTabs';
-import type { Launch } from './Cd9Timeline';
+/* (2026-12-18, the user: the two years' words as lines on the curve, coming one by one with the scroll, in place of
+   the launches: the founders' faces with the second, the products' logos with the third) a line on the curve; the
+   last, at the turn. m: its height on the curve (a log scale, as the launches' views were) */
+export type YearPoint = { text: string; m: number; faces?: string[]; logos?: [string, string][] };
 import './cd10-stack.css';
 
 /* /exp/cd-12 (2026-12-15, the user): cd-11 with cd-10's growth ending (the other three kept in the code, unused:
@@ -137,11 +140,14 @@ const ONE = 0.52, NEXT0 = 0.1, NEXT = 0.44 /* from the first to the last */, EAC
 const DARK_IN = 0.55, DARK_OUT = 0.3;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+// (2026-12-18, the user: the third point more to the left, its words and logos clear of the axis) where each line's dot is, of the way to the turn
+const ALONG = [0.214, 0.5, 0.66];
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const smoother = (t: number) => t * t * t * (t * (6 * t - 15) + 10);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export default function Cd10Stack({ label, cards, before, words, launch, years, launches, end: ending = 'growth' }: { label: string; cards: Card[]; before: ReactNode[]; words: ReactNode; launch: ReactNode; years: ReactNode; launches: Launch[]; end?: End }) {
+export default function Cd10Stack({ label, cards, before, words, launch, years, points, end: ending = 'growth' }: { label: string; cards: Card[]; before: ReactNode[]; words: ReactNode; launch: ReactNode; years: ReactNode; points: YearPoint[]; end?: End }) {
+  const launches = points.slice(0, -1), turn = points[points.length - 1];
   const root = useRef<HTMLElement>(null);
   // the candid shots: apart, wholly beside the card (the default, 2026-12-17, the user), or tucked behind its edge (?peek=…, the tabs at the bottom)
   const [peek, pickPeek] = useOption<Peek>('peek', PEEK_WAYS, 'apart');
@@ -193,7 +199,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       const L = launches.length, amp = small ? H * 0.028 : H * 0.062;
       const u0 = (bw / 2 + (small ? 4 : 10)) / step, lead = u0 + (small ? 0.12 : 0.3);
       const at = (u: number, o: number): [number, number] => { const [x, y] = way(u); return [x, y + o * amp]; };
-      const marks = [{ u: lead, o: 0 }, ...launches.map((_, i) => ({ u: lead + ((C_TURN - lead) * (i + 0.75)) / (L + 0.5), o: (i % 2 ? 1 : -1) * deep[i] })), { u: C_TURN, o: 0 }];
+      const marks = [{ u: lead, o: 0 }, ...launches.map((_, i) => ({ u: lead + (C_TURN - lead) * (ALONG[i] ?? (i + 0.75) / (L + 0.5)), o: (i % 2 ? 1 : -1) * deep[i] })), { u: C_TURN, o: 0 }];
       const pts = [{ u: u0, o: 0 }, { u: (u0 + lead) / 2, o: 0 }, marks[0]];
       for (let i = 0; i < marks.length - 1; i++) {
         const p = marks[i], n = marks[i + 1];
@@ -214,7 +220,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       cats = cpts.map(([x], i) => {
         while (s < clen && cline.getPointAtLength(s).x < x - 0.5) s += 2;
         // (the last launch's to the left of it, off the steep climb after it)
-        stops[i].dataset.side = where[i].o > 0 ? 'down' : i >= where.length - 2 ? 'end' : 'up';
+        stops[i].dataset.side = i === where.length - 1 ? 'end' : i === where.length - 2 ? 'below' : 'left'; // (then, the user: the third, 'Launching products…', below the arc, left-aligned) // (2026-12-18, the user: overlapping, too much empty space: every line up and left of its dot, in the open space over the curve)
         const d = drops[i], y = cpts[i][1];
         for (const [k, v] of [['x1', x], ['x2', x], ['y1', y + 7], ['y2', base - 4]] as const) d.setAttribute(k, v.toFixed(1));
         return Math.min(s, clen) / clen;
@@ -780,9 +786,14 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
           {Array.from({ length: launches.length + 1 }, (_, i) => <line key={i} className="cd12-climb-drop" />)}
           <path className="cd12-climb-line" />
         </g></svg>
-        <ol className="cd12-climb-stops" aria-label="Launches over the two years">
-          {launches.map((l) => <li key={l.name} className="cd12-climb-stop"><i /><p><b>{l.views}</b> {l.name}<span>{l.what}</span></p></li>)}
-          <li className="cd12-climb-stop is-turn"><i /><p><b>02</b> Years<span>[Billions of views, $2B+ in revenue]</span></p></li>
+        <ol className="cd12-climb-stops" aria-label="The two years">
+          {launches.map((l) => (
+            <li key={l.text} className="cd12-climb-stop is-line"><i /><p>{l.text}
+              {l.faces && <span className="cd12-faces">{l.faces.map((src) => <img key={src} src={src} alt="" loading="lazy" draggable={false} />)}</span>}
+              {l.logos && <span className="cd12-logos">{l.logos.map(([src, name]) => <img key={src} src={src} alt={name} loading="lazy" draggable={false} />)}</span>}
+            </p></li>
+          ))}
+          <li className="cd12-climb-stop is-line is-turn"><i /><p>{turn.text}</p></li>
         </ol>
         <i className="cd10-fade" aria-hidden="true" />
         <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><filter id="cd10-smear" x="0" y="-10%" width="100%" height="120%"><feGaussianBlur stdDeviation="0 0" /></filter></svg>

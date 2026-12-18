@@ -302,3 +302,45 @@ html:not([data-theme]) :is(.opt-tabs[aria-label='Shot options'], .opt-tabs-open[
 html:not([data-theme]) :is(.opt-tabs[aria-label='Shot options'], .opt-tabs-open[aria-label='Open Shot options'])[data-on] { opacity: 1; visibility: visible; pointer-events: auto; }
 .opt-tabs[aria-label='Shot options'] { width: max-content; }
 .opt-tabs-open[aria-label='Open Shot options'] { right: 84px; }
+
+/* (2026-12-18, the user) the two years' words as lines on the curve, one by one as the line reaches each (in place of
+   the launches' micro labels). Then (the user: overlapping, too much space, not fitting the scene): one rule for all,
+   each up and left of its dot, in the open space over the curve, right-aligned to it, so none crosses the curve or
+   another; the page's serif, as the scene's other words, bigger; the turn's line, the last, in its orange, ending at
+   its dot. The founders' faces, a row of small overlapping rounds; the products' logos, in white, two rows of three */
+.cd12-climb-stop.is-line p {
+  max-width: clamp(220px, 20vw, 380px); font: 400 clamp(15px, 1.45vw, 27px)/1.18 var(--cd-serif); letter-spacing: -0.015em;
+  text-transform: none; color: #f2f2ee; text-wrap: balance; text-align: right;
+}
+.cd12-climb-stop.is-line[data-side='left'] p { bottom: 16px; left: auto; right: 16px; }
+.cd12-climb-stop.is-line[data-side='end'] p { bottom: 16px; left: auto; right: -4px; max-width: clamp(200px, 17vw, 330px); }
+.cd12-climb-stop.is-turn.is-line p { color: #f0883a; }
+.cd12-climb-stop.is-line p :is(.cd12-faces, .cd12-logos) { display: flex; justify-content: flex-end; color: inherit; }
+.cd12-faces { margin-top: 0.5em; padding-left: 6px; }
+.cd12-faces img { width: 1.7em; height: 1.7em; margin-left: -0.3em; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px #0b0b0b; opacity: 0; scale: 0.6; transition: opacity 0.4s, scale 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.cd12-logos { display: grid !important; grid-template-columns: repeat(3, auto); justify-content: end; justify-items: end; align-items: center; gap: 0.45em 1em; margin-top: 0.6em; }
+.cd12-logos img { height: 0.72em; width: auto; filter: brightness(0) invert(1); opacity: 0; transition: opacity 0.5s; }
+/* (one after another once the line is up) */
+.cd12-climb-stop[data-on] .cd12-faces img { opacity: 1; scale: 1; }
+.cd12-climb-stop[data-on] .cd12-logos img { opacity: 0.8; }
+.cd12-climb-stop[data-on] :is(.cd12-faces, .cd12-logos) img:nth-child(1) { transition-delay: 0.25s; }
+.cd12-climb-stop[data-on] :is(.cd12-faces, .cd12-logos) img:nth-child(2) { transition-delay: 0.32s; }
+.cd12-climb-stop[data-on] :is(.cd12-faces, .cd12-logos) img:nth-child(3) { transition-delay: 0.39s; }
+.cd12-climb-stop[data-on] :is(.cd12-faces, .cd12-logos) img:nth-child(4) { transition-delay: 0.46s; }
+.cd12-climb-stop[data-on] :is(.cd12-faces, .cd12-logos) img:nth-child(5) { transition-delay: 0.53s; }
+.cd12-climb-stop[data-on] :is(.cd12-faces, .cd12-logos) img:nth-child(6) { transition-delay: 0.6s; }
+@media (max-width: 760px) {
+  .cd12-climb-stop.is-line p, .cd12-climb-stop.is-line[data-side='end'] p { max-width: 150px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .cd12-climb-stop :is(.cd12-faces, .cd12-logos) img { transition: none; } }
+/* (2026-12-18, the user: 'Launching products…' below the arc, left-aligned) the third under the curve, from just
+   right of its dot, where the space under the steep climb is clear; its logos a tight grid from its left */
+.cd12-climb-stop.is-line[data-side='below'] p { top: 18px; bottom: auto; left: 14px; right: auto; text-align: left; }
+.cd12-climb-stop.is-line[data-side='below'] p :is(.cd12-faces, .cd12-logos) { justify-content: start; justify-items: start; }
+.cd12-climb-stop.is-line .cd12-logos { grid-template-columns: repeat(3, max-content); gap: 0.55em 1.2em; }
+/* (the logos' grid too wide at 1920: into the axis) smaller, closer: the three across about the line's own width */
+.cd12-climb-stop.is-line .cd12-logos { gap: 0.6em 0.9em; }
+.cd12-climb-stop.is-line .cd12-logos img { height: 0.56em; }
+/* (the user: the logos' spacing wrong: a grid sized its columns by the SVGs' own widths) a wrapping row, one even gap */
+.cd12-climb-stop.is-line .cd12-logos { display: flex !important; flex-wrap: wrap; align-items: center; gap: 0.6em 1em; max-width: 15em; }
+.cd12-climb-stop.is-line .cd12-logos img { height: 0.6em; width: auto; flex: none; }

@@ -16,7 +16,7 @@ import Cd3Gallery from './Cd3Gallery';
 import Cd3Beats from './Cd3Beats';
 import Cd9Strip from './Cd9Strip';
 import Cd9Meet from './Cd9Meet';
-import Cd10Stack, { Edit, OnSet, Room, Table, Wall } from './Cd10Stack';
+import Cd10Stack, { Edit, OnSet, Room, Table, Wall, type YearPoint } from './Cd10Stack';
 import { Aside, Mark } from './Cd10Notes';
 import Cd9Rejects from './Cd9Rejects';
 import Cd12Ideas from './Cd12Ideas';
@@ -182,6 +182,17 @@ const LAUNCHES = [
   { name: 'Pocket FM', what: 'Product launch', views: '40.3M+', m: 40.3 },
   { name: 'Akai', what: 'Launch', views: '2.0M+', m: 2 },
 ];
+/* (2026-12-18, the user: these four lines on the curve, one by one as you scroll, in place of the launches; the
+   founders' pictures with the second, the products' logos with the third) the client's words as written. The faces:
+   founders from our launch films (public/assets/cd12/founders, cut from public/assets/launches); the logos: the
+   launches' own (public/assets/clients) */
+const F = (n: string) => `/assets/cd12/founders/${n}.webp`, LG = (n: string) => `/assets/clients/${n}.svg`;
+const YEAR_POINTS: YearPoint[] = [
+  { text: 'In 2 years of working at identity labs', m: 1 },
+  { text: 'you will be working directly with the most ambitious founders', m: 4, faces: ['lovable', 'wispr', 'gamma', 'lindy', 'cartesia', 'triplewhale'].map(F) },
+  { text: 'Launching products that will shape this era', m: 16, logos: [[LG('lovable'), 'Lovable'], [LG('wispr'), 'Wispr Flow'], ['/assets/gamma.svg', 'Gamma'], [LG('matic'), 'Matic'], [LG('cartesia'), 'Cartesia'], [LG('pocketfm'), 'Pocket FM']] }, // (six: two even rows)
+  { text: 'and driving billions of views and $2B+ in revenue', m: 64 },
+];
 const YEARS = 'In 2 years of working at identity labs you will be working with the founders and the creatives teams, launching products that will shape this era, driving billions of views and $2B+ in revenue.';
 const SCENE1_LINE = 'Every launch begins with you and the founder going deep into the product';
 
@@ -313,9 +324,9 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
             ahead of the strip */}
         {stack ? (
         /* /exp/cd-10 (2026-12-12, the user): the same as a deck of cards, each section's line over its picture */
-        <Cd10Stack label="From the idea to the launch" words={MONTHS_LINE} before={earlier} launches={LAUNCHES}
+        <Cd10Stack label="From the idea to the launch" words={MONTHS_LINE} before={earlier} points={YEAR_POINTS}
           /* /exp/cd-12 (2026-12-15, the user): cd-10's growth ending, the two years' line up its curve (Cd10Stack) */
-          years={<p data-reveal="" style={d0(0, 14)}><T text={YEARS} /></p>}
+          years={null /* (2026-12-18, the user) the words on the curve now (YEAR_POINTS), not over it */}
           // eslint-disable-next-line @next/next/no-img-element
           launch={<img src="/assets/launches/hd/wispr-flow-feature-release.webp" alt="" loading="lazy" draggable={false} />}
           cards={[
