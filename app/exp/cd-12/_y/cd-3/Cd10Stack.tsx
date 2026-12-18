@@ -64,12 +64,16 @@ const PEEK_AT: [number, number, number, number, number, number][] = [
   [-0.16, -6, 0.2, 5, 0.5, 0.44], [0.18, 4, -0.14, -7, 0.44, 0.52], [-0.05, -3, 0.12, 8, 0.54, 0.42], [0.2, -8, -0.18, 3, 0.42, 0.5],
   [-0.2, 5, 0.06, -4, 0.48, 0.46], [0.08, -5, -0.2, 6, 0.52, 0.44], [-0.12, 7, 0.18, -3, 0.44, 0.5], [0.16, -4, -0.08, 5, 0.5, 0.46],
 ];
-type Peek = 'behind' | 'apart' | 'shown' | 'side';
+type Peek = 'behind' | 'apart' | 'shown' | 'side' | 'sideall';
 // (2026-12-18, the user) a third, 'None' (no hover): the shots already out, apart, whenever the card rests in front
-const PEEK_WAYS: [Peek, string][] = [['apart', 'Apart'], ['behind', 'Behind'], ['shown', 'None'], ['side', 'Side']];
+const PEEK_WAYS: [Peek, string][] = [['apart', 'Apart'], ['behind', 'Behind'], ['shown', 'None'], ['side', 'Side mix'], ['sideall', 'Side all']];
+/* (2026-12-18, the user) side all: every card with a shot beside it, so the deck never moves between the two; the
+   cards without shots in the other ways given one here only: the founder's call, him explaining at a laptop; the
+   2am idea, the desk from above, a phone on it; the Ads Library, on the phone at the screens */
+const SIDE_FILL: Record<number, string> = { 2: 'cd-10', 3: 'cd-11', 6: 'cd-16' };
 /* (2026-12-18, the user) side: the card a little smaller and to the left, one candid shot standing beside it on the
    right, as tall as the card (cd10-stack.css): of the card's size, and how far left (of its width) */
-const SIDE_K = 0.76, SIDE_X = 0.17;
+const SIDE_K = 0.88, SIDE_X = 0.195; // (2026-12-18, the user: the card taller, nearer its usual size)
 type NotesWay = 'screen' | 'beside';
 const NOTES_WAYS: [NotesWay, string][] = [['screen', 'On screen'], ['beside', 'Beside']];
 // the tabs while the deck is pinned and its cards still one on another (not yet dealt)
@@ -162,8 +166,9 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
   const [notes, pickNotes] = useOption<NotesWay>('notes', NOTES_WAYS, 'screen');
   useEffect(() => { root.current?.toggleAttribute('data-notes-beside', notes === 'beside'); }, [notes]);
   useEffect(() => {
-    root.current?.toggleAttribute('data-peek-apart', peek !== 'behind' && peek !== 'side');
-    root.current?.toggleAttribute('data-peek-side', peek === 'side');
+    root.current?.toggleAttribute('data-peek-apart', peek !== 'behind' && peek !== 'side' && peek !== 'sideall');
+    root.current?.toggleAttribute('data-peek-side', peek === 'side' || peek === 'sideall');
+    root.current?.toggleAttribute('data-peek-all', peek === 'sideall');
     window.dispatchEvent(new Event('scroll'));
     root.current?.toggleAttribute('data-peek-shown', peek === 'shown');
     window.dispatchEvent(new Event('scroll'));
@@ -184,9 +189,12 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
     const N = cards.length;
     const deck = q('.cd10-card').map((node) => ({
       node, peek: node.previousElementSibling?.classList.contains('cd12-peek') ? node.previousElementSibling as HTMLElement : null, hover: false,
+      fill: !!node.previousElementSibling?.hasAttribute('data-fill'), // (a shot for side all only)
       veil: node.querySelector<HTMLElement>('.cd10-veil')!, reject: node.querySelector<HTMLElement>('.cd9-r, .cd12-i'),
       film: node.querySelector<HTMLElement>('.cd9-h-film'), time: node.querySelector<HTMLElement>('.cd3-ph-time span'), reel: node.querySelector('video'), on: false,
     }));
+    // a card with a shot beside it: its own, or (side all) the one given it there
+    const shot = (c: (typeof deck)[number]) => !!c.peek && (!c.fill || el.hasAttribute('data-peek-all'));
     const arrows = q('.cd12-arw');
     const says = q('.cd10-say'), unders = q('.cd10-under'), firsts = q('.cd10-first'), panels = q('.cd10-panel');
     const last = el.querySelector<HTMLElement>('.cd10-words')!, after = el.querySelector<HTMLElement>('.cd10-years')!;
@@ -446,7 +454,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
 
       // the cards dealt so far: the one under them is the top of the deck then, at its full strength
       const gone = clamp((z - 0.14) / 0.065, 0, N - 1);
-      const pf = Math.min(N - 1, Math.max(0, Math.floor(P))), hs = (i: number) => (deck[Math.min(N - 1, i)].peek ? 1 : 0);
+      const pf = Math.min(N - 1, Math.max(0, Math.floor(P))), hs = (i: number) => (shot(deck[Math.min(N - 1, i)]) ? 1 : 0);
       const sideAmt = el.hasAttribute('data-peek-side') ? mix(hs(pf), hs(pf + 1), smooth(clamp(P - pf))) : 0;
       deck.forEach((c, k) => {
         const d = z > 0 ? Math.min(0, k - (P - gone)) : k - P;
@@ -474,16 +482,24 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         // gone up into their places, the cards no longer lie on one another: the dealt ones over the deck
         c.node.style.visibility = o > 0 && d <= 1 ? 'visible' : 'hidden';
         c.node.style.opacity = o.toFixed(3);
-        if (c.peek) {
+        if (c.peek && shot(c)) {
           // the shots ride with the card, the front one only (the rest hidden, nothing to draw); out only while it
           // rests there, alone
-          const front = z === 0 && Math.abs(d) < 0.6 && o > 0;
-          if (front && c.peek.style.transform !== c.node.style.transform) c.peek.style.transform = c.node.style.transform;
+          // side (2026-12-18, the user: the shots stack and come with their cards, nothing fading in): each shot a
+          // twin of its card, carried by the same transform, stepped back and shaded with it, while the deck is a deck
+          const sideNow = el.hasAttribute('data-peek-side');
+          const front = sideNow ? z === 0 && o > 0 && d <= 1 : z === 0 && Math.abs(d) < 0.6 && o > 0;
+          /* (side: its own transform, not its card's: centred a fixed distance to the right of the deck, stepped back and
+             made smaller round its own middle, as the cards are round theirs, so the shots stack as the cards do) */
+          const tf = sideNow ? `translate(-50%, -50%) translate3d(${(x + (cw * 0.526 + ch * 0.375) * mix(1, SIDE_K, sd)).toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${s.toFixed(4)})` : c.node.style.transform;
+          if (front && c.peek.style.transform !== tf) c.peek.style.transform = tf;
+          if (sideNow) { c.peek.style.opacity = o.toFixed(3); c.peek.style.setProperty('--veil', veil.toFixed(3)); }
+          else if (c.peek.style.opacity) { c.peek.style.opacity = ''; c.peek.style.removeProperty('--veil'); }
           const vis = front ? 'visible' : 'hidden';
           if (c.peek.style.visibility !== vis) c.peek.style.visibility = vis;
-          const out = el.hasAttribute('data-peek-side') ? z === 0 && Math.abs(d) < 0.3 : (c.hover || el.hasAttribute('data-peek-shown')) && z === 0 && Math.abs(d) < 0.04;
+          const out = sideNow ? front : (c.hover || el.hasAttribute('data-peek-shown')) && z === 0 && Math.abs(d) < 0.04;
           if (out !== c.peek.hasAttribute('data-out')) c.peek.toggleAttribute('data-out', out);
-        }
+        } else if (c.peek && c.peek.style.visibility !== 'hidden') { c.peek.style.visibility = 'hidden'; c.peek.removeAttribute('data-out'); } // (a side-all shot, in another way)
         c.veil.style.opacity = veil.toFixed(3);
         // the card showing (or coming in), and all of them on the board: what moves in it moves, its film plays
         const on = b1?.reel && by < -b1.h ? false : z > 0 ? z > 0.9 || Math.abs(d) < 0.98 : Math.abs(d) < 0.98 && r.top < H;
@@ -634,7 +650,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
     // a card hovered: its shots peek out (a mouse only; a finger has no hover)
-    const hovers = deck.filter((c) => c.peek).map((c) => {
+    const hovers = deck.filter((c) => c.peek && !c.fill).map((c) => {
       const on = (e: PointerEvent) => { if (e.pointerType === 'mouse') { c.hover = e.type === 'pointerenter'; kick(); } };
       c.node.addEventListener('pointerenter', on); c.node.addEventListener('pointerleave', on);
       return () => { c.node.removeEventListener('pointerenter', on); c.node.removeEventListener('pointerleave', on); };
@@ -788,6 +804,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         {cards.map((c, k) => (
           <div key={k} className="cd10-part">
             <div className="cd10-say">{c.say}</div>
+            {!PEEKS[k] && SIDE_FILL[k] && <div className="cd12-peek" data-fill="" style={{ zIndex: k + 1 } as CSSProperties} aria-hidden="true"><img src={`/assets/cd12/candid/${SIDE_FILL[k]}.webp`} alt="" loading="lazy" draggable={false} /></div>}
             {PEEKS[k] && <div className="cd12-peek" style={{ zIndex: k + 1, '--ly': PEEK_AT[k][0], '--lr': `${PEEK_AT[k][1]}deg`, '--ry': PEEK_AT[k][2], '--rr': `${PEEK_AT[k][3]}deg`, '--ls': PEEK_AT[k][4], '--rs': PEEK_AT[k][5] } as CSSProperties} aria-hidden="true">{PEEKS[k].map((src) => <img key={src} src={src} alt="" loading="lazy" draggable={false} />)}</div>}
             <div className="cd10-card" style={{ zIndex: k + 1 } as CSSProperties}>{c.node}<i className="cd10-veil" />{TEXTS[k] && <p className="cd12-band" aria-hidden="true">{TEXTS[k].split('*').map((w, j) => (j % 2 ? <span key={j}>{w}</span> : w))}</p>}</div>
             {c.under && <div className="cd10-under" data-k={k}>{c.under}</div>}

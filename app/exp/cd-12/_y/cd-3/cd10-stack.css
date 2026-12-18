@@ -302,10 +302,11 @@ html[data-cd12-fade], html[data-cd12-fade] .tv-pic-in { transition: background-c
 .cd10[data-peek-apart] .cd12-peek[data-out] img:first-child { translate: calc(-50% - var(--cw) * 0.5 - var(--ch) * (0.06 + var(--s) * 0.375)) calc(-50% + var(--ch) * var(--ly) * 0.6); rotate: calc(var(--lr) * 0.35); }
 .cd10[data-peek-apart] .cd12-peek[data-out] img:last-child { translate: calc(-50% + var(--cw) * 0.5 + var(--ch) * (0.06 + var(--s) * 0.375)) calc(-50% + var(--ch) * var(--ry) * 0.6); rotate: calc(var(--rr) * 0.35); }
 /* ?peek=side (2026-12-18, the user): one shot standing beside the card on its right, as tall as it, upright, a
-   gap between (the card smaller and to the left: Cd10Stack SIDE_K, SIDE_X); there while the card rests */
-.cd10[data-peek-side] .cd12-peek img:last-child { display: none; }
-.cd10[data-peek-side] .cd12-peek img:first-child { height: var(--ch); border-radius: calc(var(--cw) * 0.012); box-shadow: none; rotate: 0deg; translate: calc(-50% + var(--cw) * 0.526 + var(--ch) * 0.375) -50%; transition: opacity 0.3s ease; }
-.cd10[data-peek-side] .cd12-peek[data-out] img:first-child { translate: calc(-50% + var(--cw) * 0.526 + var(--ch) * 0.375) -50%; rotate: 0deg; }
+   gap between (the card smaller and to the left: Cd10Stack SIDE_K, SIDE_X); carried with its card, stacked and shaded
+   with it, never fading in */
+.cd10[data-peek-side] .cd12-peek img:last-child:not(:first-child) { display: none; }
+.cd10[data-peek-side] .cd12-peek img:first-child { height: var(--ch); border-radius: calc(var(--cw) * 0.012); box-shadow: none; rotate: 0deg; translate: -50% -50%; transition: none; filter: brightness(calc(1 - var(--veil, 0) * 0.9)); }
+.cd10[data-peek-side] .cd12-peek[data-out] img:first-child { translate: -50% -50%; rotate: 0deg; } /* (placed by its own transform: Cd10Stack) */
 @media (prefers-reduced-motion: reduce) { .cd12-peek img { transition: opacity 0.2s; } }
 /* the shots' tabs (as the ending's were): over the set's glass, shown with no theme on the page */
 html:not([data-theme]) :is(.opt-tabs[aria-label='Shot options'], .opt-tabs-open[aria-label='Open Shot options']) { z-index: 64; }
