@@ -105,6 +105,10 @@ html:not([data-theme]) :is(.opt-tabs[aria-label='Ending options'], .opt-tabs-ope
 .cd10-room { overflow: hidden; }
 .cd10-room > img { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; object-position: 60% 50%; filter: blur(calc(var(--cw) * 0.006)) brightness(1.12) saturate(1.1); }
 .cd10-room > .cd9-m { --mw: calc(var(--cw) * 0.79); position: absolute; left: 50%; top: 7.5%; translate: -50% 0; margin: 0; }
+/* the laptop's notes beside it (?notes=beside, Cd9Mac): the laptop smaller and to the left, the room darkened on the
+   right, under the words */
+.cd10[data-notes-beside] .cd10-room > .cd9-m { --mw: calc(var(--cw) * 0.68); left: 40%; top: 9%; z-index: 1; }
+.cd10[data-notes-beside] .cd10-room::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(90deg, transparent 58%, rgb(8 8 8 / 0.78) 82%); }
 /* 5. the storyboard on a blueprint (2026-12-12, the user): its fine grid, a heavier line every fifth, the drawing's
    frame a little in from the edge with a tick at the middle of each side. Green (2026-12-16, the user: a suitable green, not
    the blueprint's blue): a drafting mat's deep green, the lines a pale green-white */

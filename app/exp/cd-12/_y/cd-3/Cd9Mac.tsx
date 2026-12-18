@@ -63,6 +63,13 @@ const NOTES: Note[] = [
    pixels; across, always 130 to 1930): under the note at the top; under the message's note, under the notch; over
    the views' note at the foot (the video's window over the board then); under the note again; and back to all of it.
    Outside it the board is covered over (.cd9-m-room), so the note stands on clear canvas */
+/* the other way (2026-12-18, the user: ?notes=beside, the deck's tabs): the words beside the laptop, out of its
+   screen, in white, a red arrow from each into the screen to what it is about; the screen left as it was (no room
+   cleared, the board framed as ever, the launch card without the last line). What each arrow points at, as NOTES:
+   the clock; the message's side; the video's views; the wire joining the two, over the cards; the launch's film */
+const BESIDE: Pick<Note, 'screen' | 'board'>[] = [
+  { screen: [2150, 40] }, { screen: [1694, 150] }, { screen: [720, 1086] }, { board: [2420, 508] }, { board: [4232, 600] },
+];
 const FITS: [number, number, number][] = [[0, 380, 1440], [8.7, 560, 1440], [13.7, 130, 1166], [21.8, 430, 1440], [26.4, 185, 1415]];
 
 const at = (x: number, y: number, w: number, h: number) => ({ '--x': x, '--y': y, '--w': w, '--h': h }) as CSSProperties;
@@ -113,26 +120,31 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
     const notes = [...el.querySelectorAll<HTMLElement>('.cd9-m-note-hand')].map((node) => ({ node, from: Number(node.dataset.t), to: Number(node.dataset.u) }));
     const arrows = notes.map((_, k) => [...el.querySelectorAll<SVGPathElement>(`.cd9-m-arrows > path[data-k='${k}']`)]);
     let drawn = '';
+    const sides = [...el.querySelectorAll<HTMLElement>('.cd9-m-side')].map((node) => ({ node, from: Number(node.dataset.t), to: Number(node.dataset.u) }));
+    const sideArrows = [...el.querySelectorAll<SVGPathElement>('.cd9-m-side-arrows > path')], sideSvg = el.querySelector<SVGSVGElement>('.cd9-m-side-arrows');
+    let sided = '';
     let t = 0;
     const draw = () => {
       for (const { node, from, to } of parts) node.toggleAttribute('data-on', t >= from && t < to);
       const [x, y, w, h] = SHOTS.findLast(([s]) => t >= warp(s))![1];
       // the rectangle fitted to the canvas clear of the panels (1860 x 1260 round 1030, 800 of the screenshot)
-      const [, f0, f1] = FITS.findLast(([s]) => t >= s)!, cy = (f0 + f1) / 2;
+      const beside = !!el.closest('[data-notes-beside]');
+      el.toggleAttribute('data-beside', beside);
+      const [, f0, f1] = beside ? [0, 185, 1415] : FITS.findLast(([s]) => t >= s)!, cy = (f0 + f1) / 2;
       const z = Math.min(1800 / w, (f1 - f0) / h);
       // (covered over only while a note shows: elsewhere the board runs to the canvas's edges as ever)
       const noting = notes.some((n) => t >= n.from && t < n.to);
       // (to the board's own edges as framed, so nothing of it round the frame shows in the note's room)
       // (faded in and out, never slid: 2026-12-18, the user)
       room.style.setProperty('--f0', String(Math.max(f0, cy - (h * z) / 2))); room.style.setProperty('--f1', String(Math.min(f1, cy + (h * z) / 2)));
-      room.toggleAttribute('data-on', noting);
+      room.toggleAttribute('data-on', noting && !beside);
       for (const world of worlds) world.style.setProperty('--z', z.toFixed(4));
       for (const world of worlds) world.style.setProperty('--tx', (1030 - 83 - (x + w / 2) * z).toFixed(1));
       for (const world of worlds) world.style.setProperty('--ty', (cy - 123 - (y + h / 2) * z).toFixed(1));
       // the note showing: its arrow, from the side of its words nearest what it points at, to that (on the board: where the camera has it)
       const k = notes.findIndex((n) => t >= n.from && t < n.to);
       // (measured every tick while it shows, so a page still settling, a font come late, can't leave it wrong)
-      if (k >= 0) {
+      if (k >= 0 && !beside) {
         const n = NOTES[k], sr = screen.getBoundingClientRect(), q = 2380 / sr.width, rg = document.createRange();
         // (the words themselves, line by line, not their box)
         rg.selectNodeContents(notes[k].node.firstElementChild!);
@@ -152,6 +164,22 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
         const mx = (sx + ex) / 2, my = (sy + ey) / 2, dx = ex - sx, dy = ey - sy, b = n.bow ?? 0.2;
         const d = `M${sx.toFixed(0)} ${sy.toFixed(0)}Q${(mx - dy * b).toFixed(0)} ${(my + dx * b).toFixed(0)} ${ex.toFixed(0)} ${ey.toFixed(0)}`;
         if (d !== drawn) { drawn = d; arrows[k].forEach((a) => a.setAttribute('d', d)); }
+      }
+      // beside: the words set level with what they are about, and the arrow from their left side to it (the laptop's own px)
+      const j = beside ? sides.findIndex((n) => t >= n.from && t < n.to) : -1;
+      if (j >= 0 && sideSvg) {
+        const rr = el.getBoundingClientRect(), u = el.offsetWidth / rr.width, sr = screen.getBoundingClientRect();
+        const W = el.offsetWidth, H = el.offsetHeight, note = sides[j].node, nh = note.offsetHeight;
+        const tg = BESIDE[j], [bx, by] = tg.screen ?? [1030 + (tg.board![0] - (x + w / 2)) * z, cy + (tg.board![1] - (y + h / 2)) * z];
+        const ex = (sr.left - rr.left + (bx / 2380) * sr.width) * u, ey = (sr.top - rr.top + (by / 1548) * sr.height) * u;
+        const top = Math.max(0, Math.min(H - nh, ey - nh * 0.35));
+        if (note.style.top !== `${top.toFixed(0)}px`) note.style.top = `${top.toFixed(0)}px`;
+        const sx = note.offsetLeft - 10, sy = top + Math.min(nh / 2, 14);
+        const dx = ex - sx, dy = ey - sy, mx = (sx + ex) / 2, my = (sy + ey) / 2;
+        const d = `M${sx.toFixed(1)} ${sy.toFixed(1)}Q${(mx + dy * 0.25).toFixed(1)} ${(my - dx * 0.25).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+        const vb = `0 0 ${W} ${H}`;
+        if (sideSvg.getAttribute('viewBox') !== vb) sideSvg.setAttribute('viewBox', vb);
+        if (d !== sided) { sided = d; sideArrows[j]?.setAttribute('d', d); }
       }
       const [, px, py] = POINTER.findLast(([s]) => t >= warp(s))!;
       pointer.style.setProperty('--x', String(px)); pointer.style.setProperty('--y', String(py));
@@ -296,6 +324,16 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
         </div>
       </div>
       <div className="cd9-m-base" aria-hidden="true" />
+      {/* beside (?notes=beside): the story's words out of the screen, to its right, a red arrow from each into it */}
+      {lines && (
+        <>
+          <svg className="cd9-m-side-arrows" aria-hidden="true">
+            <defs><marker id="cd9-m-side-head" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6" markerHeight="6" markerUnits="strokeWidth" orient="auto"><path d="M2 1.5L10 6L2.4 10.6" /></marker></defs>
+            {lines.map(([from, to]) => <path key={from} data-t={from} data-u={to} pathLength={1} markerEnd="url(#cd9-m-side-head)" />)}
+          </svg>
+          {lines.map(([from, to, text]) => <p key={from} className="cd9-m-side" data-t={from} data-u={to} aria-hidden="true">{text}</p>)}
+        </>
+      )}
     </div>
   );
 }

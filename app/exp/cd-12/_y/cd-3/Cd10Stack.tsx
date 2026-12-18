@@ -67,6 +67,8 @@ const PEEK_AT: [number, number, number, number, number, number][] = [
 type Peek = 'behind' | 'apart' | 'shown';
 // (2026-12-18, the user) a third, 'None' (no hover): the shots already out, apart, whenever the card rests in front
 const PEEK_WAYS: [Peek, string][] = [['apart', 'Apart'], ['behind', 'Behind'], ['shown', 'None']];
+type NotesWay = 'screen' | 'beside';
+const NOTES_WAYS: [NotesWay, string][] = [['screen', 'On screen'], ['beside', 'Beside']];
 // the tabs while the deck is pinned and its cards still one on another (not yet dealt)
 const decked = (r: DOMRect, vh: number) => r.top <= 1 && r.bottom >= vh - 1 && !!document.querySelector('.cd10-card[data-now]') && !document.querySelector('.cd10[data-laid]');
 const ARROWS = Array.from({ length: CELLS - 1 }, (_, k) => k);
@@ -153,6 +155,9 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
   const root = useRef<HTMLElement>(null);
   // the candid shots: apart, wholly beside the card (the default, 2026-12-17, the user), or tucked behind its edge (?peek=…, the tabs at the bottom)
   const [peek, pickPeek] = useOption<Peek>('peek', PEEK_WAYS, 'apart');
+  // (2026-12-18, the user) the 2am laptop's notes: on its screen, or beside it (Cd9Mac)
+  const [notes, pickNotes] = useOption<NotesWay>('notes', NOTES_WAYS, 'screen');
+  useEffect(() => { root.current?.toggleAttribute('data-notes-beside', notes === 'beside'); }, [notes]);
   useEffect(() => {
     root.current?.toggleAttribute('data-peek-apart', peek !== 'behind');
     root.current?.toggleAttribute('data-peek-shown', peek === 'shown');
@@ -802,7 +807,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         <div className="cd10-years" aria-hidden={ending === 'ring' || undefined}>{years}</div>
         <canvas className="cd10-hiss" ref={hiss} aria-hidden="true" />
       </div>
-      <OptionTabs groups={[{ label: 'Shots', options: PEEK_WAYS, value: peek, onChange: (x) => pickPeek(x as Peek) }]} selector=".cd10" when={decked} label="Shot options" dark />
+      <OptionTabs groups={[{ label: 'Shots', options: PEEK_WAYS, value: peek, onChange: (x) => pickPeek(x as Peek) }, { label: 'Notes', options: NOTES_WAYS, value: notes, onChange: (x) => pickNotes(x as NotesWay) }]} selector=".cd10" when={decked} label="Shot options" dark />
     </section>
   );
 }
