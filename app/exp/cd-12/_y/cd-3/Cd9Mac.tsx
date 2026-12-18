@@ -21,6 +21,7 @@ import './cd9-mac.css';
 type Rect = [number, number, number, number];
 // what the camera frames, from each second on (board units)
 const WALL: Rect = [0, -120, 1860, 1440], FINAL: Rect = [2900, 80, 1400, 1170];
+const FINAL_SHORT: Rect = [2900, 110, 1400, 950];
 const SHOTS: [number, Rect][] = [
   // (cd-12, 2026-12-15, the user: the first three ideas crossed from the start, the loop 5s shorter; their
   // close-ups gone)
@@ -126,7 +127,9 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
     let t = 0;
     const draw = () => {
       for (const { node, from, to } of parts) node.toggleAttribute('data-on', t >= from && t < to);
-      const [x, y, w, h] = SHOTS.findLast(([s]) => t >= warp(s))![1];
+      const shotNow = SHOTS.findLast(([s]) => t >= warp(s))![1];
+      // (beside: the launch card shorter, without the last line: the camera on it as it is)
+      const [x, y, w, h] = shotNow === FINAL && el.closest('[data-notes-beside]') ? FINAL_SHORT : shotNow;
       // the rectangle fitted to the canvas clear of the panels (1860 x 1260 round 1030, 800 of the screenshot)
       const beside = !!el.closest('[data-notes-beside]');
       el.toggleAttribute('data-beside', beside);
@@ -265,7 +268,7 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
                 <i /><i /><i /><i />
               </div>
               {/* (2026-12-18, the user) in the launch card, over it: from the story's last words up to the launch's film */}
-              <svg className="cd9-m-wires" viewBox="0 0 4320 1330">
+              <svg className="cd9-m-wires cd9-m-launch-arrow" viewBox="0 0 4320 1330">
                 <path data-at={26.2} pathLength={1} d="M4084 1022C4150 1004 4162 930 4142 870" /><path data-at={26.7} pathLength={1} d="M4118 894L4142 866L4162 893" />
               </svg>
             </div>

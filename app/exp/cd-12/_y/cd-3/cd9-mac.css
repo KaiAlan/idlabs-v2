@@ -168,6 +168,9 @@
 .cd9-m-side, .cd9-m-side-arrows { display: none; }
 .cd9-m[data-beside] :is(.cd9-m-note-hand, .cd9-m-arrows, .cd9-m-room) { display: none; }
 .cd9-m[data-beside] .cd9-m-launch[data-long] { visibility: hidden; }
+/* (2026-12-18, the user) and its arrow gone with it, the card down to its pictures (no empty foot) */
+.cd9-m[data-beside] .cd9-m-launch-arrow { display: none; }
+.cd9-m[data-beside] .cd9-m-final { height: calc(790 * var(--p)); }
 .cd9-m[data-beside] .cd9-m-side {
   display: block; position: absolute; left: calc(100% + 16 * var(--k)); top: 0; width: calc(190 * var(--k)); margin: 0;
   font: 400 max(14px, calc(19.5 * var(--k)))/1.28 var(--sans); /* (2026-12-18, the user: bigger) */ letter-spacing: -0.01em; color: #fff; text-shadow: 0 1px 10px rgb(0 0 0 / 0.55);
