@@ -23,6 +23,8 @@ import Cd12Ideas from './Cd12Ideas';
 import Cd12Ads from './Cd12Ads';
 import Cd12Calm from './Cd12Calm';
 import Cd12Credits from './Cd12Credits';
+import Cd12Pull from './Cd12Pull';
+import Cd12EndDark from './Cd12EndDark';
 import Cd9Mac from './Cd9Mac';
 import Cd9Board from './Cd9Board';
 import Cd9Aha, { ahaGlitch } from './Cd9Aha';
@@ -197,13 +199,26 @@ const YEARS = 'In 2 years of working at identity labs you will be working with t
 const SCENE1_LINE = 'Every launch begins with you and the founder going deep into the product';
 
 // stack: the sideways strip as a deck of cards (/exp/cd-10)
-export default function Cd3Page({ script = true, noteApart = false, names = 'center', pics = false, office, stack = false }: { script?: boolean; noteApart?: boolean; names?: 'left' | 'center'; pics?: boolean; stack?: boolean; office?: { dir: string; count: number; poster: string; glitch?: [number, number][] } }) {
+export default function Cd3Page({ script = true, noteApart = false, names = 'center', pics = false, office, stack = false, endOnly = false }: { script?: boolean; noteApart?: boolean; names?: 'left' | 'center'; pics?: boolean; stack?: boolean; endOnly?: boolean; office?: { dir: string; count: number; poster: string; glitch?: [number, number][] } }) {
+  /* endOnly (/exp/cd-12-end, 2026-12-18, the user: to try the ending without scrolling all the way down): the page's
+     dark end alone, the last of the videos and then the pull (Cd12Pull) */
+  if (endOnly) return (
+    <main className="cd cd3 cd3-c5">
+      <Cd12EndDark />
+      <Cd9Aha />
+      <a className="wordmark cd-mark" href="/" aria-label="Identity Labs home"><span>Identity</span><span className="wm-space"> </span><em>Labs</em></a>
+      <section className="cd3-grid cd3-process" aria-label="Our creative process">
+        <Cd9Voices label="Alex, Jonathan and Mehul on our creative process" people={['Alex', 'Jonathan', 'Mehul']} />
+      </section>
+      <Cd12Pull href="/careers/creative-director" />
+    </main>
+  );
   const cp = pics ? CLAIM_PICS : undefined;
   // the sideways strip's pieces (/exp/cd-9), the deck's too (/exp/cd-10, `stack`)
   const call = (
     <Cd9Meet
       label="A video call: the creative director explaining to the two co-founders why the demo link goes in the first tweet"
-      people={[{ name: 'Ethan Cole', initial: 'E', tone: '#b3541e', photo: '/assets/cd12/meet-cd.webp' }, { name: 'Ruchir Jajoo', initial: 'R', tone: '#00796b', photo: '/assets/cd12/meet-ceo.webp' }, { name: 'Vedika Bhaia', initial: 'V', tone: '#5e35b1', photo: '/assets/cd12/meet-cto.webp' }]} /* (2026-12-18, the user: names on the tiles, no roles; the founders' tiles Ruchir's and Vedika's, their full names as components/about/content.ts has them; the creative director's a made-up stand-in) */
+      people={[{ name: 'Ethan Cole', initial: 'E', tone: '#b3541e', photo: '/assets/cd12/meet-cd.webp' }, { name: 'Marcus Reid', initial: 'M', tone: '#00796b', photo: '/assets/cd12/meet-ceo.webp' }, { name: 'Daniel Hartmann', initial: 'D', tone: '#5e35b1', photo: '/assets/cd12/meet-cto.webp' }]} /* (2026-12-18, the user: names on the tiles, no roles; any names: made up, stand-ins. Ruchir's and Vedika's tried on the founders' tiles, then reverted) */
       caption="By tweet two, they’re already watching someone else’s launch."
     />
   );
@@ -380,11 +395,10 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
         <Cd9Voices label="Alex, Jonathan and Mehul on our creative process" people={['Alex', 'Jonathan', 'Mehul']} />
       </section>
 
-      {/* /exp/cd-9 (2026-12-12, the user): Join, a video deck's push button, right above the footer (Cd5Page) */}
-      <Cd9Join href="/careers/creative-director" drawn={stack} />
-
-      {/* /exp/cd-12 (2026-12-15, the user): a founders' note after Join, as a film's end credits, round and round (Cd12Credits) */}
-      <Cd12Credits />
+      {/* /exp/cd-12 (2026-12-18, the user, after wabi.ai/manifesto's ending): Join no longer a section, the end credits not
+          after it: the button peeks up from the screen's foot at the page's end, and pulled up brings the credits up
+          behind it, settling at their foot as Join (Cd12Pull). Before: Cd9Join, then Cd12Credits */}
+      {stack ? <Cd12Pull href="/careers/creative-director" /> : <><Cd9Join href="/careers/creative-director" drawn={stack} /><Cd12Credits /></>}
     </main>
   );
 }

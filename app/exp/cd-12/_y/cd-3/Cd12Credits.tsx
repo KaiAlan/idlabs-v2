@@ -42,8 +42,17 @@ const Row = ({ role, children }: { role: string; children: ReactNode }) => (
   <div className="cd12-cr-row"><dt>{role}</dt><dd>{children}</dd></div>
 );
 
-export default function Cd12Credits() {
+/* (2026-12-18, the user: pulled up from the page's foot, Cd12Pull) `open` given: it rolls while open, from its start each
+   time, and not by where the page is; `end`: the last card's rest (higher there, clear of the Join button docked under) */
+/* from="foot" (2026-12-18, the user: the credits coming in from the very bottom once let go): rolling in from under the screen */
+/* flow (2026-12-18, the user: scrolled up, the credits' text itself going back, as any page's): from then on the credits
+   are the page's own: the roll laid out in the page (the section as tall as it), where it was on the screen kept, and
+   its rolling the page scrolling itself on slowly, paused while the visitor scrolls, until the last card rests */
+export default function Cd12Credits({ open, end: endAt = END, from: start0, flow = false }: { open?: boolean; end?: number; from?: 'foot'; flow?: boolean } = {}) {
   const root = useRef<HTMLElement>(null);
+  const opened = useRef<(on: boolean) => void>(() => {});
+  const toFlow = useRef<() => void>(() => {});
+  const pulled = open !== undefined;
 
   useEffect(() => {
     const el = root.current;
@@ -51,11 +60,11 @@ export default function Cd12Credits() {
     const roll = el.querySelector<HTMLElement>('.cd12-cr-roll')!;
     const last = el.querySelector<HTMLElement>('.cd12-cr-end')!;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.dataset.still = ''; return; }
-    let y = 0, from = 0, to = 0, push = 0, raf = 0, then = 0, seen = false, begun = false;
+    let y = 0, from = 0, to = 0, push = 0, raf = 0, then = 0, seen = false, begun = false, ceil = -Infinity;
     const size = () => {
       const H = el.clientHeight;
       from = H * 0.645; // the note just begun as it comes in: its label a little past the middle, the first lines under it
-      to = H * END - (last.offsetTop + last.offsetHeight / 2); // (2026-12-17, the user: once, no loop) the last card at rest, a little below the middle
+      to = H * endAt - (last.offsetTop + last.offsetHeight / 2); // (2026-12-17, the user: once, no loop) the last card at rest, a little below the middle
     };
     /* (2026-12-17, the user: the credits seen already from Join's screen) started where the screen shows it: the label
        near the screen's foot (80%), out of the section's faded top (a quarter), never lower than its own start */
@@ -74,7 +83,9 @@ export default function Cd12Credits() {
       el.style.setProperty('--f0', `${Math.round(clear)}px`);
       el.style.setProperty('--ft', `${Math.round(clear + Math.max(80, H * 0.22 - Math.max(0, top)))}px`);
     };
-    const top = () => Math.max(from, y); // (the roll may have begun above its usual start, from Join's screen)
+    /* how far back it goes: its usual start, or where it began if lower. (2026-12-18, the user: scrolled up, the credits
+       themselves going back) where it began, kept (ceil); it had been read off where it is, so it never went back */
+    const top = () => Math.max(from, ceil);
     /* rolling up on its own (2026-12-17, the user: once, to the end, then it stays), and moved by the wheel or a finger
        too (`push`, eased in), up or down, between its start and its end */
     const tick = (now: number) => {
@@ -93,6 +104,7 @@ export default function Cd12Credits() {
        has data-lenis-prevent: set here, before it gets the event at the window */
     const fills = () => { const r = el.getBoundingClientRect(); return r.top <= 2 && r.bottom >= window.innerHeight - 2; };
     const take = (dy: number) => {
+      if ('flow' in el.dataset) { el.removeAttribute('data-lenis-prevent'); return false; }
       const at = y + push;
       /* (2026-12-18, the user: only back, upward, never forward: more of an end credits' feel; as 2026-12-17's first way)
          the wheel down left to the page. Near its start (within what it rolls in a third of a second) the wheel up goes
@@ -113,23 +125,91 @@ export default function Cd12Credits() {
     size();
     y = from;
     put();
-    const io = new IntersectionObserver(([e]) => {
+    // pulled up (Cd12Pull): rolling from its start each time it opens, held at its start while away
+    opened.current = (on: boolean) => {
+      seen = on; push = 0;
+      /* from the foot (2026-12-18, the user: a blank screen too long after letting go): just inside the screen's foot,
+         gliding up quickly at first (push, eased in by tick) and then rolling on as ever */
+      if (on) {
+        begun = true;
+        const H = el.clientHeight;
+        y = ceil = start0 === 'foot' ? H * 0.94 : from;
+        if (start0 === 'foot') push = -H * 0.32;
+        put();
+        if (!raf) raf = requestAnimationFrame(tick);
+      }
+      else { begun = false; y = from; ceil = -Infinity; put(); }
+    };
+    let flowRaf = 0, hold = 0;
+    const pause = () => { hold = performance.now() + 1500; };
+    /* (2026-12-18, the user: scrolling down not allowed there) while the credits fill the screen and still roll on, only
+       back: the wheel, a finger or a key going down held (they roll on by themselves); going up as ever */
+    const rolling = () => { const r = el.getBoundingClientRect(); return 'flow' in el.dataset && r.top <= 1 && r.bottom > window.innerHeight + 1; };
+    const noDown = (e: Event) => { e.preventDefault(); e.stopImmediatePropagation(); };
+    // (only a real move up holds the roll: a trackpad's idle or sideways events don't)
+    const wheelGate = (e: WheelEvent) => { if (e.deltaY > 0 && rolling()) noDown(e); else if (e.deltaY < -1) pause(); };
+    let fingerY = 0;
+    const fingerAt = (e: TouchEvent) => { fingerY = e.touches[0]?.clientY ?? 0; pause(); };
+    const fingerGate = (e: TouchEvent) => { const t = e.touches[0]?.clientY ?? fingerY; if (t < fingerY && rolling()) noDown(e); fingerY = t; };
+    const keyGate = (e: KeyboardEvent) => { if ([' ', 'PageDown', 'ArrowDown', 'End'].includes(e.key) && !e.shiftKey && rolling()) noDown(e); else pause(); };
+    toFlow.current = () => {
+      if ('flow' in el.dataset) return;
+      const H = window.innerHeight, before = roll.getBoundingClientRect().top;
+      seen = false; push = 0; cancelAnimationFrame(raf); raf = 0;
+      el.dataset.flow = '';
+      el.removeAttribute('data-lenis-prevent');
+      roll.style.transform = '';
+      // room over the roll for where it was (never less than a third of the screen), and under it for the last card's rest
+      el.style.paddingTop = `${Math.round(Math.max(before, H * 0.3))}px`;
+      el.style.paddingBottom = `${Math.round(Math.max(0, H * (1 - endAt) - last.offsetHeight / 2))}px`;
+      const l = (window as unknown as { __lenis?: { resize?: () => void; scrollTo: (y: number, o: object) => void } }).__lenis;
+      const to = window.scrollY + (roll.getBoundingClientRect().top - before);
+      l?.resize?.(); window.scrollTo(0, to); l?.scrollTo(to, { immediate: true, force: true });
+      // rolling on: the page scrolled on at the credits' pace while they fill the screen, unless the visitor scrolls
+      /* (2026-12-18, the user: stuck there) the pace kept in whole pixels: at 120 or 144 frames a second a frame's share is
+         under half a pixel, and a scroll asked for less than that comes to nothing; the part over carried to the next */
+      let carry = 0, at = performance.now();
+      const step = (now: number) => {
+        const dt = Math.max(0, Math.min(0.1, (now - at) / 1000)); at = now;
+        const r = el.getBoundingClientRect();
+        if (now > hold && r.top <= 1 && r.bottom > window.innerHeight + 1) {
+          carry += SPEED * dt;
+          const px = Math.min(Math.floor(carry), Math.floor(r.bottom - window.innerHeight));
+          if (px >= 1) {
+            carry -= px;
+            const to = Math.round(window.scrollY) + px;
+            if (l) l.scrollTo(to, { immediate: true, force: true }); else window.scrollTo(0, to);
+          }
+        } else carry = 0;
+        flowRaf = requestAnimationFrame(step);
+      };
+      window.addEventListener('wheel', wheelGate, { passive: false, capture: true });
+      window.addEventListener('touchstart', fingerAt, { passive: true, capture: true });
+      window.addEventListener('touchmove', fingerGate, { passive: false, capture: true });
+      window.addEventListener('keydown', keyGate, { capture: true });
+      flowRaf = requestAnimationFrame(step);
+    };
+    const io = pulled ? null : new IntersectionObserver(([e]) => {
       // (2026-12-17) it rolls as soon as the section shows, from where the screen shows it
       seen = e.isIntersecting;
       // gone back above it: from the start, next time
-      if (!e.isIntersecting && e.boundingClientRect.top > 0) { begun = false; push = 0; y = from; put(); }
-      if (seen && !begun) { begun = true; y = start(); put(); }
+      if (!e.isIntersecting && e.boundingClientRect.top > 0) { begun = false; push = 0; y = from; ceil = -Infinity; put(); }
+      if (seen && !begun) { begun = true; y = ceil = start(); put(); }
       if (seen && !raf) raf = requestAnimationFrame(tick);
     }, { threshold: [0] });
-    io.observe(el);
+    io?.observe(el);
     let alive = true;
     document.fonts.ready.then(() => { if (alive) size(); });
     window.addEventListener('resize', size);
     return () => {
-      alive = false; cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('resize', size);
+      alive = false; cancelAnimationFrame(raf); cancelAnimationFrame(flowRaf); io?.disconnect();
+      window.removeEventListener('wheel', wheelGate, { capture: true }); window.removeEventListener('touchstart', fingerAt, { capture: true });
+      window.removeEventListener('touchmove', fingerGate, { capture: true }); window.removeEventListener('keydown', keyGate, { capture: true }); window.removeEventListener('resize', size);
       el.removeEventListener('wheel', wheel); el.removeEventListener('touchstart', touchStart); el.removeEventListener('touchmove', touchMove);
     };
-  }, []);
+  }, [pulled, endAt, start0]);
+  useEffect(() => { if (pulled) opened.current(!!open); }, [pulled, open]);
+  useEffect(() => { if (flow) toFlow.current(); }, [flow]);
 
   const content = (
     <>
@@ -140,11 +220,11 @@ export default function Cd12Credits() {
             <p>That person is a creative director. Not a title on a slide: the one who sits with a founder until the product makes sense, throws away four hundred ideas without flinching, and stays up until the cut is right.</p>
             <p>Every launch on this page started with someone like that. The next one starts with you.</p>
           </div>
-          <p className="cd12-cr-sign">[Founder] &amp; [Founder]</p>
+          <p className="cd12-cr-sign">Ruchir &amp; Vedika</p>{/* (2026-12-18, the user: the founders' names; their full names as components/about/content.ts has them) */}
           <p className="cd12-cr-sub">Co-founders, Identity Labs</p>
 
           <dl className="cd12-cr-list">
-            <Row role="Written by">[Founder name]<br />[Founder name]</Row>
+            <Row role="Written by">Ruchir Jajoo<br />Vedika Bhaia</Row>
             <Row role="For">The next Creative Director</Row>
           </dl>
           <dl className="cd12-cr-list">

@@ -39,3 +39,8 @@
   .cd12-cr-row { column-gap: 16px; }
   .cd12-cr-list dt { font-size: 10px; }
 }
+
+/* flow (2026-12-18, the user: the credits scrolled through as any page): the roll laid out in the page, the section as
+   tall as it, nothing faded (Cd12Credits flow) */
+.cd12-cr[data-flow] { height: auto; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.cd12-cr[data-flow] .cd12-cr-roll { position: relative; left: auto; top: auto; margin: 0 auto; transform: none; will-change: auto; }

@@ -39,7 +39,10 @@ export default function Cd12Calm() {
       const gallery = () => Number(getComputedStyle(document.querySelector('.cd3-work .cd3-lead') ?? root).opacity) > 0.05 && top('.cd3-work') < H * 0.6
         || top('.cd3-work') < -H * 0.8;
       let clean = false;
-      const calm = top('.cd9-j') < H * 0.75 ? false
+      /* as ever from Join: the Join section, or (2026-12-18, the user: the TV gone on the credits pulled up, Cd12Pull) the
+         credits' sheet once pulled up */
+      const joined = Math.min(top('.cd9-j'), top('.cd12-pull:is([data-state="open"], [data-state="done"]) .cd12-pull-sheet'));
+      const calm = joined < H * 0.75 ? false
         : deck?.hasAttribute('data-dealt') || (deck && deck.getBoundingClientRect().bottom < H * 0.5) ? true
         : top('.cd3-process > .cd3-step') < H * 0.6 ? false
         : (clean = gallery());
