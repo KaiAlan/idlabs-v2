@@ -122,12 +122,12 @@ function HFilm({ name, label }: { name: string; label: string }) {
 // a section's line over its card (/exp/cd-10, Cd10Stack), its words rising in
 // (2026-12-13, the user's references): the words between asterisks in the serif, underlined by hand; note: a
 // scribble at one end of it, with an arrow (Cd10Notes); n: the card's number, for the stroke and the side
-function Line({ text, note, n }: { text: string; note: string; n: number }) {
+function Line({ text, note, n }: { text: string; note?: string; n: number }) {
   const parts = text.split('*').map((t) => t.trim());
   let from = 0;
   return (
     <p className="cd10-line" data-reveal="" style={d0(0, 14)}>
-      <Aside side={n % 2 ? 'r' : 'l'}>{note}</Aside>
+      {note && <Aside side={n % 2 ? 'r' : 'l'}>{note}</Aside>}
       {parts.map((t, k) => {
         if (!t) return null;
         const at = from;
@@ -142,7 +142,7 @@ function Line({ text, note, n }: { text: string; note: string; n: number }) {
 // hover and clip-speed rules keyed to it
 export const BEFORE_PAINT = "var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('cd-js');d.dataset.cdClients='title';d.dataset.cdLines='off';var i=new URLSearchParams(location.search).get('intro');if(" + JSON.stringify(INTROS.map(([id]) => id)) + ".includes(i))d.dataset.cd3Intro=i";
 
-const STORY = 'Say you’re at 2am workshopping the Wispr Flow launch. Someone on your team drops a MrBeast thumbnail in Slack: “Last To Take Hand Off Lamborghini, Keeps It.” You see it’s got 204M views. You connect it to the Jubilee-style lineup idea you had earlier, and that becomes the launch: find six people who think they can beat Wispr Flow, and challenge them to beat it and take home a brand new Porsche 911.';
+const STORY = 'Say you’re at 2am workshopping the Wispr Flow launch. Someone on your team drops a MrBeast thumbnail in Slack: “Beat This Race, Win This Lamborghini!” You see it’s got 72M views. You connect it to the Jubilee-style lineup idea you had earlier, and that becomes the launch: find six people who think they can beat Wispr Flow, and challenge them to beat it and take home a brand new Porsche 911.';
 
 const NOTE = 'Our creative directors are forward-deployed inside these companies, working directly with founders';
 const NOTE_INK = 'to forge the story of a product they’ve bet the entire company’s success on.';
@@ -306,16 +306,17 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
           // eslint-disable-next-line @next/next/no-img-element
           launch={<img src="/assets/launches/hd/wispr-flow-feature-release.webp" alt="" loading="lazy" draggable={false} />}
           cards={[
-          // the line over a card and the words beneath it each make sense read alone (2026-12-13, the
-          // user: not one sentence split across the card); the doc’s words, reworded only for that
-          { say: <Line n={0} text="You’re rejecting *400+* ideas" note="no, no, no…" />, under: <p>Product and design features, visuals, storyboard ideas and hooks all get cut before you arrive at the 3-4 that the whole launch gets built around.</p>, node: <Cd12Ideas />, hold: 0.55 },
-          { say: <Line n={1} text="Ideas are flying around the *room*" note="call Messi?" />, under: <p>Someone says “let’s get Charlie Puth to make a beat live with the product.” Someone else says “what if we got Messi to explain multi-agent AI using a passing move?”</p>, node: <Wall /> },
-          { say: <Line n={2} text="You’re on call with the *founder*" note="first tweet!" />, under: <p>The demo link needs to be in the first tweet. Second tweet performs 400% worse.</p>, node: call },
-          { say: <Line n={3} text="You find inspiration in *unexpected* places." note="it’s 2am" />, under: <p>{STORY}</p>, node: <Room>{laptop}</Room>, hold: 0.7 },
-          { say: <Line n={4} text="You build the whole second by second storyboard *from scratch*" note="all 18 frames" />, under: <p>The storyboard has to tell the story of a product an entire company has bet its success on.</p>, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
-          { say: <Line n={5} text="You’re on set working *hands on* with the production team" note="the fun part" />, under: <p>This is where the storyboard comes to life.</p>, node: <OnSet />, hold: 0.55 },
-          { say: <Line n={6} text="You’re in the Meta *Ads Library*" note="every single ad" />, under: <p>You’re pulling every ad a client has ever run, cross-referencing with their top-performing organic posts, finding which narratives actually converted — and turning those into 40 new assets.</p>, node: <Cd12Ads /> },
-          { say: <Line n={7} text="You’re up at *2am* briefing the editing team" note="2am, again" />, under: <p>The founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22.</p>, node: <Edit />, hold: 0.55 },
+          /* (2026-12-18, the client: "stick to what I have written in the Notion, don't add or change anything") each
+             card's words are its Notion bullet as written, split once between the line over the card and the words
+             beneath it; no handwritten notes */
+          { say: <Line n={0} text="You’re rejecting *400+* product and design features, visuals, storyboard ideas, hooks" />, under: <p>before arriving at the 3-4 that the whole launch gets built around</p>, node: <Cd12Ideas />, hold: 0.55 },
+          { say: <Line n={1} text="Ideas in the *room* range from “let’s get Charlie Puth to make a beat live with the product”" />, under: <p>to “what if we got Messi to explain multi-agent AI using a passing move?”</p>, node: <Wall /> },
+          { say: <Line n={2} text="You’re on call with the *founder* telling them the demo link needs to be in the first tweet." />, under: <p>Second tweet performs 400% worse.</p>, node: call },
+          { say: <Line n={3} text="You find inspiration in *unexpected* places." />, under: <p>{STORY}</p>, node: <Room>{laptop}</Room>, hold: 0.7 },
+          { say: <Line n={4} text="You build the whole second by second storyboard *from scratch*" />, under: <p>that will tell the story of a product an entire company has bet its success on</p>, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
+          { say: <Line n={5} text="You’re on set working *hands on* with the production team to bring the storyboard to life" />, node: <OnSet />, hold: 0.55 },
+          { say: <Line n={6} text="You’re in the Meta *Ads Library* pulling every ad a client has ever run," />, under: <p>cross-referencing with their top-performing organic posts, finding which narratives actually converted — and turning those into 40 new assets.</p>, node: <Cd12Ads /> },
+          { say: <Line n={7} text="You’re up at *2am* briefing the editing team" />, under: <p>the founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22.</p>, node: <Edit />, hold: 0.55 },
         ]} />
         ) : (
         <Cd9Strip label="From the idea to the launch"

@@ -152,8 +152,8 @@ export default function Cd9Mac({ label }: { label: string }) {
               <div className="cd9-m-card is-ref cd9-m-in" data-at={17} style={at(2080, 640, 680, 572)}>
                 <p className="cd9-m-head">Ruchir’s link, 2:14 AM</p>
                 <div className="cd9-m-media"><Pic src="mrbeast" /></div>
-                <p className="cd9-m-link">Last To Take Hand Off Lamborghini, Keeps It</p>
-                <p className="cd9-m-by">MrBeast · 204M views</p>
+                <p className="cd9-m-link">Beat This Race, Win This Lamborghini!</p>
+                <p className="cd9-m-by">MrBeast · 72M views</p>
               </div>
               <p className="cd9-m-sticky cd9-m-in" data-at={18.6} style={at(2530, 1140, 290, 190)}>What if we park a Porsche in the middle?</p>
 
@@ -187,7 +187,7 @@ export default function Cd9Mac({ label }: { label: string }) {
           <div className="cd9-m-yt" data-at={11.8} data-to={16.2}>
             <p className="cd9-m-bar"><i /><i /><i /><span>youtube.com/watch?v=qIsgdOVGA04</span></p>
             <div className="cd9-m-player"><Pic src="mrbeast" /><span>15:08</span></div>
-            <p className="cd9-m-video">Last To Take Hand Off Lamborghini, Keeps It<span>MrBeast · 204M views · 5 years ago</span></p>
+            <p className="cd9-m-video">Beat This Race, Win This Lamborghini!<span>MrBeast · 72M views · 5 years ago</span></p>
           </div>
 
           <span className="cd9-m-pointer" style={at(1500, 1180, 0, 0)}><svg viewBox="0 0 20 20"><path d="M2 2l6 16 2.5-7L18 8z" /></svg><b>You</b></span>

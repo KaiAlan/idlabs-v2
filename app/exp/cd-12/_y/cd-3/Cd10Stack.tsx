@@ -49,7 +49,8 @@ const TEXTS = [
 /* (2026-12-17, the user) the creative director's candid shots: two behind each card, in its own scene, that peek
    out left and right while the card is hovered */
 // (2026-12-17, the user) none on the Meet call's card (the third): it has its faces already
-const PEEKS: ([string, string] | null)[] = [[6, 10], [0, 5], null, [9, 11], [2, 18], [3, 13], [7, 8], [15, 16]].map(
+// (2026-12-18, the user) cd-03 (him leaning on the camera on its tripod) off: the Ads Library card's cd-14 (at a laptop) instead
+const PEEKS: ([string, string] | null)[] = [[6, 10], [0, 5], null, [9, 11], [2, 18], [14, 13], [7, 8], [15, 16]].map(
   (p) => p && [`/assets/cd12/candid/cd-${String(p[0]).padStart(2, '0')}.webp`, `/assets/cd12/candid/cd-${String(p[1]).padStart(2, '0')}.webp`],
 );
 /* each card its own way out: the left shot's and the right's height off the middle (of the card's height), tilt

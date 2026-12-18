@@ -14,7 +14,13 @@
 /* the line, standing on the deck's top edges */
 .cd10-say { position: absolute; left: 50%; bottom: calc(100% - var(--mid) + var(--ch) / 2 + 46px); z-index: 20; width: 90vw; translate: -50% 0; text-align: center; visibility: hidden; font: 400 clamp(21px, calc(25 * var(--u)), 38px)/1.2 var(--cd-serif); letter-spacing: -0.01em; color: var(--ink); }
 .cd10-say p { margin: 0; text-wrap: balance; }
-.cd10-under { position: absolute; left: 50%; top: calc(var(--mid) + var(--ch) / 2 + 20px); width: min(var(--cw), 100vw - 48px); translate: -50% 0; visibility: hidden; text-align: center; font: 400 clamp(14px, calc(14 * var(--u)), 22px)/1.36 var(--cd-serif); color: #6f6f6f; }
+.cd10-under { position: absolute; left: 50%; top: calc(var(--mid) + var(--ch) / 2 + 20px); width: min(var(--cw), 100vw - 48px); translate: -50% 0; visibility: hidden; text-align: center; font: 400 clamp(14px, calc(14 * var(--u)), 22px)/1.36 var(--cd-serif); color: #555; }
+/* (2026-12-18, the client: unreadable on a big screen; the user: the usual sizes as they were, larger only on a big
+   screen) past 1800px wide the line and the words beneath go on growing with the screen */
+@media (min-width: 1800px) {
+  .cd10-say { font-size: min(calc(25 * var(--u)), 60px); }
+  .cd10-under { font-size: min(calc(14 * var(--u)), 34px); }
+}
 .cd10-under p { margin: 0 auto; max-width: 58em; text-wrap: balance; }
 .cd10-words { position: absolute; left: 50%; top: 50%; width: min(44vw, 24em); translate: -50% -50%; visibility: hidden; text-align: center; text-wrap: balance; font: 400 clamp(21px, calc(26 * var(--u)), 40px)/1.28 var(--cd-serif); letter-spacing: -0.01em; color: var(--ink); }
 /* what came before the deck, on the board only */
@@ -154,7 +160,7 @@ html:not([data-theme]) :is(.opt-tabs[aria-label='Ending options'], .opt-tabs-ope
    'aha' x-ray's (cd3.css) */
 html[data-cd10-dark] .cd.cd3 { --cd10-bg: #0a0b0c; --ink: #f0f0ed; --soft: #8f8f8b; --label: #8f8f8b; --cd-fill: #17181a; background: var(--cd10-bg); }
 html[data-cd10-dark][data-tv-done]:has(.tv-dark), html[data-cd10-dark] .tv-pic-in { background: #0a0b0c; }
-html[data-cd10-dark] .cd10-under { color: #c6c6c2; }
+html[data-cd10-dark] .cd10-under { color: #ecece8; text-shadow: 0 0 12px rgb(0 0 0 / 0.9), 0 1px 2px rgb(0 0 0 / 0.8); }
 /* the cards are things of their own (the sticky notes' ink): the light page's tones in them */
 html[data-cd10-dark] .cd10-card { --ink: #4a4a4a; --soft: #9b9b9b; --label: #8a8a8a; --cd-fill: #f4f4f4; }
 /* the footer on the same dark, a hairline over it */
