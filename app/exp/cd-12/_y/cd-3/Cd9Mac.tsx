@@ -50,18 +50,19 @@ const CLICKS = [11.4, 15.9];
    into what is left (FITS), a little smaller. In the order of the lines: the clock (2:14 AM); the message out of
    the notch; the video's views; the lineup idea once the two are joined. The last line is the launch card's own words
    (2026-12-18, the user: in place of its "Find six people…"), no note */
-type Note = { at: [number, number, number]; align?: 'r' | 'c'; screen?: [number, number]; board?: [number, number] };
+// from: which side of the words the arrow leaves by (else the side facing what it points at)
+type Note = { at: [number, number, number]; align?: 'r' | 'c'; screen?: [number, number]; board?: [number, number]; from?: 'r' };
 const NOTES: Note[] = [
-  { at: [1080, 150, 860], align: 'r', screen: [2200, 64] },
-  { at: [130, 300, 1780], align: 'c', screen: [1620, 250] },
+  { at: [590, 150, 1200], align: 'c', screen: [2200, 64] }, // (2026-12-18, the user: more toward the screen's middle)
+  { at: [130, 300, 1780], align: 'c', screen: [1704, 176], from: 'r' }, // (from its end, up to the message's side)
   { at: [760, 1176, 900], screen: [690, 1102] },
-  { at: [470, 150, 1460], board: [1545, 706] },
+  { at: [470, 250, 1460], board: [1545, 706] }, // (2026-12-18, the user: lower, into the room there is)
 ];
 /* the room the board is fitted into, from each second on (the screen's top and foot of it, in the screenshot's
    pixels; across, always 130 to 1930): under the note at the top; under the message's note, under the notch; over
    the views' note at the foot (the video's window over the board then); under the note again; and back to all of it.
    Outside it the board is covered over (.cd9-m-room), so the note stands on clear canvas */
-const FITS: [number, number, number][] = [[0, 380, 1440], [8.7, 470, 1440], [13.7, 130, 1166], [21.8, 340, 1440], [26.4, 185, 1415]];
+const FITS: [number, number, number][] = [[0, 380, 1440], [8.7, 470, 1440], [13.7, 130, 1166], [21.8, 430, 1440], [26.4, 185, 1415]];
 
 const at = (x: number, y: number, w: number, h: number) => ({ '--x': x, '--y': y, '--w': w, '--h': h }) as CSSProperties;
 
@@ -129,12 +130,16 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
       const k = notes.findIndex((n) => t >= n.from && t < n.to);
       // (measured every tick while it shows, so a page still settling, a font come late, can't leave it wrong)
       if (k >= 0) {
-        const n = NOTES[k], sr = screen.getBoundingClientRect(), q = 2380 / sr.width, r = notes[k].node.firstElementChild!.getBoundingClientRect(); // (the words themselves, not their box)
+        const n = NOTES[k], sr = screen.getBoundingClientRect(), q = 2380 / sr.width, rg = document.createRange();
+        // (the words themselves, line by line, not their box)
+        rg.selectNodeContents(notes[k].node.firstElementChild!);
+        const rs = [...rg.getClientRects()], r = { left: Math.min(...rs.map((x) => x.left)), right: Math.max(...rs.map((x) => x.right)), top: Math.min(...rs.map((x) => x.top)), bottom: Math.max(...rs.map((x) => x.bottom)) };
         const L = (r.left - sr.left) * q, T = (r.top - sr.top) * q, R = (r.right - sr.left) * q, B = (r.bottom - sr.top) * q;
         const [ex, ey] = n.screen ?? [1030 + (n.board![0] - (x + w / 2)) * z, cy + (n.board![1] - (y + h / 2)) * z];
         const pad = 18;
         let sx: number, sy: number;
-        if (ey > B) { sx = Math.min(R - 30, Math.max(L + 30, ex)); sy = B + pad; }
+        if (n.from === 'r') { sx = R + pad; sy = (T + B) / 2; }
+        else if (ey > B) { sx = Math.min(R - 30, Math.max(L + 30, ex)); sy = B + pad; }
         else if (ey < T) { sx = Math.min(R - 30, Math.max(L + 30, ex)); sy = T - pad; }
         else if (ex > R) { sx = R + pad; sy = (T + B) / 2; } else { sx = L - pad; sy = (T + B) / 2; }
         // a hand's curve: bowed to one side by a fifth of its length
@@ -228,6 +233,10 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
                 <p className="cd9-m-launch cd9-m-in" data-at={25.6} data-long={lines?.[4] ? '' : undefined}>{lines?.[4]?.[2] ?? 'Find six people who think they can beat Wispr Flow. Beat it, and take home a brand new Porsche 911.'}</p>
                 <i /><i /><i /><i />
               </div>
+              {/* (2026-12-18, the user) in the launch card, over it: from the story's last words up to the launch's film */}
+              <svg className="cd9-m-wires" viewBox="0 0 4320 1330">
+                <path data-at={26.2} pathLength={1} d="M4084 1022C4150 1004 4162 930 4142 870" /><path data-at={26.7} pathLength={1} d="M4118 894L4142 866L4162 893" />
+              </svg>
             </div>
           </div>
 
