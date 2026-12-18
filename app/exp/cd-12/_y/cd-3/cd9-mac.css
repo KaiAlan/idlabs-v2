@@ -154,8 +154,11 @@
 /* the canvas kept clear above and below the board while a note shows (Cd9Mac FITS: --f0, --f1, the board's room),
    the canvas's own grey, softly edged; moving with the camera */
 .cd9-m-room { position: absolute; left: calc(83 * var(--p)); right: calc(220 * var(--p)); top: calc(123 * var(--p)); bottom: 0; pointer-events: none; --f0: 185; --f1: 1415; }
-.cd9-m-room i { position: absolute; left: 0; right: 0; transition: height 0.8s cubic-bezier(0.65, 0, 0.2, 1); }
+.cd9-m-room { opacity: 0; transition: opacity 0.45s ease; }
+.cd9-m-room[data-on] { opacity: 1; }
+.cd9-m-room i { position: absolute; left: 0; right: 0; }
 .cd9-m-room i:first-child { top: 0; height: calc(max(0, var(--f0) - 123 - 14) * var(--p)); background: linear-gradient(#f5f5f5 calc(100% - 26 * var(--p)), rgb(245 245 245 / 0)); }
 .cd9-m-room i:last-child { bottom: 0; height: calc(max(0, 1548 - var(--f1) - 14) * var(--p)); background: linear-gradient(rgb(245 245 245 / 0), #f5f5f5 calc(26 * var(--p))); }
 /* the story's last line in the launch card (in place of its own words): longer, so a little smaller */
 .cd9-m-screen .cd9-m-launch[data-long] { font-size: calc(50 * var(--p)); line-height: 1.16; }
+.cd9-m-view.is-over { background: none; pointer-events: none; }

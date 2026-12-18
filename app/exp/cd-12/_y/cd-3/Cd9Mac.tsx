@@ -50,11 +50,12 @@ const CLICKS = [11.4, 15.9];
    into what is left (FITS), a little smaller. In the order of the lines: the clock (2:14 AM); the message out of
    the notch; the video's views; the lineup idea once the two are joined. The last line is the launch card's own words
    (2026-12-18, the user: in place of its "Find six people…"), no note */
-// from: which side of the words the arrow leaves by (else the side facing what it points at)
-type Note = { at: [number, number, number]; align?: 'r' | 'c'; screen?: [number, number]; board?: [number, number]; from?: 'r' };
+// from: where on the words the arrow leaves (r: their right side; r1: the end of their first line; else the side facing
+// what it points at); bow: how far its curve bows, of its length, and to which side (default 0.2)
+type Note = { at: [number, number, number]; align?: 'r' | 'c'; screen?: [number, number]; board?: [number, number]; from?: 'r' | 'r1'; bow?: number };
 const NOTES: Note[] = [
-  { at: [590, 150, 1200], align: 'c', screen: [2200, 64] }, // (2026-12-18, the user: more toward the screen's middle)
-  { at: [130, 300, 1780], align: 'c', screen: [1704, 176], from: 'r' }, // (from its end, up to the message's side)
+  { at: [590, 150, 1200], align: 'c', screen: [2212, 74], from: 'r1', bow: -0.22 }, // (2026-12-18, the user: more toward the screen's middle; the arrow from the first line's end, arcing up to under the clock)
+  { at: [130, 370, 1780], align: 'c', screen: [1510, 276], bow: 0.08 }, // (short, nearly straight, up to the message under its thumbnail)
   { at: [760, 1176, 900], screen: [690, 1102] },
   { at: [470, 250, 1460], board: [1545, 706] }, // (2026-12-18, the user: lower, into the room there is)
 ];
@@ -62,7 +63,7 @@ const NOTES: Note[] = [
    pixels; across, always 130 to 1930): under the note at the top; under the message's note, under the notch; over
    the views' note at the foot (the video's window over the board then); under the note again; and back to all of it.
    Outside it the board is covered over (.cd9-m-room), so the note stands on clear canvas */
-const FITS: [number, number, number][] = [[0, 380, 1440], [8.7, 470, 1440], [13.7, 130, 1166], [21.8, 430, 1440], [26.4, 185, 1415]];
+const FITS: [number, number, number][] = [[0, 380, 1440], [8.7, 560, 1440], [13.7, 130, 1166], [21.8, 430, 1440], [26.4, 185, 1415]];
 
 const at = (x: number, y: number, w: number, h: number) => ({ '--x': x, '--y': y, '--w': w, '--h': h }) as CSSProperties;
 
@@ -100,7 +101,7 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const world = el.querySelector<HTMLElement>('.cd9-m-world')!;
+    const worlds = [...el.querySelectorAll<HTMLElement>('.cd9-m-world')];
     const pointer = el.querySelector<HTMLElement>('.cd9-m-pointer')!;
     // data-at / data-to on the old clock (warped); a note's data-t / data-u on the new one
     const parts = [...el.querySelectorAll<HTMLElement | SVGElement>('[data-at], [data-t]')].map((node) => {
@@ -122,10 +123,12 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
       // (covered over only while a note shows: elsewhere the board runs to the canvas's edges as ever)
       const noting = notes.some((n) => t >= n.from && t < n.to);
       // (to the board's own edges as framed, so nothing of it round the frame shows in the note's room)
-      room.style.setProperty('--f0', String(noting ? Math.max(f0, cy - (h * z) / 2) : 0)); room.style.setProperty('--f1', String(noting ? Math.min(f1, cy + (h * z) / 2) : 9999));
-      world.style.setProperty('--z', z.toFixed(4));
-      world.style.setProperty('--tx', (1030 - 83 - (x + w / 2) * z).toFixed(1));
-      world.style.setProperty('--ty', (cy - 123 - (y + h / 2) * z).toFixed(1));
+      // (faded in and out, never slid: 2026-12-18, the user)
+      room.style.setProperty('--f0', String(Math.max(f0, cy - (h * z) / 2))); room.style.setProperty('--f1', String(Math.min(f1, cy + (h * z) / 2)));
+      room.toggleAttribute('data-on', noting);
+      for (const world of worlds) world.style.setProperty('--z', z.toFixed(4));
+      for (const world of worlds) world.style.setProperty('--tx', (1030 - 83 - (x + w / 2) * z).toFixed(1));
+      for (const world of worlds) world.style.setProperty('--ty', (cy - 123 - (y + h / 2) * z).toFixed(1));
       // the note showing: its arrow, from the side of its words nearest what it points at, to that (on the board: where the camera has it)
       const k = notes.findIndex((n) => t >= n.from && t < n.to);
       // (measured every tick while it shows, so a page still settling, a font come late, can't leave it wrong)
@@ -138,13 +141,16 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
         const [ex, ey] = n.screen ?? [1030 + (n.board![0] - (x + w / 2)) * z, cy + (n.board![1] - (y + h / 2)) * z];
         const pad = 18;
         let sx: number, sy: number;
-        if (n.from === 'r') { sx = R + pad; sy = (T + B) / 2; }
+        if (n.from === 'r1') {
+          const first = rs.filter((x) => x.top - r.top < 4);
+          sx = (Math.max(...first.map((x) => x.right)) - sr.left) * q + pad; sy = (Math.max(...first.map((x) => (x.top + x.bottom) / 2)) - sr.top) * q;
+        } else if (n.from === 'r') { sx = R + pad; sy = (T + B) / 2; }
         else if (ey > B) { sx = Math.min(R - 30, Math.max(L + 30, ex)); sy = B + pad; }
         else if (ey < T) { sx = Math.min(R - 30, Math.max(L + 30, ex)); sy = T - pad; }
         else if (ex > R) { sx = R + pad; sy = (T + B) / 2; } else { sx = L - pad; sy = (T + B) / 2; }
-        // a hand's curve: bowed to one side by a fifth of its length
-        const mx = (sx + ex) / 2, my = (sy + ey) / 2, dx = ex - sx, dy = ey - sy;
-        const d = `M${sx.toFixed(0)} ${sy.toFixed(0)}Q${(mx - dy * 0.2).toFixed(0)} ${(my + dx * 0.2).toFixed(0)} ${ex.toFixed(0)} ${ey.toFixed(0)}`;
+        // a hand's curve: bowed to one side (by `bow` of its length)
+        const mx = (sx + ex) / 2, my = (sy + ey) / 2, dx = ex - sx, dy = ey - sy, b = n.bow ?? 0.2;
+        const d = `M${sx.toFixed(0)} ${sy.toFixed(0)}Q${(mx - dy * b).toFixed(0)} ${(my + dx * b).toFixed(0)} ${ex.toFixed(0)} ${ey.toFixed(0)}`;
         if (d !== drawn) { drawn = d; arrows[k].forEach((a) => a.setAttribute('d', d)); }
       }
       const [, px, py] = POINTER.findLast(([s]) => t >= warp(s))!;
@@ -216,10 +222,7 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
               <p className="cd9-m-sticky cd9-m-in" data-at={18.6} style={at(2530, 1140, 290, 190)}>What if we park a Porsche in the middle?</p>
 
               {/* 3. the two joined */}
-              <svg className="cd9-m-wires" viewBox="0 0 4320 1330">
-                <path data-at={20.4} pathLength={1} d="M1840 860C2060 560 2500 420 2880 520" /><path data-at={20.9} pathLength={1} d="m2850 494 32 27-38 18" />
-                <path data-at={20.4} pathLength={1} d="M2760 860C2830 850 2810 760 2880 740" /><path data-at={20.9} pathLength={1} d="m2848 728 34 11-22 28" />
-              </svg>
+              {/* the two joined: drawn over the canvas kept clear for the notes (the board's copy above it, .is-over) */}
               <div className="cd9-m-final cd9-m-in" data-at={22} style={at(2920, 190, 1360, 1040)}>
                 <p className="cd9-m-title">Wait. What if we put them together?</p>
                 <div className="cd9-m-sum">
@@ -242,6 +245,17 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
 
           {/* the canvas kept clear round the board while a note shows (FITS) */}
           <div className="cd9-m-room"><i /><i /></div>
+
+          {/* (2026-12-18, the user: the line arcing up over the notes' room vanished under it) the wires from the two to
+              the launch, on a copy of the board's frame over the room, moved by the same camera */}
+          <div className="cd9-m-view is-over">
+            <div className="cd9-m-world">
+              <svg className="cd9-m-wires" viewBox="0 0 4320 1330">
+                <path data-at={20.4} pathLength={1} d="M1840 860C2060 560 2500 420 2880 520" /><path data-at={20.9} pathLength={1} d="m2850 494 32 27-38 18" />
+                <path data-at={20.4} pathLength={1} d="M2760 860C2830 850 2810 760 2880 740" /><path data-at={20.9} pathLength={1} d="m2848 728 34 11-22 28" />
+              </svg>
+            </div>
+          </div>
 
           {/* Figma's panels, back over the board */}
           <i className="cd9-m-panel" style={at(102, 142, 318, 78)} />
