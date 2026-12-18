@@ -353,7 +353,8 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       const real = Math.min(300, then ? now - then : 16.7); // (the reel by the clock, however slow the frames)
       then = now;
       const fresh = cur < 0;
-      cur = cur < 0 || still ? to : cur + (to - cur) * (1 - Math.pow(1 - EASE, dt / 16.7));
+      // (gliding card to card: the glide is eased already, the deck goes with it, nothing trailing)
+      cur = cur < 0 || still || gliding ? to : cur + (to - cur) * (1 - Math.pow(1 - EASE, dt / 16.7));
       if (Math.abs(to - cur) < 0.0005) cur = to;
       const goal = to;
 
@@ -613,6 +614,135 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       c.node.addEventListener('pointerenter', on); c.node.addEventListener('pointerleave', on);
       return () => { c.node.removeEventListener('pointerenter', on); c.node.removeEventListener('pointerleave', on); };
     });
+    /* (2026-12-18, the user) one card a gesture: a wheel's push or a short swipe glides to the next card, nothing
+       left in between; the wheel's leftover momentum dropped (as Cd3Stage's stops). A card rests where it has just
+       come in (`arr`); its rest, the stretch of scroll where nothing moves (to `out`), is jumped, never glided: the
+       glide is the card's own move and nothing else (gliding across the still part read as snappy, then lag). Past
+       the last card the deal scrolls freely; above the first, the page */
+    type Glider = { scrollTo: (t: number, o: object) => void };
+    // (too snappy, the user) eased in and out, Material's standard curve (0.4, 0, 0.2, 1), about a second
+    const bez = (x1: number, y1: number, x2: number, y2: number) => {
+      const f = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+      return (x: number) => { let lo = 0, hi = 1; for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (f(x1, x2, m) < x) lo = m; else hi = m; } return f(y1, y2, (lo + hi) / 2); };
+    };
+    const NEAR = 3, GLIDE = 1.1, IDLE = 140, glideEase = bez(0.4, 0, 0.2, 1);
+    // (measured on a wheel, a touch, a resize, never on every scroll: a layout read a frame stutters)
+    let arr: number[] = [], out: number[] = [];
+    const measure0 = () => {
+      const t = el.getBoundingClientRect().top + window.scrollY, H = window.innerHeight;
+      arr = at.map((v) => Math.round(t + v * H)); out = at.map((v, k) => Math.round(t + (v + hold[k]) * H));
+    };
+    measure0();
+    let gliding = 0, gseq = 0, gate = false, gateAt = 0, wheelAt = 0, wheelD = 0, lastY = window.scrollY, dir = 1, touching = false, idle = 0;
+    const lenisG = () => (window as unknown as { __lenis?: Glider }).__lenis;
+    const jump = (y: number) => { const l = lenisG(); if (l) l.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); lastY = y; };
+    const glide = (to: number, then?: number) => {
+      const id = (gliding = ++gseq), from = window.scrollY, l = lenisG();
+      const done = () => { if (id !== gliding) return; if (then !== undefined) jump(then); gliding = 0; lastY = window.scrollY; gateAt = performance.now(); };
+      gate = true; gateAt = Infinity;
+      const duration = still ? 0 : GLIDE * Math.max(0.8, Math.min(1.2, Math.abs(to - from) / window.innerHeight / MOVE));
+      window.setTimeout(() => { if (id === gliding) done(); }, duration * 1000 + 400);
+      if (l && duration) { l.scrollTo(to, { duration, easing: glideEase, lock: true, force: true, onComplete: done }); return; }
+      if (!duration) { window.scrollTo(0, to); done(); return; }
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        if (id !== gliding) return;
+        const t = clamp((now - t0) / (duration * 1000));
+        window.scrollTo(0, from + (to - from) * glideEase(t));
+        if (t < 1) requestAnimationFrame(tick); else done();
+      };
+      requestAnimationFrame(tick);
+    };
+    // the card the page is at (-1: above the cards; N: past them, in the deal)
+    const which = (y: number) => {
+      if (y < arr[0] - NEAR) return -1;
+      if (y > out[N - 1] + NEAR) return N;
+      let i = 0;
+      while (i < N - 1 && y >= arr[i + 1] - NEAR) i++;
+      return i;
+    };
+    // one card on (d 1) or back (-1); false: past the cards' ends, the page's own scroll goes on
+    const go = (d: number, dry = false) => {
+      const y = window.scrollY, i = which(y);
+      if (i < 0 || i >= N) return false;
+      if (d > 0) {
+        if (i === N - 1) { if (!dry && y < out[i] - NEAR) jump(out[i]); return false; }
+        if (!dry) { if (y < out[i]) jump(out[i]); glide(arr[i + 1]); }
+        return true;
+      }
+      if (y > out[i] + NEAR) { if (!dry) glide(out[i], arr[i]); return true; } // part way out of it: back
+      if (i === 0) { if (!dry && y > arr[0] + NEAR) jump(arr[0]); return false; }
+      if (!dry) { if (y > arr[i]) jump(arr[i]); glide(out[i - 1], arr[i - 1]); }
+      return true;
+    };
+    const onCardWheel = (e: WheelEvent) => {
+      if (going || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const eat = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+      const now = e.timeStamp, gap = now - wheelAt, a = Math.abs(e.deltaY);
+      // a new gesture: after a pause in the wheel, or a push harder than the dying momentum (only once landed)
+      const fresh = gap > 160 || (!gliding && a > wheelD * 1.5 + 4);
+      wheelAt = now; wheelD = a;
+      if (gliding) { eat(); return; }
+      if (fresh) measure0();
+      const d = Math.sign(e.deltaY);
+      if (gate && !fresh) { eat(); return; } // the last glide's leftover momentum: never carried on
+      gate = false;
+      if (!go(d, true)) { go(d); return; }
+      eat(); go(d);
+    };
+    // left part way between two cards any other way (keys, the scrollbar): finished the way it was going
+    const settle = () => {
+      if (gliding || touching || going) return;
+      const y = window.scrollY, i = which(y);
+      if (i < 0 || i >= N || y <= out[i] + NEAR) return; // at a card (its still part): rested
+      if (dir > 0 && i < N - 1) glide(arr[i + 1]); else glide(out[i], arr[i]);
+    };
+    const onCardScroll = () => {
+      const y = window.scrollY;
+      if (y !== lastY) dir = y > lastY ? 1 : -1;
+      if (!gliding && performance.now() - wheelAt < 1500) {
+        // the page's own scroll carried in over the first card from above, or up over the last from the deal: it rests there
+        if (lastY < arr[0] - NEAR && y > arr[0] + NEAR) glide(arr[0]);
+        else if (lastY > out[N - 1] + NEAR && y < out[N - 1] - NEAR) glide(out[N - 1], arr[N - 1]);
+      }
+      lastY = y;
+      window.clearTimeout(idle); idle = window.setTimeout(settle, IDLE);
+    };
+    /* a finger: inside the cards the swipe is the page's own no more (no momentum to carry it past one): a short
+       swipe either way, once it has gone 8px, glides one card on at once */
+    let ty = 0, swiped = false;
+    const onCardTouch = (e: TouchEvent) => {
+      touching = e.touches.length > 0;
+      if (e.type === 'touchstart') { ty = e.touches[0]?.clientY ?? 0; swiped = false; if (!gliding) measure0(); return; }
+      if (!touching) { window.clearTimeout(idle); idle = window.setTimeout(settle, IDLE); }
+    };
+    const onCardMove = (e: TouchEvent) => {
+      if (going || e.touches.length !== 1) return;
+      const dy = ty - e.touches[0].clientY;
+      if (swiped || gliding) { if (e.cancelable) e.preventDefault(); return; }
+      if (!go(Math.sign(dy) || 1, true)) return; // past the cards' ends: the page's own scroll
+      if (e.cancelable) e.preventDefault();
+      if (Math.abs(dy) < 8) return;
+      swiped = true;
+      go(Math.sign(dy));
+    };
+    window.addEventListener('wheel', onCardWheel, { passive: false, capture: true });
+    window.addEventListener('scroll', onCardScroll, { passive: true });
+    window.addEventListener('touchstart', onCardTouch, { passive: true });
+    window.addEventListener('touchmove', onCardMove, { passive: false });
+    window.addEventListener('touchend', onCardTouch, { passive: true });
+    window.addEventListener('touchcancel', onCardTouch, { passive: true });
+    window.addEventListener('resize', measure0);
+    const unsnap = () => {
+      window.removeEventListener('resize', measure0);
+      gliding = 0; window.clearTimeout(idle);
+      window.removeEventListener('wheel', onCardWheel, { capture: true });
+      window.removeEventListener('scroll', onCardScroll);
+      window.removeEventListener('touchstart', onCardTouch);
+      window.removeEventListener('touchmove', onCardMove);
+      window.removeEventListener('touchend', onCardTouch);
+      window.removeEventListener('touchcancel', onCardTouch);
+    };
     // the tabs: back to where the deck starts to be dealt, the transition seen from its start
     const replay = () => requestAnimationFrame(() => { put(end + (still ? DEAL : 0.05)); cur = -1; kick(); });
     size();
@@ -622,7 +752,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
     window.addEventListener('resize', size);
     window.addEventListener('cd10-end', size);
     window.addEventListener('cd10-replay', replay);
-    return () => { hovers.forEach((off) => off()); alive = false; play(0); want = dark = false; window.clearTimeout(retry); quiet?.(); html.removeAttribute('data-cd10-dark'); cancelAnimationFrame(raf); window.removeEventListener('scroll', kick); window.removeEventListener('resize', size); window.removeEventListener('cd10-end', size); window.removeEventListener('cd10-replay', replay); };
+    return () => { unsnap(); hovers.forEach((off) => off()); alive = false; play(0); want = dark = false; window.clearTimeout(retry); quiet?.(); html.removeAttribute('data-cd10-dark'); cancelAnimationFrame(raf); window.removeEventListener('scroll', kick); window.removeEventListener('resize', size); window.removeEventListener('cd10-end', size); window.removeEventListener('cd10-replay', replay); };
     // the cards are written in the page, the same for good
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
