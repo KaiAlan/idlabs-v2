@@ -64,9 +64,12 @@ const PEEK_AT: [number, number, number, number, number, number][] = [
   [-0.16, -6, 0.2, 5, 0.5, 0.44], [0.18, 4, -0.14, -7, 0.44, 0.52], [-0.05, -3, 0.12, 8, 0.54, 0.42], [0.2, -8, -0.18, 3, 0.42, 0.5],
   [-0.2, 5, 0.06, -4, 0.48, 0.46], [0.08, -5, -0.2, 6, 0.52, 0.44], [-0.12, 7, 0.18, -3, 0.44, 0.5], [0.16, -4, -0.08, 5, 0.5, 0.46],
 ];
-type Peek = 'behind' | 'apart' | 'shown';
+type Peek = 'behind' | 'apart' | 'shown' | 'side';
 // (2026-12-18, the user) a third, 'None' (no hover): the shots already out, apart, whenever the card rests in front
-const PEEK_WAYS: [Peek, string][] = [['apart', 'Apart'], ['behind', 'Behind'], ['shown', 'None']];
+const PEEK_WAYS: [Peek, string][] = [['apart', 'Apart'], ['behind', 'Behind'], ['shown', 'None'], ['side', 'Side']];
+/* (2026-12-18, the user) side: the card a little smaller and to the left, one candid shot standing beside it on the
+   right, as tall as the card (cd10-stack.css): of the card's size, and how far left (of its width) */
+const SIDE_K = 0.76, SIDE_X = 0.17;
 type NotesWay = 'screen' | 'beside';
 const NOTES_WAYS: [NotesWay, string][] = [['screen', 'On screen'], ['beside', 'Beside']];
 // the tabs while the deck is pinned and its cards still one on another (not yet dealt)
@@ -159,7 +162,9 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
   const [notes, pickNotes] = useOption<NotesWay>('notes', NOTES_WAYS, 'screen');
   useEffect(() => { root.current?.toggleAttribute('data-notes-beside', notes === 'beside'); }, [notes]);
   useEffect(() => {
-    root.current?.toggleAttribute('data-peek-apart', peek !== 'behind');
+    root.current?.toggleAttribute('data-peek-apart', peek !== 'behind' && peek !== 'side');
+    root.current?.toggleAttribute('data-peek-side', peek === 'side');
+    window.dispatchEvent(new Event('scroll'));
     root.current?.toggleAttribute('data-peek-shown', peek === 'shown');
     window.dispatchEvent(new Event('scroll'));
   }, [peek]);
@@ -441,6 +446,8 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
 
       // the cards dealt so far: the one under them is the top of the deck then, at its full strength
       const gone = clamp((z - 0.14) / 0.065, 0, N - 1);
+      const pf = Math.min(N - 1, Math.max(0, Math.floor(P))), hs = (i: number) => (deck[Math.min(N - 1, i)].peek ? 1 : 0);
+      const sideAmt = el.hasAttribute('data-peek-side') ? mix(hs(pf), hs(pf + 1), smooth(clamp(P - pf))) : 0;
       deck.forEach((c, k) => {
         const d = z > 0 ? Math.min(0, k - (P - gone)) : k - P;
         let x = 0, y = 0, s = 1, veil = 0, o = 1;
@@ -452,10 +459,14 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
           veil = clamp(b * 0.2);
           o = clamp(DEEP + 1 - b);
         }
+        // side: the deck smaller and to the left while the card in front has a shot beside it (eased between cards),
+        // back to the middle as the deck draws back
+        const sd = sideAmt * (1 - draw);
+        if (sd) { s *= mix(1, SIDE_K, sd); x -= SIDE_X * cw * sd; }
         if (z > 0) {
           const g = mix(1, 0.5, draw), t = smooth(clamp((z - 0.14 - (N - 1 - k) * 0.065) / 0.22));
           const [tx, ty] = slot(before.length + k);
-          x = tx * t; y = mix(y * g + (H * 0.5 - cy) * draw, ty, t); s = mix(s * g, size, t);
+          x = mix(x, tx, t); y = mix(y * g + (H * 0.5 - cy) * draw, ty, t); s = mix(s * g, size, t);
           veil *= 1 - t;
         }
         const tilt = z > 0 && b1 && !b1.reel ? JIT[(before.length + k) % 12][2] * smooth(clamp((z - 0.14 - (N - 1 - k) * 0.065) / 0.22)) : 0;
@@ -470,7 +481,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
           if (front && c.peek.style.transform !== c.node.style.transform) c.peek.style.transform = c.node.style.transform;
           const vis = front ? 'visible' : 'hidden';
           if (c.peek.style.visibility !== vis) c.peek.style.visibility = vis;
-          const out = (c.hover || el.hasAttribute('data-peek-shown')) && z === 0 && Math.abs(d) < 0.04;
+          const out = el.hasAttribute('data-peek-side') ? z === 0 && Math.abs(d) < 0.3 : (c.hover || el.hasAttribute('data-peek-shown')) && z === 0 && Math.abs(d) < 0.04;
           if (out !== c.peek.hasAttribute('data-out')) c.peek.toggleAttribute('data-out', out);
         }
         c.veil.style.opacity = veil.toFixed(3);
