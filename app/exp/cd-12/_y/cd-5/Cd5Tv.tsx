@@ -90,6 +90,8 @@ let K = K0;
 /* The map at the window's full size. An 8-bit map steps the shift in jumps of scale / 255 px, about a
    quarter of a pixel at this strength, which the tube's softness (the blur after) hides. */
 const MAP_RES = 4;
+// the clean bend's reads, at most px either way along the diagonal (#tv-barrel-clean)
+const AA = 0.5;
 function barrel(W: number, H: number) {
   // the largest shift, either way: u (1 − u²) is largest at u = 1/√3; and room for the tear
   const scale = 2 * Math.ceil((K * 0.385) * Math.max(W, H) / 2 + 4);
@@ -173,6 +175,7 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
   const streak = useRef<HTMLCanvasElement>(null);
   const roll = useRef<HTMLDivElement>(null);
   const rollImg = useRef<SVGFEImageElement>(null);
+  const clean = useRef<SVGFilterElement>(null);
 
   useEffect(() => {
     flare(star.current!, 'star');
@@ -200,6 +203,16 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
       for (const el of [fe, fe.parentElement!]) for (const [k, v] of [['x', '0'], ['y', '0'], ['width', `${W}`], ['height', `${H}`]]) el.setAttribute(k, v);
       fe.setAttribute('href', m.map);
       mapDisp.current!.setAttribute('scale', `${m.scale}`);
+      // the clean bend's (cd-12's gallery): the same map, read twice, AA px either way along the diagonal
+      const cf = clean.current!;
+      for (const [k, v] of [['x', '0'], ['y', '0'], ['width', `${W}`], ['height', `${H}`]]) cf.setAttribute(k, v);
+      cf.querySelectorAll('feImage').forEach((n) => { for (const [k, v] of [['x', '0'], ['y', '0'], ['width', `${W}`], ['height', `${H}`]]) n.setAttribute(k, v); n.setAttribute('href', m.map); });
+      cf.querySelectorAll('feDisplacementMap').forEach((n) => n.setAttribute('scale', `${m.scale}`));
+      // four reads along the diagonal, -3/4 to 3/4 of AA*2 apart: a bent edge in four shades, not a step
+      cf.querySelectorAll('feColorMatrix').forEach((n, k) => {
+        const v = (((k - 1.5) / 1.5) * AA / m.scale).toFixed(5);
+        n.setAttribute('values', `1 0 0 0 ${v}  0 1 0 0 ${v}  0 0 1 0 0  0 0 0 1 0`);
+      });
       rollImg.current!.setAttribute('width', `${W}`);
       rollImg.current!.setAttribute('height', `${TALL * H}`);
       gc.width = Math.ceil(window.innerWidth / 2.5);
@@ -370,6 +383,18 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
           {/* the displacement takes whole pixels, so type steps where the shift crosses one; a tube's
               softness smooths the steps */}
           <feGaussianBlur in="rolled" stdDeviation="0.6" />
+        </filter>
+        {/* /exp/cd-12 (2026-12-18, the user: the cards' edges stepped): the bend alone, no tear, for the gallery
+            (html[data-tv-clean], cd5.css). A displacement takes the nearest pixel, so a bent edge stairs; here it is
+            read four times, a little apart along the diagonal (the map nudged up to AA px each way), and averaged:
+            the edges smooth, nothing blurred more than a hair */}
+        <filter ref={clean} id="tv-barrel-clean" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+          <feImage preserveAspectRatio="none" result="map" />
+          {['a', 'b', 'c', 'd'].map((n) => <feColorMatrix key={n} in="map" type="matrix" result={`map-${n}`} />)}
+          {['a', 'b', 'c', 'd'].map((n) => <feDisplacementMap key={n} in="SourceGraphic" in2={`map-${n}`} xChannelSelector="R" yChannelSelector="G" result={n} />)}
+          <feComposite in="a" in2="b" operator="arithmetic" k1="0" k2="0.5" k3="0.5" k4="0" result="ab" />
+          <feComposite in="c" in2="d" operator="arithmetic" k1="0" k2="0.5" k3="0.5" k4="0" result="cd" />
+          <feComposite in="ab" in2="cd" operator="arithmetic" k1="0" k2="0.5" k3="0.5" k4="0" />
         </filter>
       </svg>
     </div>

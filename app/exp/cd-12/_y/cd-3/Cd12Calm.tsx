@@ -35,12 +35,17 @@ export default function Cd12Calm() {
       raf = 0;
       const H = window.innerHeight;
       const deck = document.querySelector('.cd10');
+      // the claim shows (it waits, pinned, until the clients have gone), or the gallery is well on its way
+      const gallery = () => Number(getComputedStyle(document.querySelector('.cd3-work .cd3-lead') ?? root).opacity) > 0.05 && top('.cd3-work') < H * 0.6
+        || top('.cd3-work') < -H * 0.8;
+      let clean = false;
       const calm = top('.cd9-j') < H * 0.75 ? false
         : deck?.hasAttribute('data-dealt') || (deck && deck.getBoundingClientRect().bottom < H * 0.5) ? true
         : top('.cd3-process > .cd3-step') < H * 0.6 ? false
-        // the claim shows (it waits, pinned, until the clients have gone), or the gallery is well on its way
-        : Number(getComputedStyle(document.querySelector('.cd3-work .cd3-lead') ?? root).opacity) > 0.05 && top('.cd3-work') < H * 0.6
-          || top('.cd3-work') < -H * 0.8;
+        : (clean = gallery());
+      /* (2026-12-18, the user) the gallery scene, the claim to "Our Creative Process": no TV at all but the curve
+         (html[data-tv-clean], cd5.css and Cd5Tv): no grain, band, scanlines, shade or colour fringe */
+      if (clean !== ('tvClean' in root.dataset)) root.toggleAttribute('data-tv-clean', clean);
       if (calm === ('tvCalm' in root.dataset)) return;
       root.toggleAttribute('data-tv-calm', calm);
     };
@@ -50,7 +55,7 @@ export default function Cd12Calm() {
     window.addEventListener('resize', kick);
     // the deck deals itself out on its own frames, after the scroll: looked at again a little later too
     const slow = window.setInterval(kick, 400);
-    return () => { cancelAnimationFrame(raf); window.clearTimeout(fading); delete root.dataset.cd12Fade; window.removeEventListener('cd12-snow', onSnow); window.clearInterval(slow); window.removeEventListener('scroll', kick); window.removeEventListener('resize', kick); root.removeAttribute('data-tv-calm'); };
+    return () => { cancelAnimationFrame(raf); window.clearTimeout(fading); delete root.dataset.cd12Fade; window.removeEventListener('cd12-snow', onSnow); window.clearInterval(slow); window.removeEventListener('scroll', kick); window.removeEventListener('resize', kick); root.removeAttribute('data-tv-calm'); root.removeAttribute('data-tv-clean'); };
   }, []);
   return null;
 }

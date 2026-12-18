@@ -65,6 +65,13 @@ html[data-tv-up] .tv-edge { opacity: 1; transition: opacity 0.6s ease-out 0.6s, 
 html[data-tv-calm] .tv-edge { box-shadow: 0 0 0 60px #0b0b0c, inset 0 0 2px 1px rgba(0, 0, 0, 0.35); }
 html[data-tv-calm] .tv-edge::before, html[data-tv-calm] .tv-vignette { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .tv-edge { opacity: 1; } }
+/* /exp/cd-12 (2026-12-18, the user): the gallery scene (html[data-tv-clean], Cd12Calm): no TV but the curve, the
+   bend (.tv-bulge) and the screen's rounded shape; the grain, scanlines, band, roll, shade and colour fringe gone */
+html[data-tv-up][data-tv-clean] .tv-screen { opacity: 0; transition: opacity 0.6s ease; }
+html[data-tv-clean] .tv-edge { box-shadow: 0 0 0 60px #0b0b0c; }
+html[data-tv-clean] .tv-bulge { -webkit-backdrop-filter: url(#tv-barrel-clean); backdrop-filter: url(#tv-barrel-clean); }
+html[data-tv-clean] .tv-edge::before { opacity: 0; }
+html[data-tv][data-tv-clean] .cd.cd3 { text-shadow: none; }
 /* the corners a shade darker, very slightly, as a tube's are */
 .tv-vignette {
   background: radial-gradient(ellipse 75% 75% at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.05) 80%, rgba(0, 0, 0, 0.13) 100%);
