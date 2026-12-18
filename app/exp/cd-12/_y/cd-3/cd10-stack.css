@@ -94,8 +94,9 @@ html:not([data-theme]) :is(.opt-tabs[aria-label='Ending options'], .opt-tabs-ope
 .cd10-wall > :nth-child(3) .cd10-col { animation-duration: 38s; }
 .cd10-card[data-now] .cd10-col { animation-play-state: running; }
 .cd10-col img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.cd10-col img:nth-child(4n + 2) { aspect-ratio: 1; }
-.cd10-col img:nth-child(4n + 3) { aspect-ratio: 4 / 5; }
+/* (2026-12-18: three a column now, so the shapes go by threes, and the column's two copies match for the drift's seam) */
+.cd10-col img:nth-child(3n + 2) { aspect-ratio: 1; }
+.cd10-col img:nth-child(3n + 3) { aspect-ratio: 4 / 5; }
 @keyframes cd10-drift { to { transform: translateY(calc(-50% - var(--cw) * 0.0025)); } }
 /* 3. the call, its window the card */
 .cd10-card > .cd9-g { aspect-ratio: auto; }

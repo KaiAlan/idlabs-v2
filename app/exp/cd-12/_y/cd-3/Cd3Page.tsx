@@ -203,7 +203,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
   const call = (
     <Cd9Meet
       label="A video call: the creative director explaining to the two co-founders why the demo link goes in the first tweet"
-      people={[{ name: 'Creative Director', initial: 'C', tone: '#b3541e', photo: '/assets/cd12/meet-cd.webp' }, { name: 'Co-founder, CEO', initial: 'A', tone: '#00796b', photo: '/assets/cd12/meet-ceo.webp' }, { name: 'Co-founder, CTO', initial: 'M', tone: '#5e35b1', photo: '/assets/cd12/meet-cto.webp' }]}
+      people={[{ name: 'Ethan Cole', initial: 'E', tone: '#b3541e', photo: '/assets/cd12/meet-cd.webp' }, { name: 'Ruchir Jajoo', initial: 'R', tone: '#00796b', photo: '/assets/cd12/meet-ceo.webp' }, { name: 'Vedika Bhaia', initial: 'V', tone: '#5e35b1', photo: '/assets/cd12/meet-cto.webp' }]} /* (2026-12-18, the user: names on the tiles, no roles; the founders' tiles Ruchir's and Vedika's, their full names as components/about/content.ts has them; the creative director's a made-up stand-in) */
       caption="By tweet two, they’re already watching someone else’s launch."
     />
   );

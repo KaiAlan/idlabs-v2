@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import './cd12-credits.css';
 import { TOOLS } from '../../../../../components/flow/ToolsCollage';
 import { PAPERS } from '../../../../../components/SectionThree';
@@ -8,7 +8,7 @@ import { PAPERS } from '../../../../../components/SectionThree';
 /* /exp/cd-12 (2026-12-15, the user): a founders' note right before Join, played as a film's end credits: one
    screen, dark, the note and then the credits rolling up through it on their own, slowly and evenly, faded
    at the top and the foot. (2026-12-17, the user: no loop) once, up to the last card, which then stays in the middle;
-   the wheel or a finger moves it back or forward meanwhile, and it goes on rolling by itself. It rolls only
+   the wheel or a finger takes it back up meanwhile (2026-12-18, the user, again: not forward, the end credits' feel), and it goes on rolling by itself. It rolls only
    while the section is on the screen; scrolled back above it, it starts over next time. Reduced motion: all
    of it laid out still. The words are stand-ins (the user: dummy content for now). */
 
@@ -94,9 +94,10 @@ export default function Cd12Credits() {
     const fills = () => { const r = el.getBoundingClientRect(); return r.top <= 2 && r.bottom >= window.innerHeight - 2; };
     const take = (dy: number) => {
       const at = y + push;
-      /* (2026-12-17, the user: back and forward both) near its start (within what it rolls in a third of a second) the
-         wheel up goes to the page, as the roll moving on keeps it just under; at its end the wheel down is the page's */
-      if (!fills() || dy === 0 || (dy < 0 && at >= top() - SPEED / 3) || (dy > 0 && at <= to + 2)) { el.removeAttribute('data-lenis-prevent'); return false; }
+      /* (2026-12-18, the user: only back, upward, never forward: more of an end credits' feel; as 2026-12-17's first way)
+         the wheel down left to the page. Near its start (within what it rolls in a third of a second) the wheel up goes
+         to the page, as the roll moving on keeps it just under */
+      if (!fills() || dy >= 0 || at >= top() - SPEED / 3) { el.removeAttribute('data-lenis-prevent'); return false; }
       el.setAttribute('data-lenis-prevent', '');
       push = Math.min(top(), Math.max(to, at - dy)) - y;
       if (!raf) { seen = true; raf = requestAnimationFrame(tick); }
@@ -166,7 +167,7 @@ export default function Cd12Credits() {
           ))}
           <dl className="cd12-cr-list">
             <Row role="Offices">{OFFICES.map((o, j) => <span key={o}>{j > 0 && <br />}{o}</span>)}</Row>
-            <Row role="Address">{ADDRESS}</Row>
+            <Row role="Address">{/* (2026-12-18, the user) the street, then San Francisco on the second line */}{ADDRESS.split(', ').map((part, i) => i === 1 ? <Fragment key={i}><br />{part}</Fragment> : <Fragment key={i}>{i ? ', ' : ''}{part}</Fragment>)}</Row>
             <Row role="Status"><span className="cd12-cr-dot" aria-hidden="true" />All systems operational</Row>
           </dl>
 

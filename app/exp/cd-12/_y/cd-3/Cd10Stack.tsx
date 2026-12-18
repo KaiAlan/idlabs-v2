@@ -52,8 +52,10 @@ const TEXTS = [
 /* (2026-12-17, the user) the creative director's candid shots: two behind each card, in its own scene, that peek
    out left and right while the card is hovered */
 // (2026-12-17, the user) none on the Meet call's card (the third): it has its faces already
-// (2026-12-18, the user) cd-03 (him leaning on the camera on its tripod) off: the Ads Library card's cd-14 (at a laptop) instead
-const PEEKS: ([string, string] | null)[] = [[6, 10], [0, 5], null, [9, 11], [2, 18], [14, 13], [7, 8], [15, 16]].map(
+// (2026-12-18, the user) cd-03 (him leaning on the camera on its tripod) off: the on-set card's cd-14 (at a laptop) instead
+// (2026-12-18, the user) none on the Meta Ads Library card (the seventh), nor the laptop's, 'unexpected places' (the fourth)
+// (2026-12-18, the user: the ideas card's shots more meaningful) an idea being pitched: cd-01 at the wall of pinned pictures, talking it through; cd-07 pointing at the screen's references with a colleague
+const PEEKS: ([string, string] | null)[] = [[6, 10], [1, 7], null, null, [2, 18], [14, 13], null, [15, 16]].map(
   (p) => p && [`/assets/cd12/candid/cd-${String(p[0]).padStart(2, '0')}.webp`, `/assets/cd12/candid/cd-${String(p[1]).padStart(2, '0')}.webp`],
 );
 /* each card its own way out: the left shot's and the right's height off the middle (of the card's height), tilt
@@ -63,7 +65,7 @@ const PEEK_AT: [number, number, number, number, number, number][] = [
   [-0.2, 5, 0.06, -4, 0.48, 0.46], [0.08, -5, -0.2, 6, 0.52, 0.44], [-0.12, 7, 0.18, -3, 0.44, 0.5], [0.16, -4, -0.08, 5, 0.5, 0.46],
 ];
 type Peek = 'behind' | 'apart' | 'shown';
-// (2026-12-18, the user) a third: no side shots at all, the card alone
+// (2026-12-18, the user) a third, 'None' (no hover): the shots already out, apart, whenever the card rests in front
 const PEEK_WAYS: [Peek, string][] = [['apart', 'Apart'], ['behind', 'Behind'], ['shown', 'None']];
 // the tabs while the deck is pinned and its cards still one on another (not yet dealt)
 const decked = (r: DOMRect, vh: number) => r.top <= 1 && r.bottom >= vh - 1 && !!document.querySelector('.cd10-card[data-now]') && !document.querySelector('.cd10[data-laid]');
@@ -463,7 +465,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
           if (front && c.peek.style.transform !== c.node.style.transform) c.peek.style.transform = c.node.style.transform;
           const vis = front ? 'visible' : 'hidden';
           if (c.peek.style.visibility !== vis) c.peek.style.visibility = vis;
-          const out = c.hover && !el.hasAttribute('data-peek-shown') && z === 0 && Math.abs(d) < 0.04;
+          const out = (c.hover || el.hasAttribute('data-peek-shown')) && z === 0 && Math.abs(d) < 0.04;
           if (out !== c.peek.hasAttribute('data-out')) c.peek.toggleAttribute('data-out', out);
         }
         c.veil.style.opacity = veil.toFixed(3);
@@ -819,11 +821,13 @@ export const Room = ({ children }: { children: ReactNode }) => <div className="c
 export const Table = ({ children }: { children: ReactNode }) => <div className="cd10-table">{children}</div>;
 
 // the ideas in the room: a wall of what came of them, four columns drifting past one another
+/* (2026-12-18, the user: the launch films' stills off, their own pictures of the room in their place; the sketch,
+   the moodboard, the Blender scene and the two shoots' rigs kept) three a column (cd10-stack.css's shapes by threes) */
 const WALL = [
-  ['fishaudio-rig', 'matic-lab', 'wispr-opening', 'playerzero-red'],
-  ['pocketfm-pitch', 'matic-studio', 'idlabs-sketch', 'fishaudio-set-wide'],
-  ['lovable-200m', 'akai-bts', 'matic-zoom', 'playerzero-rally'],
-  ['idlabs-moodboard', 'pocketfm-phone', 'matic-spill', 'idlabs-blender-scene'],
+  ['idlabs-table-cards', 'fishaudio-rig', 'idlabs-keyboard'],
+  ['idlabs-gimbal-walk', 'idlabs-sketch', 'idlabs-miniature'],
+  ['idlabs-phone-piano', 'akai-bts', 'idlabs-sticky-path'],
+  ['idlabs-moodboard', 'idlabs-football-pitch', 'idlabs-blender-scene'],
 ];
 export function Wall() {
   return (
