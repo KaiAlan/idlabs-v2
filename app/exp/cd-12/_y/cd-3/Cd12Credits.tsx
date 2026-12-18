@@ -75,6 +75,8 @@ export default function Cd12Credits({ open, end: endAt = END, from: start0, flow
     /* (2026-12-17) the faded top kept short (80px) while the section is only partly on screen, under Join, so the roll
        is read there too, and back to its 22% as the section comes to fill the screen */
     const put = () => {
+      // (laid out in the page: never placed by hand again; a late resize or the fonts had pushed it left by half its width)
+      if ('flow' in el.dataset) return;
       roll.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0)`;
       const H = el.clientHeight, top = el.getBoundingClientRect().top;
       /* (2026-12-17, the user: at the page's end the roll ran under the wordmark at the top) the screen's top LOGO px kept

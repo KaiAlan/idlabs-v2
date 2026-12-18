@@ -74,10 +74,6 @@
 .cd12-h-tape-small > span { display: inline-flex; align-items: center; gap: 0.6em; }
 .cd12-pull[data-state='peek']:not([data-dragging]) .cd12-h-tape-small svg { animation: cd12-pull-nudge 2.4s ease-in-out infinite; }
 
-/* 3. the grip: a small bar to take hold of, "Pull up" under it */
-.cd12-h-grip { display: grid; justify-items: center; gap: 12px; padding: 12px 22px 6px; }
-.cd12-h-grip-bar { width: 52px; height: 5px; border-radius: 3px; background: #b5b5b0; transition: background 0.2s, width 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
-.cd12-pull-btn:hover .cd12-h-grip-bar, .cd12-pull[data-dragging] .cd12-h-grip-bar { background: #e9e8e3; width: 58px; }
 
 /* 4 and 5. the discs (2026-12-18, the user: the CD without its case, turning slowly; a vinyl record too): the disc
    turning slowly all the while (a little faster as it is pulled), the light on it and its words staying still */
@@ -122,18 +118,22 @@
 .cd12-h-vinyl .cd12-h-disc-say { color: #e6e6e1; }
 .cd12-h-vinyl-side { font: 400 9px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: #8d8c87; }
 
-/* 5. the film reel (2026-12-18, the user): an old camera's reel, its metal flange with the three cut-outs over the film
-   wound on it, "Pull up" round its rim; turning slowly while it waits, and on as it is pulled */
-.cd12-h-reel { --w: clamp(230px, 19vw, 300px); width: var(--w); height: var(--w); display: block; }
-.cd12-h-reel svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 -8px 30px rgb(0 0 0 / 0.6)); }
-.cd12-reel-film { fill: #1d1712; }
-.cd12-reel-wind { fill: none; stroke: rgb(255 230 200 / 0.06); stroke-width: 1; }
-.cd12-reel-flange { fill: #47474c; stroke: rgb(255 255 255 / 0.35); stroke-width: 1; }
-.cd12-reel-hub { fill: #6a6a70; }
-.cd12-reel-say { font: 400 11px var(--mono); letter-spacing: 0.24em; text-transform: uppercase; fill: #e9e8e3; }
-.cd12-reel-spin { transform-origin: 100px 100px; transform-box: view-box; rotate: calc(var(--pull, 0) * 240deg); }
-.cd12-pull[data-state='peek']:not([data-dragging]) .cd12-h-reel svg { animation: cd12-reel-idle 9s linear infinite; }
-@keyframes cd12-reel-idle { 0%, 100% { rotate: 0deg; } 50% { rotate: 8deg; } }
+/* the film reel (2026-12-18, the user: made better): big, a little of it showing, turning slowly; its words upright */
+.cd12-h-reel { --w: clamp(340px, 32vw, 560px); width: var(--w); height: var(--w); display: block; }
+.cd12-h-reel svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cd12-reel-wind { fill: none; stroke: rgb(255 240 220 / 0.07); stroke-width: 0.5; }
+/* embossed: a pale line with a dark one beside it */
+.cd12-reel-spoke { stroke: #6f716b; stroke-width: 2.4; stroke-linecap: round; }
+.cd12-reel-spoke-dark { stroke: #1c1d1b; stroke-width: 2.4; stroke-linecap: round; }
+.cd12-reel-ring { fill: none; stroke: rgb(200 200 190 / 0.45); stroke-width: 0.9; }
+.cd12-reel-ring-dark { fill: none; stroke: rgb(0 0 0 / 0.55); stroke-width: 0.9; }
+.cd12-reel-edge { fill: none; stroke: rgb(0 0 0 / 0.6); stroke-width: 1; }
+.cd12-reel-hub { fill: #45473f; }
+.cd12-reel-cap { fill: #5b5d56; stroke: rgb(0 0 0 / 0.5); stroke-width: 0.8; }
+.cd12-reel-slot { stroke: #1a1b19; stroke-width: 1.4; stroke-linecap: round; }
+.cd12-reel-label { fill: #b59d61; stroke: rgb(0 0 0 / 0.35); stroke-width: 0.4; }
+.cd12-reel-say { font: 400 6.5px var(--mono); letter-spacing: 0.32em; text-transform: uppercase; fill: #d4cfbf; }
+.cd12-reel-spin { transform-origin: 100px 100px; transform-box: view-box; animation: cd12-disc-spin 18s linear infinite; }
 
 /* the buttons. The VCR key and the light card keep their own looks (cd9-join.css); the end title, new: the credits'
    type (Plex Mono caps for the role, the serif for the name), a hairline round it, filled under the pointer */
@@ -171,7 +171,7 @@ html:not([data-theme]) :is(.opt-tabs[aria-label='End options'], .opt-tabs-open[a
 @media (prefers-reduced-motion: reduce) {
   .cd12-pull-sheet { overflow-y: auto; }
   .cd12-pull-sheet .cd12-cr { height: auto; }
-  .cd12-h-say, .cd12-h-say svg, .cd12-h-tape-small svg, .cd12-h-disc-say svg, .cd12-h-disc-face, .cd12-h-reel svg { animation: none !important; }
+  .cd12-h-say, .cd12-h-say svg, .cd12-h-tape-small svg, .cd12-h-disc-say svg, .cd12-h-disc-face, .cd12-reel-spin { animation: none !important; }
   .cd12-pull-btn > * { transition: none; }
 }
 
@@ -204,3 +204,17 @@ html:not([data-theme]) :is(.opt-tabs[aria-label='End options'], .opt-tabs-open[a
 .cd12-pull[data-corner] .cd12-h { opacity: 1; scale: var(--cscale, 0.3); pointer-events: auto; cursor: pointer; transition: scale 0.95s cubic-bezier(0.05, 0.7, 0.1, 1), opacity 0.3s, filter 0.2s; }
 .cd12-pull[data-corner] .cd12-pull-btn:hover .cd12-h { filter: brightness(1.12); }
 .cd12-pull[data-corner] :is(.cd12-h-say, .cd12-reel-say, .cd12-h-tape-small) { display: none; }
+
+/* the film reel's strip (2026-12-18, the user; Cd12Pull ReelStrip): a canvas over the screen, under the credits' words, over
+   the page's fading frames while the reel is pulled */
+.cd12-pull-sheet > .cd12-reelstrip { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+
+/* (2026-12-18, the user: a black band under the logo) once the credits are up, the screen's top in the page's dark, fading
+   out below the wordmark, so the credits go into it rather than under the logo */
+.cd12-pull-top { position: fixed; left: 0; right: 0; top: 0; height: 150px; z-index: 28; pointer-events: none; opacity: 0; transition: opacity 0.6s;
+  background: linear-gradient(var(--cd10-bg, #0a0b0c) 0 58px, rgb(10 11 12 / 0.85) 90px, transparent); }
+.cd12-pull:is([data-state='open'], [data-state='done']):not([data-corner-off]) .cd12-pull-top { opacity: 1; }
+
+/* (2026-12-18, the user) the reel turning with the film let out, not on its own, once it is being pulled or is in the corner */
+.cd12-pull:is([data-dragging], [data-corner], [data-rolling]) .cd12-reel-spin { animation: none; rotate: var(--reel-turn, 0deg); }
