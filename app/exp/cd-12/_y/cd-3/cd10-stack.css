@@ -107,7 +107,7 @@ html:not([data-theme]) :is(.opt-tabs[aria-label='Ending options'], .opt-tabs-ope
 .cd10-room > .cd9-m { --mw: calc(var(--cw) * 0.79); position: absolute; left: 50%; top: 7.5%; translate: -50% 0; margin: 0; }
 /* the laptop's notes beside it (?notes=beside, Cd9Mac): the laptop a little to the left, the room darkened on the
    right, under the words */
-.cd10[data-notes-beside] .cd10-room > .cd9-m { left: 45%; z-index: 1; } /* (2026-12-18, the user: the laptop's size and room as before; only a little left) */
+.cd10[data-notes-beside] .cd10-room > .cd9-m { left: 44%; z-index: 1; } /* (2026-12-18, the user: the laptop's size and room as before; only a little left) */
 .cd10[data-notes-beside] .cd10-room::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(90deg, transparent 72%, rgb(8 8 8 / 0.7) 90%); }
 /* 5. the storyboard on a blueprint (2026-12-12, the user): its fine grid, a heavier line every fifth, the drawing's
    frame a little in from the edge with a tick at the middle of each side. Green (2026-12-16, the user: a suitable green, not
