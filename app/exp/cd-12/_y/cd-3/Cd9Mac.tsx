@@ -110,7 +110,7 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
     const screen = el.querySelector<HTMLElement>('.cd9-m-screen')!, room = el.querySelector<HTMLElement>('.cd9-m-room')!;
     const notes = [...el.querySelectorAll<HTMLElement>('.cd9-m-note-hand')].map((node) => ({ node, from: Number(node.dataset.t), to: Number(node.dataset.u) }));
     const arrows = notes.map((_, k) => [...el.querySelectorAll<SVGPathElement>(`.cd9-m-arrows > path[data-k='${k}']`)]);
-    let drawn = -1;
+    let drawn = '';
     let t = 0;
     const draw = () => {
       for (const { node, from, to } of parts) node.toggleAttribute('data-on', t >= from && t < to);
@@ -127,8 +127,8 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
       world.style.setProperty('--ty', (cy - 123 - (y + h / 2) * z).toFixed(1));
       // the note showing: its arrow, from the side of its words nearest what it points at, to that (on the board: where the camera has it)
       const k = notes.findIndex((n) => t >= n.from && t < n.to);
-      if (k >= 0 && k !== drawn) {
-        drawn = k;
+      // (measured every tick while it shows, so a page still settling, a font come late, can't leave it wrong)
+      if (k >= 0) {
         const n = NOTES[k], sr = screen.getBoundingClientRect(), q = 2380 / sr.width, r = notes[k].node.firstElementChild!.getBoundingClientRect(); // (the words themselves, not their box)
         const L = (r.left - sr.left) * q, T = (r.top - sr.top) * q, R = (r.right - sr.left) * q, B = (r.bottom - sr.top) * q;
         const [ex, ey] = n.screen ?? [1030 + (n.board![0] - (x + w / 2)) * z, cy + (n.board![1] - (y + h / 2)) * z];
@@ -140,7 +140,7 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
         // a hand's curve: bowed to one side by a fifth of its length
         const mx = (sx + ex) / 2, my = (sy + ey) / 2, dx = ex - sx, dy = ey - sy;
         const d = `M${sx.toFixed(0)} ${sy.toFixed(0)}Q${(mx - dy * 0.2).toFixed(0)} ${(my + dx * 0.2).toFixed(0)} ${ex.toFixed(0)} ${ey.toFixed(0)}`;
-        arrows[k].forEach((a) => a.setAttribute('d', d));
+        if (d !== drawn) { drawn = d; arrows[k].forEach((a) => a.setAttribute('d', d)); }
       }
       const [, px, py] = POINTER.findLast(([s]) => t >= warp(s))!;
       pointer.style.setProperty('--x', String(px)); pointer.style.setProperty('--y', String(py));
@@ -251,7 +251,7 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
           {lines && (
             <svg className="cd9-m-arrows" viewBox="0 0 2380 1548" preserveAspectRatio="none" aria-hidden="true">
               <defs><marker id="cd9-m-head" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7" markerHeight="7" markerUnits="strokeWidth" orient="auto"><path d="M2 1.5L10 6L2.4 10.6" /></marker></defs>
-              <defs><marker id="cd9-m-head-halo" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7" markerHeight="7" markerUnits="strokeWidth" orient="auto"><path d="M2 1.5L10 6L2.4 10.6" /></marker></defs>
+              <defs><marker id="cd9-m-head-halo" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="2.9" markerHeight="2.9" markerUnits="strokeWidth" orient="auto"><path d="M2 1.5L10 6L2.4 10.6" /></marker></defs>
               {/* each arrow twice: a white line under the ink, so it shows over the dark menu bar and panels too */}
               {lines.map(([from, to], k) => NOTES[k] && <path key={`h${from}`} className="is-halo" data-k={k} data-t={from} data-u={to} pathLength={1} markerEnd="url(#cd9-m-head-halo)" />)}
               {lines.map(([from, to], k) => NOTES[k] && <path key={from} data-k={k} data-t={from} data-u={to} pathLength={1} markerEnd="url(#cd9-m-head)" />)}

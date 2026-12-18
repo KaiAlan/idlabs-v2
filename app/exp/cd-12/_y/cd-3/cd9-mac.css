@@ -130,23 +130,23 @@
 @media (prefers-reduced-motion: reduce) { .cd9-m * { transition: none !important; } }
 
 /* the story's notes on the screen (2026-12-18, the user: as the line's handwritten "it's 2am", an arrow to what each
-   is about, in place of subtitles; each with room of its own, Cd9Mac FITS): in the same hand (Nothing You Could Do),
-   in ink; each written in as its beat comes, its arrow drawn after (white under it, for the dark menu bar) */
+   is about, in place of subtitles; each with room of its own, Cd9Mac FITS): in the page's sans (2026-12-18, the user: not the
+   hand), the arrows Figma's blue, thicker, white under them; each written in as its beat comes, its arrow drawn after (white under it, for the dark menu bar) */
 .cd9-m-screen .cd9-m-note-hand {
   position: absolute; left: calc(var(--x) * var(--p)); top: calc(var(--y) * var(--p)); width: calc(var(--w) * var(--p)); pointer-events: none;
-  font: 400 max(13px, calc(62 * var(--p)))/1.12 'Nothing You Could Do', cursive; color: #111; text-wrap: balance;
+  font: 400 max(13px, calc(50 * var(--p)))/1.25 var(--sans); letter-spacing: -0.01em; color: #1e1e1e; text-wrap: balance; /* (2026-12-18, the user: a plain face, not the hand) */
   opacity: 0; transition: opacity 0.3s ease;
 }
 .cd9-m-note-hand[data-align='r'] { text-align: right; }
 .cd9-m-note-hand[data-align='c'] { text-align: center; }
-.cd9-m-note-hand span { display: inline-block; rotate: -1.5deg; clip-path: inset(-60% 100% -60% -15%); }
+.cd9-m-note-hand span { display: inline-block; clip-path: inset(-60% 100% -60% -15%); }
 .cd9-m-note-hand[data-on] { opacity: 1; }
 .cd9-m-note-hand[data-on] span { clip-path: inset(-60% -15% -60% -15%); transition: clip-path 0.7s ease-in-out 0.1s; }
-.cd9-m-arrows { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: #161616; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.cd9-m-arrows marker path { fill: none; stroke: #161616; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cd9-m-arrows { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: #0d99ff; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.cd9-m-arrows marker path { fill: none; stroke: #0d99ff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .cd9-m-arrows > path { stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.15s, opacity 0.2s; }
-.cd9-m-arrows > path.is-halo { stroke: #fff; stroke-width: 13; opacity: 0; }
-#cd9-m-head-halo path { stroke: #fff; stroke-width: 1.6; }
+.cd9-m-arrows > path.is-halo { stroke: #fff; stroke-width: 17; opacity: 0; }
+#cd9-m-head-halo path { stroke: #fff; stroke-width: 3.6; }
 .cd9-m-arrows > path.is-halo[data-on] { opacity: 0.9; }
 .cd9-m-arrows > path[data-on] { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.55s cubic-bezier(0.5, 0, 0.2, 1) 0.6s, opacity 0s 0.6s; }
 .cd9-m[data-out] :is(.cd9-m-note-hand, .cd9-m-arrows > path) { opacity: 0; }
