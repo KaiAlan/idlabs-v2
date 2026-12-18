@@ -77,7 +77,7 @@ export default function Cd5Page({ film = false, plainGallery = false, office, st
       <div className="tv-dark" aria-hidden="true" />
       <div className="tv-pic">
         <div ref={pic} className="tv-pic-in">
-          {on && <Cd3Page script={false} noteApart pics office={office} stack={stack} />}
+          {on && <Cd3Page script={false} noteApart office={office} stack={stack} />}
           {/* no footer (2026-12-17, the user): its links and the rest are in the end credits (Cd12Credits) */}
         </div>
       </div>

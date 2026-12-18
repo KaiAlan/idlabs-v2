@@ -39,7 +39,13 @@ const HIT = '/assets/cd12/aha-hit.mp3';
 /* (2026-12-17, the user: the shutter's sound off, and the box's blink with it, for now; the whoosh kept, a little louder)
    the whoosh alone (zoom-whoosh.m4a: the same 1.25s of cinematic-whoosh-reverse-4, 3dB up, eased out over 0.3s where
    the click was); the click's forms still at ?shutter=iphone|reel|single, the blink with them */
-const SHUTTER = '/assets/cd12/zoom-whoosh.m4a', SHUTTER_VOL = 1;
+/* (2026-12-18, the user: more under the zoom, a breeze and a whoosh together as the box goes; then two breezes and
+   a pop heard, so: one swell, and a paper snap and a finger snap at the end) zoom-glide.m4a, 1.9s from the zoom's
+   start (scripts/bake-cd12-zoom-sound.py): the sfx library's breeze, shoooo and low air laid peak on peak and given one
+   smooth shape, up over 0.28s with the zoom's fast start, easing down into the landing; at 1.25s, as the box lands, a
+   paper snap (handle-paper-foley-2) and a finger snap (Commons 'Finger clicks.ogg', public domain), the loudest thing
+   in it (-10dBFS); then the pencil with the arrow's line and two flicks with its head. The whoosh alone at ?shutter=whoosh */
+const SHUTTER = '/assets/cd12/zoom-glide.m4a', SHUTTER_VOL = 1;
 /* (the user: then the box shut to nothing and open again with the click, quick, a shutter's blink; the click quicker)
    the click sped up 1.7x (its pitch kept), at CLICK_AT in the sound; the box's blink (data-snap, cd12-open.css, 0.25s)
    started so it is shut on it */
@@ -145,8 +151,8 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
        the reel's camera burst recreated clean, its own cut having a voice in it): ?shutter=reel the CC0 SLR burst's
        first three frames (zoom-shutter-burst.m4a), ?shutter=single its first frame alone (zoom-shutter-single.m4a) */
     const shutterQ = new URLSearchParams(location.search).get('shutter');
-    const shot = new Audio(shutterQ === 'reel' ? '/assets/cd12/zoom-shutter-burst.m4a' : shutterQ === 'single' ? '/assets/cd12/zoom-shutter-single.m4a' : shutterQ === 'iphone' ? '/assets/cd12/zoom-shutter-iphone.m4a' : SHUTTER); shot.preload = 'auto'; shot.volume = SHUTTER_VOL;
-    const clicks = !!shutterQ; // a click in the sound: the box blinks with it, and the applause makes way
+    const shot = new Audio(shutterQ === 'reel' ? '/assets/cd12/zoom-shutter-burst.m4a' : shutterQ === 'single' ? '/assets/cd12/zoom-shutter-single.m4a' : shutterQ === 'iphone' ? '/assets/cd12/zoom-shutter-iphone.m4a' : shutterQ === 'whoosh' ? '/assets/cd12/zoom-whoosh.m4a' : SHUTTER); shot.preload = 'auto'; shot.volume = SHUTTER_VOL;
+    const clicks = !!shutterQ && shutterQ !== 'whoosh'; // a click in the sound: the box blinks with it, and the applause makes way
     let cheered = false, tailAt = 0, restAt = 0, clickAt = 0;
     // the cheer's player: fetched now, decoded and started once the browser lets sound (a context made before the
     // visitor's first click would sit suspended)
