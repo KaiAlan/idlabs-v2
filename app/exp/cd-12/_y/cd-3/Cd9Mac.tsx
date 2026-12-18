@@ -25,11 +25,17 @@ const SHOTS: [number, Rect][] = [
   // (cd-12, 2026-12-15, the user: the first three ideas crossed from the start, the loop 5s shorter; their
   // close-ups gone)
   [0, WALL], [3, [10, 700, 1230, 620]],
-  [6, [1230, 620, 840, 700]], [16.6, [2000, 560, 800, 740]], [20, [1230, 560, 1600, 760]], [21.6, FINAL], [31, [0, -120, 4320, 1450]],
+  // (2026-12-18: the sixth idea and the two joined framed from just above their top, the top row's feet out of the frame, for the notes' room)
+  [6, [1230, 690, 840, 640]], [16.6, [2000, 560, 800, 740]], [20, [1230, 690, 1600, 640]], [21.6, FINAL], [31, [0, -120, 4320, 1450]],
 ];
+/* (2026-12-18, the user: the story's words as handwritten notes on the screen, arrows to what they're about; the
+   pacing let out for them) two beats held longer so each note can be read: the Slack message 2s more (from 11,
+   before the link's click), and the idea and the video joined 3s more (from 21, before the camera goes to the
+   launch). The seconds below are as they were; `warp` puts them on the longer clock (the notes are on it already) */
+const warp = (s: number) => s + (s >= 11 ? 2 : 0) + (s >= 21 ? 3 : 0);
 const SPEED = 1.7; // how fast the seconds here run: the loop is about 20 real ones (2026-12-12, the user: faster)
-const END = 34.5; // seconds round, the last half going to white
-const STILL = 33; // the moment shown for reduced motion
+const END = warp(34.5); // seconds round, the last half going to white
+const STILL = warp(33); // the moment shown for reduced motion
 
 // the pointer, in the screenshot's pixels
 const POINTER: [number, number, number][] = [
@@ -37,6 +43,25 @@ const POINTER: [number, number, number][] = [
   [6.6, 1690, 1290], [10.4, 1290, 205], [12.4, 1480, 1080], [16.2, 1120, 900], [18.4, 1770, 1190], [21.6, 1640, 1240], [24, 1780, 1330],
 ];
 const CLICKS = [11.4, 15.9];
+
+/* where each of the story's notes stands (its box's left, top and width, in the screenshot's pixels) and what its
+   arrow points at: a place on the screen (`screen`) or on the board (`board`, carried by the camera). Each note has
+   the screen's room to itself (2026-12-18, the user: not laid over the board): while it shows, the board is fitted
+   into what is left (FITS), a little smaller. In the order of the lines: the clock (2:14 AM); the message out of
+   the notch; the video's views; the lineup idea once the two are joined. The last line is the launch card's own words
+   (2026-12-18, the user: in place of its "Find six people…"), no note */
+type Note = { at: [number, number, number]; align?: 'r' | 'c'; screen?: [number, number]; board?: [number, number] };
+const NOTES: Note[] = [
+  { at: [1080, 150, 860], align: 'r', screen: [2200, 64] },
+  { at: [130, 300, 1780], align: 'c', screen: [1620, 250] },
+  { at: [760, 1176, 900], screen: [690, 1102] },
+  { at: [470, 150, 1460], board: [1545, 706] },
+];
+/* the room the board is fitted into, from each second on (the screen's top and foot of it, in the screenshot's
+   pixels; across, always 130 to 1930): under the note at the top; under the message's note, under the notch; over
+   the views' note at the foot (the video's window over the board then); under the note again; and back to all of it.
+   Outside it the board is covered over (.cd9-m-room), so the note stands on clear canvas */
+const FITS: [number, number, number][] = [[0, 380, 1440], [8.7, 470, 1440], [13.7, 130, 1166], [21.8, 340, 1440], [26.4, 185, 1415]];
 
 const at = (x: number, y: number, w: number, h: number) => ({ '--x': x, '--y': y, '--w': w, '--h': h }) as CSSProperties;
 
@@ -68,7 +93,7 @@ function Slack() {
   );
 }
 
-export default function Cd9Mac({ label }: { label: string }) {
+export default function Cd9Mac({ label, lines }: { label: string; lines?: [number, number, string][] }) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -76,22 +101,50 @@ export default function Cd9Mac({ label }: { label: string }) {
     if (!el) return;
     const world = el.querySelector<HTMLElement>('.cd9-m-world')!;
     const pointer = el.querySelector<HTMLElement>('.cd9-m-pointer')!;
-    const parts = [...el.querySelectorAll<HTMLElement | SVGElement>('[data-at]')].map((node) => ({
-      node, from: Number(node.dataset.at), to: Number(node.dataset.to ?? Infinity),
-    }));
+    // data-at / data-to on the old clock (warped); a note's data-t / data-u on the new one
+    const parts = [...el.querySelectorAll<HTMLElement | SVGElement>('[data-at], [data-t]')].map((node) => {
+      const d = node.dataset;
+      return d.t !== undefined ? { node, from: Number(d.t), to: Number(d.u ?? Infinity) } : { node, from: warp(Number(d.at)), to: d.to === undefined ? Infinity : warp(Number(d.to)) };
+    });
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const screen = el.querySelector<HTMLElement>('.cd9-m-screen')!, room = el.querySelector<HTMLElement>('.cd9-m-room')!;
+    const notes = [...el.querySelectorAll<HTMLElement>('.cd9-m-note-hand')].map((node) => ({ node, from: Number(node.dataset.t), to: Number(node.dataset.u) }));
+    const arrows = notes.map((_, k) => [...el.querySelectorAll<SVGPathElement>(`.cd9-m-arrows > path[data-k='${k}']`)]);
+    let drawn = -1;
     let t = 0;
     const draw = () => {
       for (const { node, from, to } of parts) node.toggleAttribute('data-on', t >= from && t < to);
-      const [x, y, w, h] = SHOTS.findLast(([s]) => t >= s)![1];
+      const [x, y, w, h] = SHOTS.findLast(([s]) => t >= warp(s))![1];
       // the rectangle fitted to the canvas clear of the panels (1860 x 1260 round 1030, 800 of the screenshot)
-      const z = Math.min(1800 / w, 1230 / h);
+      const [, f0, f1] = FITS.findLast(([s]) => t >= s)!, cy = (f0 + f1) / 2;
+      const z = Math.min(1800 / w, (f1 - f0) / h);
+      // (covered over only while a note shows: elsewhere the board runs to the canvas's edges as ever)
+      const noting = notes.some((n) => t >= n.from && t < n.to);
+      // (to the board's own edges as framed, so nothing of it round the frame shows in the note's room)
+      room.style.setProperty('--f0', String(noting ? Math.max(f0, cy - (h * z) / 2) : 0)); room.style.setProperty('--f1', String(noting ? Math.min(f1, cy + (h * z) / 2) : 9999));
       world.style.setProperty('--z', z.toFixed(4));
       world.style.setProperty('--tx', (1030 - 83 - (x + w / 2) * z).toFixed(1));
-      world.style.setProperty('--ty', (800 - 123 - (y + h / 2) * z).toFixed(1));
-      const [, px, py] = POINTER.findLast(([s]) => t >= s)!;
+      world.style.setProperty('--ty', (cy - 123 - (y + h / 2) * z).toFixed(1));
+      // the note showing: its arrow, from the side of its words nearest what it points at, to that (on the board: where the camera has it)
+      const k = notes.findIndex((n) => t >= n.from && t < n.to);
+      if (k >= 0 && k !== drawn) {
+        drawn = k;
+        const n = NOTES[k], sr = screen.getBoundingClientRect(), q = 2380 / sr.width, r = notes[k].node.firstElementChild!.getBoundingClientRect(); // (the words themselves, not their box)
+        const L = (r.left - sr.left) * q, T = (r.top - sr.top) * q, R = (r.right - sr.left) * q, B = (r.bottom - sr.top) * q;
+        const [ex, ey] = n.screen ?? [1030 + (n.board![0] - (x + w / 2)) * z, cy + (n.board![1] - (y + h / 2)) * z];
+        const pad = 18;
+        let sx: number, sy: number;
+        if (ey > B) { sx = Math.min(R - 30, Math.max(L + 30, ex)); sy = B + pad; }
+        else if (ey < T) { sx = Math.min(R - 30, Math.max(L + 30, ex)); sy = T - pad; }
+        else if (ex > R) { sx = R + pad; sy = (T + B) / 2; } else { sx = L - pad; sy = (T + B) / 2; }
+        // a hand's curve: bowed to one side by a fifth of its length
+        const mx = (sx + ex) / 2, my = (sy + ey) / 2, dx = ex - sx, dy = ey - sy;
+        const d = `M${sx.toFixed(0)} ${sy.toFixed(0)}Q${(mx - dy * 0.2).toFixed(0)} ${(my + dx * 0.2).toFixed(0)} ${ex.toFixed(0)} ${ey.toFixed(0)}`;
+        arrows[k].forEach((a) => a.setAttribute('d', d));
+      }
+      const [, px, py] = POINTER.findLast(([s]) => t >= warp(s))!;
       pointer.style.setProperty('--x', String(px)); pointer.style.setProperty('--y', String(py));
-      pointer.toggleAttribute('data-click', CLICKS.some((c) => t >= c && t < c + 0.25));
+      pointer.toggleAttribute('data-click', CLICKS.some((c) => t >= warp(c) && t < warp(c) + 0.25));
       el.toggleAttribute('data-out', !still && t > END - 0.7);
     };
     if (still) { t = STILL; draw(); return; }
@@ -172,11 +225,14 @@ export default function Cd9Mac({ label }: { label: string }) {
                 <div className="cd9-m-film cd9-m-in" data-at={24.4}>
                   <Pic src="idea-porsche" />
                 </div>
-                <p className="cd9-m-launch cd9-m-in" data-at={25.6}>Find six people who think they can beat Wispr Flow. Beat it, and take home a brand new Porsche 911.</p>
+                <p className="cd9-m-launch cd9-m-in" data-at={25.6} data-long={lines?.[4] ? '' : undefined}>{lines?.[4]?.[2] ?? 'Find six people who think they can beat Wispr Flow. Beat it, and take home a brand new Porsche 911.'}</p>
                 <i /><i /><i /><i />
               </div>
             </div>
           </div>
+
+          {/* the canvas kept clear round the board while a note shows (FITS) */}
+          <div className="cd9-m-room"><i /><i /></div>
 
           {/* Figma's panels, back over the board */}
           <i className="cd9-m-panel" style={at(102, 142, 318, 78)} />
@@ -189,6 +245,19 @@ export default function Cd9Mac({ label }: { label: string }) {
             <div className="cd9-m-player"><Pic src="mrbeast" /><span>15:08</span></div>
             <p className="cd9-m-video">Beat This Race, Win This Lamborghini!<span>MrBeast · 72M views · 5 years ago</span></p>
           </div>
+
+          {/* the story's words, each a handwritten note beside what it is about, an arrow to it (2026-12-18, the user:
+              as the line's "it's 2am", but on the screen; in place of the subtitles) */}
+          {lines && (
+            <svg className="cd9-m-arrows" viewBox="0 0 2380 1548" preserveAspectRatio="none" aria-hidden="true">
+              <defs><marker id="cd9-m-head" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7" markerHeight="7" markerUnits="strokeWidth" orient="auto"><path d="M2 1.5L10 6L2.4 10.6" /></marker></defs>
+              <defs><marker id="cd9-m-head-halo" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7" markerHeight="7" markerUnits="strokeWidth" orient="auto"><path d="M2 1.5L10 6L2.4 10.6" /></marker></defs>
+              {/* each arrow twice: a white line under the ink, so it shows over the dark menu bar and panels too */}
+              {lines.map(([from, to], k) => NOTES[k] && <path key={`h${from}`} className="is-halo" data-k={k} data-t={from} data-u={to} pathLength={1} markerEnd="url(#cd9-m-head-halo)" />)}
+              {lines.map(([from, to], k) => NOTES[k] && <path key={from} data-k={k} data-t={from} data-u={to} pathLength={1} markerEnd="url(#cd9-m-head)" />)}
+            </svg>
+          )}
+          {lines?.map(([from, to, text], k) => NOTES[k] && <p key={from} className="cd9-m-note-hand" data-t={from} data-u={to} data-align={NOTES[k].align} style={at(NOTES[k].at[0], NOTES[k].at[1], NOTES[k].at[2], 0)}><span>{text}</span></p>)}
 
           <span className="cd9-m-pointer" style={at(1500, 1180, 0, 0)}><svg viewBox="0 0 20 20"><path d="M2 2l6 16 2.5-7L18 8z" /></svg><b>You</b></span>
 

@@ -144,6 +144,19 @@ export const BEFORE_PAINT = "var d=document.documentElement;if(!matchMedia('(pre
 
 const STORY = 'Say you’re at 2am workshopping the Wispr Flow launch. Someone on your team drops a MrBeast thumbnail in Slack: “Beat This Race, Win This Lamborghini!” You see it’s got 72M views. You connect it to the Jubilee-style lineup idea you had earlier, and that becomes the launch: find six people who think they can beat Wispr Flow, and challenge them to beat it and take home a brand new Porsche 911.';
 
+/* (2026-12-18, the user: show it happen on the screen, the words on the screen too, so it's easy to follow; then: as
+   handwritten notes with arrows to what each is about, not subtitles) STORY, as the Notion has it, cut into the
+   laptop's beats (Cd9Mac `lines`: from, to, in the animation's own seconds; where each note stands: Cd9Mac NOTES):
+   the hour; the Slack message; the video's views; joined to the lineup idea; the two become the launch */
+const STORY_LINES: [number, number, string][] = [
+  [0.2, 8.6, 'Say you’re at 2am workshopping the Wispr Flow launch.'],
+  [8.8, 13.8, 'Someone on your team drops a MrBeast thumbnail in Slack: “Beat This Race, Win This Lamborghini!”'],
+  [13.8, 18.4, 'You see it’s got 72M views.'],
+  [22, 26.4, 'You connect it to the Jubilee-style lineup idea you had earlier,'],
+  [27, 35.8, 'and that becomes the launch: find six people who think they can beat Wispr Flow, and challenge them to beat it and take home a brand new Porsche 911.'],
+];
+if (STORY_LINES.map(([, , t]) => t).join(' ') !== STORY) throw new Error('STORY_LINES must be STORY, word for word');
+
 const NOTE = 'Our creative directors are forward-deployed inside these companies, working directly with founders';
 const NOTE_INK = 'to forge the story of a product they’ve bet the entire company’s success on.';
 
@@ -183,7 +196,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
       caption="By tweet two, they’re already watching someone else’s launch."
     />
   );
-  const laptop = <Cd9Mac label="A MacBook at 2am, six launch ideas in Figma, five crossed out; a MrBeast video arrives on Slack, joins the sixth idea on the board, and the two become the Wispr Flow launch" />;
+  const laptop = <Cd9Mac lines={STORY_LINES} label="A MacBook at 2am, six launch ideas in Figma, five crossed out; a MrBeast video arrives on Slack, joins the sixth idea on the board, and the two become the Wispr Flow launch" />;
   const set = <HFilm name="Scene 3" label="A film set in a white studio: lights, a camera dolly, the crew; a white Porsche 911 in the middle, Tanay beside it, the six challengers in a line" />;
   // what came before them, on the board they end in
   const earlier = [
@@ -312,7 +325,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
           { say: <Line n={0} text="You’re rejecting *400+* product and design features, visuals, storyboard ideas, hooks" />, under: <p>before arriving at the 3-4 that the whole launch gets built around</p>, node: <Cd12Ideas />, hold: 0.55 },
           { say: <Line n={1} text="Ideas in the *room* range from “let’s get Charlie Puth to make a beat live with the product”" />, under: <p>to “what if we got Messi to explain multi-agent AI using a passing move?”</p>, node: <Wall /> },
           { say: <Line n={2} text="You’re on call with the *founder* telling them the demo link needs to be in the first tweet." />, under: <p>Second tweet performs 400% worse.</p>, node: call },
-          { say: <Line n={3} text="You find inspiration in *unexpected* places." />, under: <p>{STORY}</p>, node: <Room>{laptop}</Room>, hold: 0.7 },
+          { say: <Line n={3} text="You find inspiration in *unexpected* places." />, node: <Room>{laptop}</Room>, hold: 0.7 },
           { say: <Line n={4} text="You build the whole second by second storyboard *from scratch*" />, under: <p>that will tell the story of a product an entire company has bet its success on</p>, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
           { say: <Line n={5} text="You’re on set working *hands on* with the production team to bring the storyboard to life" />, node: <OnSet />, hold: 0.55 },
           { say: <Line n={6} text="You’re in the Meta *Ads Library* pulling every ad a client has ever run," />, under: <p>cross-referencing with their top-performing organic posts, finding which narratives actually converted — and turning those into 40 new assets.</p>, node: <Cd12Ads /> },
