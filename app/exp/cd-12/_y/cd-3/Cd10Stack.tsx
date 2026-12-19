@@ -66,7 +66,8 @@ const PEEK_AT: [number, number, number, number, number, number][] = [
 ];
 type Peek = 'behind' | 'apart' | 'shown' | 'side' | 'sideall';
 // (2026-12-18, the user) a third, 'None' (no hover): the shots already out, apart, whenever the card rests in front
-const PEEK_WAYS: [Peek, string][] = [['apart', 'Apart'], ['behind', 'Behind'], ['shown', 'None'], ['side', 'Side mix'], ['sideall', 'Side all']];
+// (2026-12-19, the user) Side all the primary: first, and the default
+const PEEK_WAYS: [Peek, string][] = [['sideall', 'Side all'], ['apart', 'Apart'], ['behind', 'Behind'], ['shown', 'None'], ['side', 'Side mix']];
 /* (2026-12-18, the user) side all: every card with a shot beside it, so the deck never moves between the two; the
    cards without shots in the other ways given one here only: the founder's call, him explaining at a laptop; the
    2am idea, the desk from above, a phone on it; the Ads Library, on the phone at the screens */
@@ -162,7 +163,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
   const launches = points.slice(0, -1), turn = points[points.length - 1];
   const root = useRef<HTMLElement>(null);
   // the candid shots: apart, wholly beside the card (the default, 2026-12-17, the user), or tucked behind its edge (?peek=…, the tabs at the bottom)
-  const [peek, pickPeek] = useOption<Peek>('peek', PEEK_WAYS, 'apart');
+  const [peek, pickPeek] = useOption<Peek>('peek', PEEK_WAYS, 'sideall');
   // (2026-12-18, the user) the 2am laptop's notes: on its screen, or beside it (Cd9Mac)
   const [notes, pickNotes] = useOption<NotesWay>('notes', NOTES_WAYS, 'beside') // (2026-12-19, the user: beside the default);
   useEffect(() => { root.current?.toggleAttribute('data-notes-beside', notes === 'beside'); }, [notes]);

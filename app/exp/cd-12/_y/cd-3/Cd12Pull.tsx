@@ -25,7 +25,8 @@ import './cd12-pull.css';
 
 type Pull = 'dome' | 'tape' | 'cd' | 'vinyl' | 'reel'; // (2026-12-18, the user: the grip taken out)
 // (2026-12-18, the user: more ways, a CD case, an old camera's film reel)
-const PULLS: [Pull, string][] = [['dome', 'Dome'], ['tape', 'Tape'], ['cd', 'CD'], ['vinyl', 'Vinyl'], ['reel', 'Film reel']];
+// (2026-12-19, the user) the film reel the primary: first, and the default
+const PULLS: [Pull, string][] = [['reel', 'Film reel'], ['dome', 'Dome'], ['tape', 'Tape'], ['cd', 'CD'], ['vinyl', 'Vinyl']];
 // (then, the user: the CD without its case, turning slowly; a vinyl record too)
 // how much of each handle shows while it waits at the screen's foot
 // (2026-12-18, the user: not visible at all at the foot; more than half of it, its "Pull up" within)
@@ -376,7 +377,7 @@ export default function Cd12Pull({ href }: { href: string }) {
   const root = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [flow, setFlow] = useState(false);
-  const [pull, pickPull] = useOption<Pull>('pull', PULLS, 'dome');
+  const [pull, pickPull] = useOption<Pull>('pull', PULLS, 'reel');
   const api = useRef<{ present: () => void; moved: () => boolean; measure: () => void } | null>(null);
   const when = useCallback(atEnd, []);
 
@@ -395,7 +396,7 @@ export default function Cd12Pull({ href }: { href: string }) {
       H = window.innerHeight;
       hh = el.querySelector<HTMLElement>('.cd12-h')?.offsetHeight || 60;
       jh = el.querySelector<HTMLElement>('.cd12-j')?.offsetHeight || 70;
-      peekPart = PEEK[(el.dataset.pull as Pull) || 'dome'] ?? 1;
+      peekPart = PEEK[(el.dataset.pull as Pull) || 'reel'] ?? 1;
     };
     measure();
     const hidden = () => H + 24;
