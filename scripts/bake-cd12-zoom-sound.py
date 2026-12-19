@@ -1,4 +1,4 @@
-"""The zoom's sound for /exp/cd-12: breeze + whoosh across the zoom, a snap as the box lands, pencil as the arrow draws.
+"""The zoom's sound for /exp/cd-12: breeze + whoosh across the zoom, the user's swoosh as the box lands, pencil as the arrow draws.
 t=0 is the zoom's start (Cd12Open ZOOM_AT). The zoom runs 1.25s on Material emphasized (fast early, long landing);
 the arrow's shaft draws 1.25..1.75s, its two head strokes at 1.73 and 1.83 (0.1s each).
 Sources: the sfx-library plugin's sounds/, each decoded to 48k mono 16-bit WAV in SRC (ffmpeg -ac 1 -ar 48000).
@@ -66,11 +66,10 @@ fall = np.where(t < 0.28, 1, db(-18) ** ((t - 0.28) / 0.97))
 tail = np.where(t < 1.25, 1, np.cos(np.minimum((t - 1.25) / 0.25, 1) * np.pi / 2) ** 2)
 air = air / np.maximum(env, env.max() * db(-60)) * rise * fall * tail
 put(air, 0.0, -14)
-# the settle as the box lands (2026-12-18, the user: a paper snap and a finger snap at the end; no pop): a paper snap
-# (handle-paper-foley-2's sharp edge) and a finger snap on it, the snap the loudest thing in the sound. The finger snap:
-# Wikimedia Commons 'Finger clicks.ogg' (by cori, public domain), its first snap (0.98s), decoded as finger-clicks-commons
-put(band(cut(ld('handle-paper-foley-2'), 0.575, 0.69, 0.002, 0.05), 300, 9000), 1.25, -6)
-put(band(cut(ld('finger-clicks-commons'), 0.965, 1.12, 0.002, 0.06), 200), 1.245, 2)
+# the settle as the box lands (2026-12-19, the user: their own swoosh in place of the paper and finger snaps):
+# makoto-ae-swoosh-1-359827.wav (from the user, Documents/Audacity4), its peak (0.359s in) on the box's landing (1.25s)
+SW_PEAK = 0.359
+put(ld('makoto-ae-swoosh-1-359827'), 1.25 - SW_PEAK, 0)
 # the pencil: one stroke with the arrow's shaft, two short flicks for its head
 pen = ld('pencil-foley-write-7')
 put(band(cut(pen, 0.27, 0.77, 0.04, 0.08), 600, 7500), 1.27, -17)
