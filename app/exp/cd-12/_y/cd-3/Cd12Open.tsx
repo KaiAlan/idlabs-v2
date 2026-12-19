@@ -158,6 +158,11 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     // the cheer's player: fetched now, decoded and started once the browser lets sound (a context made before the
     // visitor's first click would sit suspended)
     const cheerBytes = fetch(CHEER).then((r) => r.arrayBuffer()).catch(() => null);
+    /* (2026-12-19, the user: the zoom's sound still out of step) the zoom's sound through Web Audio, not the <audio>
+       element: that one starts when the browser gets to it (often 50-150ms late, never the same twice). Decoded with the
+       cheer, scheduled to the sample, and the zoom timed from when it is heard (the output's latency in): zbuf */
+    const zoomBytes = shutterQ ? null : fetch(SHUTTER).then((r) => r.arrayBuffer()).catch(() => null);
+    let zbuf: AudioBuffer | null = null, zdecoding = false, zsrc: AudioBufferSourceNode | null = null;
     let actx: AudioContext | null = null, cbuf: AudioBuffer | null = null, csrc: AudioBufferSourceNode | null = null, cgain: GainNode | null = null;
     let cheerOn = false, cheerLevel = -1, decoding = false, cheerT0 = 0;
     const cheerStart = () => {
@@ -176,6 +181,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       // (made and decoded as soon as sound is let, ahead of its cue, so it starts on it)
       if (!actx && heardNow) { try { actx = new AudioContext(); } catch { return; } }
       if (actx && !cbuf && !decoding) { decoding = true; cheerBytes.then((b) => (b && actx ? actx.decodeAudioData(b) : null)).then((d) => { cbuf = d; }).catch(() => {}); }
+      if (actx && zoomBytes && !zbuf && !zdecoding) { zdecoding = true; zoomBytes.then((b) => (b && actx ? actx.decodeAudioData(b) : null)).then((d) => { zbuf = d; }).catch(() => {}); }
       if (!cheerOn) return;
       if (actx && actx.state === 'suspended' && heardNow) actx.resume().catch(() => {});
       if (!csrc) cheerStart();
@@ -359,13 +365,28 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       heldAt = performance.now();
       restAt = heldAt + ZOOM_AT + ZOOM_MS + 1500; // (the cheer settling lower once the note is up)
       clickAt = clicks ? heldAt + ZOOM_AT + CLICK_AT : 0;
-      if (!zoomAt) zoomAt = heldAt + ZOOM_AT;
-      timers.push(window.setTimeout(() => { if (soundOn() && active() && near) { shot.currentTime = 0; shot.play().catch(() => {}); } }, ZOOM_AT));
+      // the zoom's sound: scheduled (Web Audio) where it can be, the zoom then started when it is heard; else as before
+      let lag = 0; // ms the zoom (and all after it) waits so it starts with the sound as heard
+      const hear = soundOn() && active() && near;
+      if (hear && actx && actx.state === 'running' && zbuf) {
+        const c = actx, at = c.currentTime + ZOOM_AT / 1000;
+        zsrc?.stop(); zsrc = c.createBufferSource(); zsrc.buffer = zbuf;
+        const g = c.createGain(); g.gain.value = SHUTTER_VOL; zsrc.connect(g); g.connect(c.destination);
+        zsrc.start(at);
+        // when the context's time `at` comes out of the speakers, on performance.now()'s clock
+        const ts = c.getOutputTimestamp?.();
+        const heardAt = ts && ts.performanceTime && ts.contextTime !== undefined
+          ? ts.performanceTime + (at - ts.contextTime) * 1000
+          : heldAt + ZOOM_AT + ((c.outputLatency || 0) + (c.baseLatency || 0)) * 1000;
+        lag = Math.max(0, Math.min(400, heardAt - (heldAt + ZOOM_AT)));
+      } else if (hear) { shot.currentTime = 0; timers.push(window.setTimeout(() => { shot.play().catch(() => {}); }, ZOOM_AT)); }
+      if (!zoomAt) zoomAt = heldAt + ZOOM_AT + lag;
+      restAt += lag;
       if (clicks) timers.push(window.setTimeout(() => { el.dataset.snap = ''; }, ZOOM_AT + CLICK_AT - SNAP_SHUT));
       track(heldAt);
       el.dataset.held = '';
-      timers.push(window.setTimeout(() => { el.dataset.note = ''; }, NOTE_AT));
-      timers.push(window.setTimeout(() => { el.dataset.zoom = ''; }, ZOOM_AT));
+      timers.push(window.setTimeout(() => { el.dataset.note = ''; }, NOTE_AT + lag));
+      timers.push(window.setTimeout(() => { el.dataset.zoom = ''; }, ZOOM_AT + lag));
     };
     // Skip (2026-12-16, the user): straight to the end, stopped, zoomed, the box on the laptop, the arrow and the note
     // up, none of it drawn or eased in (data-skip holds the transitions off)
@@ -401,7 +422,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     const reset = () => {
       timers.forEach(window.clearTimeout); timers.length = 0;
       cheerStop(); cheered = false; tailAt = 0; restAt = 0; clickAt = 0;
-      zoomAt = 0;
+      zoomAt = 0; try { zsrc?.stop(); } catch {} zsrc = null;
       delete el.dataset.snap; delete el.dataset.skip; delete el.dataset.pre; delete el.dataset.held; delete el.dataset.note; delete el.dataset.zoom; delete el.dataset.weave;
       inner.style.transform = ''; over.style.transform = ''; fr.style.transform = ''; hue.style.clipPath = ''; flick.style.opacity = ''; last.clear(); delete el.dataset.zooming;
       phase = 'play';
@@ -441,7 +462,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     io.observe(el);
     if (fine) window.addEventListener('pointermove', move, { passive: true });
     document.addEventListener('visibilitychange', want);
-    return () => { shot.pause(); delete html.dataset.cd12Open; cheerStop(); actx?.close().catch(() => {}); if (vfh) vv.cancelVideoFrameCallback?.(vfh); skipBtn.removeEventListener('click', skip); timers.forEach(window.clearTimeout); window.removeEventListener('resize', onResize); v.removeEventListener('ended', ended); window.clearTimeout(hold); quiet?.(); hit.pause(); btn.disconnect(); for (const g of ['pointerdown', 'keydown', 'touchend']) window.removeEventListener(g, touched); if (heard) window.dispatchEvent(new CustomEvent('cd11-watch', { detail: false })); mo.disconnect(); io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); document.removeEventListener('visibilitychange', want); };
+    return () => { shot.pause(); try { zsrc?.stop(); } catch {} delete html.dataset.cd12Open; cheerStop(); actx?.close().catch(() => {}); if (vfh) vv.cancelVideoFrameCallback?.(vfh); skipBtn.removeEventListener('click', skip); timers.forEach(window.clearTimeout); window.removeEventListener('resize', onResize); v.removeEventListener('ended', ended); window.clearTimeout(hold); quiet?.(); hit.pause(); btn.disconnect(); for (const g of ['pointerdown', 'keydown', 'touchend']) window.removeEventListener(g, touched); if (heard) window.dispatchEvent(new CustomEvent('cd11-watch', { detail: false })); mo.disconnect(); io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); document.removeEventListener('visibilitychange', want); };
   }, []);
 
   return (

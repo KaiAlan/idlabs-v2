@@ -69,17 +69,19 @@ t = np.arange(len(air)) / SR; u = np.clip(t / ZOOM, 0, 1)
 speed = np.where(u <= TOP, (u / TOP) ** 1.5, 0.5 + 0.5 * np.cos(np.pi * (u - TOP) / (1 - TOP)))
 speed = np.where(t < ZOOM, speed, 0)
 breath = np.where(t < ZOOM, 0.05, 0.05 * np.exp(-(t - ZOOM) / 0.08))  # the air's last breath, out within ~0.25s after
-shape = (np.maximum(speed, 0) ** 0.7) * 0.95 + breath
+# (2026-12-19, the user: the breeze at the start too loud) the speed taken as it is (^1.1, was ^0.7, which lifted the slow
+# start), and the air 5dB down under the swoosh
+shape = (np.maximum(speed, 0) ** 1.1) * 0.95 + breath
 lo = band(air, 0, 900)
 air = (lo * (1 - speed) + air * speed) * shape
-put(air, 0.0, -14)
+put(air, 0.0, -19)
 # the settle as the box lands (2026-12-19, the user: their own swoosh in place of the paper and finger snaps; then: in
 # step, natural): makoto-ae-swoosh-1-359827.wav (from the user, Documents/Audacity4), its peak (0.359s in) 15ms before
 # the box comes to rest (1.25s: a sound a hair early reads as on the frame, late as after it); its early hiss (the first
 # 0.2s, under the zoom's fastest part, a second whoosh there) cut away, so it gathers only through the braking; as loud
 # as the air at its top, so it is the move's end, not a second sound
 SW_PEAK, SW_FROM = 0.359, 0.2
-put(cut(ld('makoto-ae-swoosh-1-359827'), SW_FROM, 0.71, 0.06, 0.08), ZOOM - 0.015 - (SW_PEAK - SW_FROM), -4.5)
+put(cut(ld('makoto-ae-swoosh-1-359827'), SW_FROM, 0.71, 0.06, 0.08), ZOOM - 0.015 - (SW_PEAK - SW_FROM), -4.5)  # (the swoosh now the loudest, the air ~5dB under)
 # the pencil: one stroke with the arrow's shaft, two short flicks for its head
 pen = ld('pencil-foley-write-7')
 put(band(cut(pen, 0.27, 0.77, 0.04, 0.08), 600, 7500), 1.27, -17)
