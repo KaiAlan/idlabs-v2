@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Mous
 import OptionTabs, { useOption } from '../../../../../components/flow/OptionTabs';
 import { ahaGlitch } from './Cd9Aha';
 import Cd12Credits from './Cd12Credits';
+import Cd3Clapper from './Cd3Clapper';
 import './cd9-join.css';
 import './cd12-pull.css';
 
@@ -23,14 +24,15 @@ import './cd12-pull.css';
    end title (new): the credits' own type, a hairline round it, filled under the pointer.
    Reduced motion: no springs, the sheet just there or not. */
 
-type Pull = 'dome' | 'tape' | 'cd' | 'vinyl' | 'reel'; // (2026-12-18, the user: the grip taken out)
+type Pull = 'dome' | 'tape' | 'cd' | 'vinyl' | 'reel' | 'clapper'; // (2026-12-18, the user: the grip taken out)
 // (2026-12-18, the user: more ways, a CD case, an old camera's film reel)
 // (2026-12-19, the user) the film reel the primary: first, and the default
-const PULLS: [Pull, string][] = [['reel', 'Film reel'], ['dome', 'Dome'], ['tape', 'Tape'], ['cd', 'CD'], ['vinyl', 'Vinyl']];
+// (2026-12-19, the user: the clapperboard we made, as another way, working as the others)
+const PULLS: [Pull, string][] = [['reel', 'Film reel'], ['clapper', 'Clapper'], ['dome', 'Dome'], ['tape', 'Tape'], ['cd', 'CD'], ['vinyl', 'Vinyl']];
 // (then, the user: the CD without its case, turning slowly; a vinyl record too)
 // how much of each handle shows while it waits at the screen's foot
 // (2026-12-18, the user: not visible at all at the foot; more than half of it, its "Pull up" within)
-const PEEK: Record<Pull, number> = { dome: 0.15, tape: 0.62, cd: 0.15, vinyl: 0.15, reel: 0.3 };
+const PEEK: Record<Pull, number> = { dome: 0.15, tape: 0.62, cd: 0.15, vinyl: 0.15, reel: 0.3, clapper: 0.5 };
 
 type Spring = { k: number; c: number };
 const spring = (ratio: number, response: number): Spring => { const w = (2 * Math.PI) / response; return { k: w * w, c: 2 * ratio * w }; };
@@ -169,6 +171,15 @@ function Handle({ kind }: { kind: Pull }) {
      its rim an embossed double ring, six round windows onto the dark film wound behind, a raised spoke between each two,
      the hub's embossed ring, a slotted cap and a small gold paper label; turning slowly, "Pull up" engraved pale on the rim
      round its top, staying upright */
+  /* the clapperboard (2026-12-19, the user: the one we made, Cd3Clapper, as another way): the page's own 3D board, turned a
+     little so its thickness shows, its top half up from the foot; its arm clapping now and then while it waits, opening as
+     it is pulled, snapping shut as it is let go (cd12-pull.css) */
+  if (kind === 'clapper') return (
+    <span className="cd12-h cd12-h-clap" aria-hidden="true">
+      <span className="cd12-h-say">Pull up</span>
+      <span className="cd12-h-clap-obj"><Cd3Clapper /></span>
+    </span>
+  );
   if (kind === 'reel') return (
     <span className="cd12-h cd12-h-reel" aria-hidden="true">
       <svg viewBox="0 0 200 200">
@@ -346,11 +357,18 @@ function ReelStrip() {
       for (let f = Math.floor(-phase / fp); f * fp + phase < L; f++) {
         const u0 = f * fp + sep + phase, u1 = (f + 1) * fp + phase, im = pics[((f % pics.length) + pics.length) % pics.length];
         if (u1 < 0 || !im.complete || !im.naturalWidth) continue;
-        // the picture over its frame in one piece: its left toward the far end (the screen's left), its top on the upper edge
-        const um = (u0 + u1) / 2, up = P(um, -0.35)[1] < P(um, 0.35)[1] ? -0.35 : 0.35;
-        const O = P(u1, up), Xp = P(u0, up), Yp = P(u1, -up), iw = im.naturalWidth, ih = im.naturalHeight;
-        ctx.setTransform(dpr * (Xp[0] - O[0]) / iw, dpr * (Xp[1] - O[1]) / iw, dpr * (Yp[0] - O[0]) / ih, dpr * (Yp[1] - O[1]) / ih, dpr * O[0], dpr * O[1]);
-        ctx.globalAlpha = 0.62; ctx.drawImage(im, 0, 0);
+        /* the picture over its frame in one piece. (2026-12-19, the user: the frames' angle wrong) of the frame's four turns,
+           the one that stands the picture most nearly upright on the screen (where the strip runs down, the picture across
+           it, as on cine film; where it runs sideways, along it), cropped to the frame's shape, not stretched */
+        const c4 = [P(u0, -0.35), P(u1, -0.35), P(u1, 0.35), P(u0, 0.35)];
+        let best = 0, bs = -2;
+        for (let r = 0; r < 4; r++) { const tl = c4[r], bl = c4[(r + 3) % 4], ux = tl[0] - bl[0], uy = tl[1] - bl[1], sc = -uy / (Math.hypot(ux, uy) || 1); if (sc > bs) { bs = sc; best = r; } }
+        const O = c4[best], Xp = c4[(best + 1) % 4], Yp = c4[(best + 3) % 4], iw = im.naturalWidth, ih = im.naturalHeight;
+        const fw = Math.hypot(Xp[0] - O[0], Xp[1] - O[1]), fh = Math.hypot(Yp[0] - O[0], Yp[1] - O[1]);
+        let sw = iw, sh = ih; if (fw / fh > iw / ih) sh = iw * (fh / fw); else sw = ih * (fw / fh);
+        const sx = (iw - sw) / 2, sy = (ih - sh) / 2;
+        ctx.setTransform(dpr * (Xp[0] - O[0]) / sw, dpr * (Xp[1] - O[1]) / sw, dpr * (Yp[0] - O[0]) / sh, dpr * (Yp[1] - O[1]) / sh, dpr * O[0], dpr * O[1]);
+        ctx.globalAlpha = 0.62; ctx.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
       }
       ctx.restore();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
