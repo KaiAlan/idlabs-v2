@@ -291,6 +291,7 @@ function ReelStrip() {
     const pics = STILLS.map((n) => { const im = new Image(); im.src = `/assets/launches/${n}.webp`; return im; });
     const p = Array.from({ length: N }, () => ({ x: 0, y: 0, z: 0, ox: 0, oy: 0, oz: 0 }));
     let start: { x: number; y: number } | null = null, len = 0, pullK = 0, then = 0, raf = 0, phase = 0;
+    let from: { x: number; y: number; s: number }[] | null = null; // (where each point showed as it began to settle)
     const RUN = 38; // (the user: the film running on out of the reel, as a film plays) px of film a second, once settled
     // the point on the reel's rim the film leaves from (its foot, a little right of its middle)
     const reel = () => { const r = pull.querySelector('.cd12-h-reel')?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2 + r.width * 0.46 * EXIT_X, y: r.top + r.height / 2 + r.height * 0.46 * EXIT_Y } : null; };
@@ -307,13 +308,24 @@ function ReelStrip() {
       for (let i = 0; i < N; i++) {
         const q = p[i], vx = (q.x - q.ox) * 0.96, vy = (q.y - q.oy) * 0.96, vz = (q.z - q.oz) * 0.96;
         q.ox = q.x; q.oy = q.y; q.oz = q.z; q.x += vx; q.y += vy + (settled ? 0 : g); q.z += vz;
-        if (pullK > 0) { const t = target[i], f = pullK >= 1 ? 0.25 : 0.05 * pullK * pullK; q.x += (t.x - q.x) * f; q.y += (t.y - q.y) * f; q.z += (t.z - q.z) * f; }
       }
-      /* (2026-12-19, the user: once settled it glitched hard) its far end so near the eye now that the chain's last small
-         wobble showed many times over: settled, it lies exactly on its line, no longer simulated */
-      const locked = pullK >= 1;
-      if (locked) for (let i = 0; i < N; i++) { const q = p[i], t = target[i]; q.x = q.ox = t.x; q.y = q.oy = t.y; q.z = q.oz = t.z; }
-      for (let it = 0; it < (locked ? 0 : 14); it++) {
+      /* (2026-12-19, the user's recording: as it settled it glitched hard) its far end now so near the eye (~10x) that
+         sliding the hanging strip to its line through space flung any point still on its way across the screen huge,
+         whole frames over the screen for a moment. Settling, each point goes from where it showed to where it is to show,
+         its place on the screen and its size eased there (its size by ratio), and only then put back into space: nothing
+         passes the eye. Settled, it lies exactly on its line, no longer simulated */
+      if (settled && !from) from = p.map((q) => { const sc = F / (F + q.z); return { x: W / 2 + (q.x - W / 2) * sc, y: H / 2 + (q.y - H / 2) * sc, s: sc }; });
+      if (!settled) from = null;
+      if (settled && from) {
+        const e = pullK < 0.5 ? 4 * pullK ** 3 : 1 - (-2 * pullK + 2) ** 3 / 2; // ease in and out
+        for (let i = 0; i < N; i++) {
+          const t = target[i], ts = F / (F + t.z), tx = W / 2 + (t.x - W / 2) * ts, ty = H / 2 + (t.y - H / 2) * ts, f0 = from[i];
+          const fx = i === 0 ? c.x : f0.x, fy = i === 0 ? c.y : f0.y;
+          const sx = fx + (tx - fx) * e, sy = fy + (ty - fy) * e, sc = Math.exp(Math.log(f0.s) + (Math.log(ts) - Math.log(f0.s)) * e);
+          const q = p[i]; q.z = q.oz = F / sc - F; q.x = q.ox = W / 2 + (sx - W / 2) / sc; q.y = q.oy = H / 2 + (sy - H / 2) / sc;
+        }
+      }
+      for (let it = 0; it < (settled ? 0 : 14); it++) {
         p[0].x = c.x; p[0].y = c.y; p[0].z = 0;
         if (!settled) { p[N - 1].x = start.x; p[N - 1].y = start.y; p[N - 1].z = 0; }
         for (let i = 0; i < N - 1; i++) {
