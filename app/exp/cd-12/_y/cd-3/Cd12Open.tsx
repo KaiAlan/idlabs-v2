@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { ahaGlitch } from './Cd9Aha';
 import { startStatic } from './cd9-static';
 import './cd12-open.css';
 
@@ -484,7 +485,10 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       {/* the note, on the screen too, word by word, the "aha" set apart */}
       <div className="cd12-open-note">
         <p>{note.split(' ').map((w, i) => (
-          <span key={i} style={{ '--i': i } as CSSProperties}>{/aha/.test(w) ? <em>{w}</em> : w}{' '}</span>
+          <span key={i} style={{ '--i': i } as CSSProperties}>{/aha/.test(w)
+            /* (2026-12-19, the user) the "aha" a link: the process's dark 'aha' x-ray, through the set's glitch (Cd9Aha), as after Scene 1 */
+            ? <button type="button" className="cd9-aha-link cd12-open-aha-link" onClick={() => ahaGlitch(true)}><em>{w}</em></button>
+            : w}{' '}</span>
         ))}</p>
       </div>
       <button type="button" className="cd12-open-skip">Skip</button>
