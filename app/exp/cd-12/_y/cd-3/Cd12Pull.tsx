@@ -29,7 +29,7 @@ const PULLS: [Pull, string][] = [['dome', 'Dome'], ['tape', 'Tape'], ['cd', 'CD'
 // (then, the user: the CD without its case, turning slowly; a vinyl record too)
 // how much of each handle shows while it waits at the screen's foot
 // (2026-12-18, the user: not visible at all at the foot; more than half of it, its "Pull up" within)
-const PEEK: Record<Pull, number> = { dome: 1, tape: 0.62, cd: 0.15, vinyl: 0.15, reel: 0.3 };
+const PEEK: Record<Pull, number> = { dome: 0.15, tape: 0.62, cd: 0.15, vinyl: 0.15, reel: 0.3 };
 
 type Spring = { k: number; c: number };
 const spring = (ratio: number, response: number): Spring => { const w = (2 * Math.PI) / response; return { k: w * w, c: 2 * ratio * w }; };

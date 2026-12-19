@@ -36,7 +36,7 @@
    after wabi's orb: a thin rim of light that is brightest along its crown and fades down its sides, a frosted body
    (the page blurred through it), a soft light pooled under its crown, a faint halo; no drawn highlight. "Pull up"
    in the page's sans, the chevron over it. It swells a little as it is pulled */
-.cd12-h-dome { --d: clamp(320px, 26vw, 460px); /* (2026-12-18, the user: bigger, as the CD's) */ width: var(--d); height: calc(var(--d) * 0.6); display: grid; justify-items: center; align-content: start; gap: 9px; padding-top: calc(var(--d) * 0.15); box-sizing: border-box; }
+.cd12-h-dome { --d: clamp(560px, 68vw, 1300px); /* (2026-12-19, the user: it showed too much; the CD's size and peek: big, only its crown showing, PEEK 0.15) */ width: var(--d); height: var(--d); display: grid; justify-items: center; align-content: start; gap: 9px; padding-top: calc(var(--d) * 0.045); box-sizing: border-box; }
 /* (2026-12-18, the user: Apple's liquid glass) the page behind seen through it bent toward the rim (#cd12-lg, Chromium;
    elsewhere just the blur), a touch brighter and more saturated; a hair of light round the rim, strongest where the light
    falls (top left) and where it comes out again (bottom right); a soft glow within; a sheen across its crown */
@@ -225,7 +225,7 @@ html:not([data-theme]) :is(.opt-tabs[aria-label='End options'], .opt-tabs-open[a
 /* (2026-12-18: the dome's glass mirrored the page past its edge when the dome was scaled: Chrome's backdrop url() filter
    doesn't follow a transform) the dome never scaled: its glass circle itself made smaller instead (--gs: as it is
    pulled, and to its corner size there), from the middle of its top, as the scale did */
-.cd12-pull .cd12-h.cd12-h-dome { scale: none !important; --gs: calc(1 - var(--pull, 0) * 0.5); padding-top: calc(var(--d) * var(--gs) * 0.15); }
+.cd12-pull .cd12-h.cd12-h-dome { scale: none !important; --gs: calc(1 - var(--pull, 0) * 0.86); padding-top: calc(var(--d) * var(--gs) * 0.045); } /* (as the CD: from its whole size to 0.14 of it as pulled) */
 .cd12-pull[data-corner] .cd12-h.cd12-h-dome { --gs: var(--cscale, 0.3); }
 .cd12-h-dome :is(.cd12-h-dome-glass, .cd12-h-dome-sheen) { width: calc(var(--d) * var(--gs, 1)); height: calc(var(--d) * var(--gs, 1)); left: calc(var(--d) * (1 - var(--gs, 1)) / 2); }
 .cd12-pull[data-corner] .cd12-h-dome :is(.cd12-h-dome-glass, .cd12-h-dome-sheen) { transition: width 0.95s cubic-bezier(0.05, 0.7, 0.1, 1), height 0.95s cubic-bezier(0.05, 0.7, 0.1, 1), left 0.95s cubic-bezier(0.05, 0.7, 0.1, 1); }
