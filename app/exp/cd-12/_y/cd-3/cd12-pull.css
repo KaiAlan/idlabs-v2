@@ -259,3 +259,5 @@ html:not([data-theme]) :is(.opt-tabs[aria-label='End options'], .opt-tabs-open[a
 .cd12-pull[data-corner] .cd12-h-dome :is(.cd12-h-dome-glass, .cd12-h-dome-sheen) { transition: width 0.95s cubic-bezier(0.05, 0.7, 0.1, 1), height 0.95s cubic-bezier(0.05, 0.7, 0.1, 1), left 0.95s cubic-bezier(0.05, 0.7, 0.1, 1); }
 .cd12-h-dome .cd12-h-say { font-size: calc(clamp(18px, 1.45vw, 25px) * max(0.62, var(--gs, 1))); }
 .cd12-pull[data-corner] .cd12-h-dome .cd12-h-say { font-size: 13px; }
+/* (2026-12-19, the user: once pulled up, no "Pull up" on it) */
+.cd12-pull:is([data-corner], [data-state='open'], [data-state='done']) .cd12-h-dome .cd12-h-say { opacity: 0; transition: opacity 0.3s ease; }
