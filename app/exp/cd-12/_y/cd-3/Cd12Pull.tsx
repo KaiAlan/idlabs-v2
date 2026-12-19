@@ -254,7 +254,7 @@ function at3(line: (V3 & { u: number })[], u: number): V3 {
 }
 /* where the film leaves the reel's rim: (2026-12-19, the user's reel picture) just right of its foot, 10deg round, running
    out to the right along the rim's tangent before it curves down */
-const EXIT_X = Math.sin((10 * Math.PI) / 180), EXIT_Y = Math.cos((10 * Math.PI) / 180);
+const EXIT_X = Math.sin((4 * Math.PI) / 180), EXIT_Y = Math.cos((4 * Math.PI) / 180); // (its foot, leaving level to the right)
 
 function ReelStrip() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -267,7 +267,7 @@ function ReelStrip() {
     const design = () => {
       W = document.documentElement.clientWidth; H = window.innerHeight; k = Math.max(0.6, Math.min(1.2, W / 1440));
       dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; F = Math.max(W, H);
-      wide = 62 * k; // (the user: bigger, the near end most: by its nearness, ~3.3x)
+      wide = 38 * k; // (the user: bigger, the near end most: by its nearness, ~3.3x; then, 2026-12-19: far too wide coming out of the reel, 62 to 38)
       // the line in space (x, y on the screen at depth 0; z away from the eye, less is nearer)
       const R = { x: W - C_RIGHT, y: H - C_BOTTOM - CORNER / 2 }, X = (x: number) => x * W, Y = (y: number) => y * H;
       /* (the user: the bends looked impossible; nearer, so bigger, toward the left) no loop, no twist: their third sketch's
@@ -279,7 +279,7 @@ function ReelStrip() {
          at its foot a little right of its middle, heading down, as film leaves a reel, not out of its middle */
       const rr = CORNER * 0.46;
       const sp: [number, number, number][] = [
-        [R.x + rr * EXIT_X, R.y + rr * EXIT_Y, 1], [R.x + rr * 0.75, R.y + rr * 1.04, 1], [R.x + rr * 1.3, R.y + rr * 1.22, 1], [R.x + rr * 1.6, H + 24, 1], /* (2026-12-19, the user's reel picture: off the reel's foot running out to the right along it, then curving down) */ [X(0.86), H + 200, 1.08], [X(0.66), H + 270, 1.3], [X(0.48), H + 210, 1.55],
+        [R.x + rr * EXIT_X, R.y + rr * EXIT_Y, 1], [R.x + rr * 0.9, R.y + rr * 1.0, 1], [R.x + rr * 1.8, R.y + rr * 1.0, 1], [W + 140, R.y + rr * 1.05, 1], [W + 170, H + 170, 1.04], /* (2026-12-19, the user: straight out to the screen's right, 90deg from down, level off the reel's foot, then round off-screen) */ [X(0.86), H + 200, 1.08], [X(0.66), H + 270, 1.3], [X(0.48), H + 210, 1.55],
         [X(0.39), Y(1.02), 1.8], [X(0.29), Y(0.89), 2.1], [X(0.17), Y(0.76), 2.45], [X(0.03), Y(0.62), 2.8], [X(-0.14), Y(0.5), 3.1], [X(-0.36), Y(0.41), 3.3],
       ];
       const pts: V3[] = sp.map(([sx, sy, sc], j) => { const z = F / sc - F, m = (F + z) / F; return { x: W / 2 + (sx - W / 2) * m, y: H / 2 + (sy - H / 2) * m, z, w: j === 0 ? 0.5 : 1 }; });
