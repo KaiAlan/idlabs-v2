@@ -154,7 +154,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     const shutterQ = new URLSearchParams(location.search).get('shutter');
     const shot = new Audio(shutterQ === 'reel' ? '/assets/cd12/zoom-shutter-burst.m4a' : shutterQ === 'single' ? '/assets/cd12/zoom-shutter-single.m4a' : shutterQ === 'iphone' ? '/assets/cd12/zoom-shutter-iphone.m4a' : shutterQ === 'whoosh' ? '/assets/cd12/zoom-whoosh.m4a' : SHUTTER); shot.preload = 'auto'; shot.volume = SHUTTER_VOL;
     const clicks = !!shutterQ && shutterQ !== 'whoosh'; // a click in the sound: the box blinks with it, and the applause makes way
-    let cheered = false, tailAt = 0, restAt = 0, clickAt = 0;
+    let cheered = false, tailAt = 0, restAt = 0, clickAt = 0, landAt = 0;
     // the cheer's player: fetched now, decoded and started once the browser lets sound (a context made before the
     // visitor's first click would sit suspended)
     const cheerBytes = fetch(CHEER).then((r) => r.arrayBuffer()).catch(() => null);
@@ -187,10 +187,13 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       if (!csrc) cheerStart();
       if (!cgain || !actx) return;
       // (ducked to a third round the shutter's click, so it is heard)
-      const nowT = performance.now(), duck = clickAt && nowT > clickAt - 200 && nowT < clickAt + 500 ? 0.33 : 1;
+      /* (2026-12-19, the user: where is the swoosh?) the applause, the same broad rush as the user's swoosh, hid it: it
+         dips to a quarter round the box's landing (landAt), quickly, the swoosh's gathering to its tail, then back */
+      const nowT = performance.now(), landing = landAt && nowT > landAt - 450 && nowT < landAt + 350;
+      const duck = clickAt && nowT > clickAt - 200 && nowT < clickAt + 500 ? 0.33 : landing ? 0.25 : 1;
       const u = Math.min(1, (nowT - cheerT0) / CHEER_IN), fadeIn = u * u; // (slow at first, as a crowd joins in)
       const lv = heardNow ? CHEER_VOL * op * duck * fadeIn * (restAt && nowT > restAt ? CHEER_REST : 1) : 0;
-      if (Math.abs(lv - cheerLevel) > 0.01) { cheerLevel = lv; cgain.gain.setTargetAtTime(lv, actx.currentTime, lv > 0 ? 0.25 : 0.12); }
+      if (Math.abs(lv - cheerLevel) > 0.01) { cheerLevel = lv; cgain.gain.setTargetAtTime(lv, actx.currentTime, landAt && Math.abs(nowT - landAt) < 900 ? 0.07 : lv > 0 ? 0.25 : 0.12); }
     };
     const soundOn = () => !!document.querySelector('.tv-sound-btn[aria-pressed="true"]') && !html.hasAttribute('data-tv-off');
     const active = () => (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? false;
@@ -381,6 +384,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
         lag = Math.max(0, Math.min(400, heardAt - (heldAt + ZOOM_AT)));
       } else if (hear) { shot.currentTime = 0; timers.push(window.setTimeout(() => { shot.play().catch(() => {}); }, ZOOM_AT)); }
       if (!zoomAt) zoomAt = heldAt + ZOOM_AT + lag;
+      landAt = clicks ? 0 : zoomAt + ZOOM_MS;
       restAt += lag;
       if (clicks) timers.push(window.setTimeout(() => { el.dataset.snap = ''; }, ZOOM_AT + CLICK_AT - SNAP_SHUT));
       track(heldAt);
@@ -421,7 +425,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     let gone = false;
     const reset = () => {
       timers.forEach(window.clearTimeout); timers.length = 0;
-      cheerStop(); cheered = false; tailAt = 0; restAt = 0; clickAt = 0;
+      cheerStop(); cheered = false; tailAt = 0; restAt = 0; clickAt = 0; landAt = 0;
       zoomAt = 0; try { zsrc?.stop(); } catch {} zsrc = null;
       delete el.dataset.snap; delete el.dataset.skip; delete el.dataset.pre; delete el.dataset.held; delete el.dataset.note; delete el.dataset.zoom; delete el.dataset.weave;
       inner.style.transform = ''; over.style.transform = ''; fr.style.transform = ''; hue.style.clipPath = ''; flick.style.opacity = ''; last.clear(); delete el.dataset.zooming;

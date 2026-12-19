@@ -54,16 +54,17 @@ v = sys.argv[1] if len(sys.argv) > 1 else 'main'
 # (2026-12-19, the user: the sound out of step with the picture; it peaked at 0.3s, the old easing's top speed). The zoom
 # is Cd12Open's whoop(0.62) over ZOOM_MS 1.25s: speed rising as (u/0.62)^1.5 to its top at 0.775s, then braking along half
 # a cosine to nothing at 1.25s. The layers laid to cover it (their peaks round the top speed), their own loudness swapped
-# for that speed (a little lifted, as loudness to speed is, ^0.7), and brighter as it goes faster (a low-passed copy at
-# rest, the whole sound at the top): air that gathers with the move and dies as it stops; a breath on after it.
+# for that speed (^1.1), and brighter as it goes faster (a copy to 700Hz at
+# rest, to 6kHz at the top): air that gathers with the move and dies as it stops; a breath on after it.
 ZOOM, TOP = 1.25, 0.62
 air = np.zeros(int(1.6 * SR))
 def lay(y, g, at=0.0):
     a = int(at * SR); n = min(len(air) - a, len(y)); air[a:a + n] += y[:n] * db(g)
 lay(band(cut(ld('woosh-effect-11'), 0.33, 2.0, 0.06, 0.2), 120, 5000), -3, 0.05)   # breeze (its peak 0.3s in the cut)
 lay(band(cut(ld('woosh-effect-12'), 0.05, 1.0, 0.06, 0.2), 250), 0, 0.42)          # shoooo (peak 0.33s: at 0.75s)
-lay(band(cut(ld('whoosh-blow-flutter-short'), 0.05, 0.85, 0.06, 0.15), 60, 3000), -4, 0.4)  # low air (peak 0.33s: 0.73s)
-k = int(0.06 * SR); env = np.sqrt(np.convolve(air ** 2, np.ones(k) / k, 'same'))
+# (2026-12-19, the user: smoother, more pleasing) the flutter layer (whoosh-blow-flutter-short) off: its flutter read as grit
+k = int(0.15 * SR)  # (a longer window, 0.15s: the layers' own bumps evened out, no pumping)
+env = np.sqrt(np.convolve(air ** 2, np.ones(k) / k, 'same'))
 air = air / np.maximum(env, env.max() * db(-60))
 t = np.arange(len(air)) / SR; u = np.clip(t / ZOOM, 0, 1)
 speed = np.where(u <= TOP, (u / TOP) ** 1.5, 0.5 + 0.5 * np.cos(np.pi * (u - TOP) / (1 - TOP)))
@@ -72,8 +73,16 @@ breath = np.where(t < ZOOM, 0.05, 0.05 * np.exp(-(t - ZOOM) / 0.08))  # the air'
 # (2026-12-19, the user: the breeze at the start too loud) the speed taken as it is (^1.1, was ^0.7, which lifted the slow
 # start), and the air 5dB down under the swoosh
 shape = (np.maximum(speed, 0) ** 1.1) * 0.95 + breath
-lo = band(air, 0, 900)
-air = (lo * (1 - speed) + air * speed) * shape
+# softer: a dark copy at rest (to 700Hz), at speed no higher than 6kHz (no hiss on top), a little low cut
+lo, hi = band(air, 90, 700), band(air, 90, 6000)
+air = (lo * (1 - speed) + hi * speed) * shape
+# (2026-12-19, the user: smoother) its loudness held to the shape: twice, its level measured (40ms) and evened to it, the
+# correction itself smoothed (40ms), so no bump or dip where the layers meet
+for _ in range(2):
+    k2 = int(0.04 * SR); sm = np.ones(k2) / k2
+    lvl = np.sqrt(np.convolve(air ** 2, sm, 'same'))
+    want = np.convolve(shape, sm, 'same') * np.sqrt(np.mean(air ** 2)) / max(np.sqrt(np.mean(shape ** 2)), 1e-9)
+    air = air * np.convolve(np.clip(want / np.maximum(lvl, lvl.max() * db(-50)), 0, 4), sm, 'same')
 put(air, 0.0, -19)
 # the settle as the box lands (2026-12-19, the user: their own swoosh in place of the paper and finger snaps; then: in
 # step, natural): makoto-ae-swoosh-1-359827.wav (from the user, Documents/Audacity4), its peak (0.359s in) 15ms before
