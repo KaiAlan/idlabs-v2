@@ -41,29 +41,38 @@
    elsewhere just the blur), a touch brighter and more saturated; a hair of light round the rim, strongest where the light
    falls (top left) and where it comes out again (bottom right); a soft glow within; a sheen across its crown */
 .cd12-lg-defs { position: absolute; width: 0; height: 0; }
+/* (2026-12-19, the user: still not liquid glass; after kube.io and the WebGL replicas) clear, never frosted or tinted
+   grey: what makes it glass is the page bent through it (Cd12Pull's lensMap) and light on its edge. The edge as glass
+   lights it: Fresnel, the bezel reflecting more as it turns away from the eye (a faint bright band all round, inside
+   the rim), and one light from the top left (-60deg, as kube's) catching the bezel there in a sharp specular and
+   coming out again, fainter, at the bottom right. No glow under it, no blob of shine on its face */
 .cd12-h-dome-glass {
   position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); border-radius: 50%;
-  background: radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015) 60%), rgb(255 255 255 / 0.02);
-  -webkit-backdrop-filter: blur(2px) saturate(1.7) brightness(1.12); backdrop-filter: blur(2px) saturate(1.7) brightness(1.12);
-  /* (2026-12-18, the user: not real liquid glass) clear, not frosted: the bend does the work */
-  -webkit-backdrop-filter: url(#cd12-lg) blur(0.4px) saturate(1.5) brightness(1.1); backdrop-filter: url(#cd12-lg) blur(0.4px) saturate(1.5) brightness(1.1);
-  /* its thickness: light caught along the top inside edge, the far side darker, a soft light gathered at the foot inside */
-  box-shadow: inset 0 2px 1px rgb(255 255 255 / 0.55), inset 0 calc(var(--d) * 0.02) calc(var(--d) * 0.05) rgb(255 255 255 / 0.12), inset 0 calc(var(--d) * -0.06) calc(var(--d) * 0.12) rgb(0 0 0 / 0.28), inset 0 calc(var(--d) * -0.015) calc(var(--d) * 0.03) rgb(255 255 255 / 0.18), 0 calc(var(--d) * 0.03) calc(var(--d) * 0.08) rgb(0 0 0 / 0.35);
+  background: none;
+  -webkit-backdrop-filter: blur(1px) brightness(1.06); backdrop-filter: blur(1px) brightness(1.06);
+  -webkit-backdrop-filter: url(#cd12-lg) saturate(1.35) brightness(1.06); backdrop-filter: url(#cd12-lg) saturate(1.35) brightness(1.06);
+  /* Fresnel: a thin bright band just inside the rim, fading in over the bezel's outer part */
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), inset 0 0 calc(var(--d) * var(--gs, 1) * 0.035) rgb(255 255 255 / 0.07);
 }
-/* the rim: a 1.5px ring of light, bright at the top left and the bottom right, faint between */
+/* the rim: a hairline that is the light itself, brightest where it falls (top left) and where it leaves (bottom right),
+   all but gone between, as a lit edge is */
 .cd12-h-dome-glass::before {
-  content: ''; position: absolute; inset: 0; border-radius: 50%; padding: 1.5px;
-  background: conic-gradient(from 0deg, rgb(255 255 255 / 0.25), rgb(255 255 255 / 0.12) 70deg, rgb(255 255 255 / 0.55) 135deg, rgb(255 255 255 / 0.1) 200deg, rgb(255 255 255 / 0.12) 250deg, rgb(255 255 255 / 0.85) 315deg, rgb(255 255 255 / 0.25));
+  content: ''; position: absolute; inset: 0; border-radius: 50%; padding: 1.25px;
+  background: conic-gradient(from 0deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.08) 60deg, rgb(255 255 255 / 0.05) 100deg, rgb(255 255 255 / 0.38) 140deg, rgb(255 255 255 / 0.05) 180deg, rgb(255 255 255 / 0.06) 250deg, rgb(255 255 255 / 0.95) 305deg, rgb(255 255 255 / 0.95) 318deg, rgb(255 255 255 / 0.32));
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-/* the sheen: a soft band of light across its crown, brighter toward the top left */
-/* (the user: it showed outside the dome at its top left) drawn within the dome's own circle, no blur spilling past it */
-.cd12-h-dome-sheen { position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); border-radius: 50%; overflow: hidden; pointer-events: none;
-  /* a specular streak along the crown, and its smaller twin low on the far side, as a glass ball's */
-  background: radial-gradient(30% 7% at 40% 6%, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.08) 60%, transparent 100%), radial-gradient(18% 5% at 66% 93%, rgb(255 255 255 / 0.22), transparent 100%); }
+/* the specular on the bezel: the same light caught a little inside the rim, a soft crescent following the curve
+   (a ring of light masked to the lit side), and its fainter twin opposite */
+.cd12-h-dome-glass::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, transparent 88%, rgb(255 255 255 / 0.22) 96%, rgb(255 255 255 / 0.05) 99.5%, transparent 100%);
+  -webkit-mask: conic-gradient(from 0deg, rgb(0 0 0 / 0.35), transparent 70deg, transparent 110deg, rgb(0 0 0 / 0.45) 140deg, transparent 175deg, transparent 245deg, #000 300deg, #000 322deg, rgb(0 0 0 / 0.35));
+          mask: conic-gradient(from 0deg, rgb(0 0 0 / 0.35), transparent 70deg, transparent 110deg, rgb(0 0 0 / 0.45) 140deg, transparent 175deg, transparent 245deg, #000 300deg, #000 322deg, rgb(0 0 0 / 0.35));
+}
+.cd12-h-dome-sheen { display: none; } /* (the shine on its face, gone: real glass shows its light at the edge) */
 .cd12-h-dome .cd12-h-say { position: relative; flex-direction: column; gap: 9px; font: 400 clamp(18px, 1.45vw, 25px)/1 var(--sans); letter-spacing: -0.01em; text-transform: none; color: #f6f6f3; text-shadow: 0 1px 8px rgb(0 0 0 / 0.35); }
 .cd12-h-dome .cd12-h-say svg { width: 13px; height: 8px; }
-.cd12-pull-btn:hover .cd12-h-dome-glass { background: radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.025) 60%), rgb(255 255 255 / 0.03); }
+.cd12-pull-btn:hover .cd12-h-dome-glass { -webkit-backdrop-filter: url(#cd12-lg) saturate(1.45) brightness(1.14); backdrop-filter: url(#cd12-lg) saturate(1.45) brightness(1.14); }
 
 /* 2. the tape: a VHS cassette's end out of the screen's foot as out of the deck's slot: its dark moulding with the
    ribs at its spine, the paper label written by hand */

@@ -55,27 +55,70 @@ const atEnd = (r: DOMRect, vh: number) => r.top < vh && r.bottom > vh * 0.5;
 
 // (2026-12-18, the user: no arrow by "Pull up", on any of them)
 
+/* (2026-12-19, the user: "still not liquid glass", after research: kube.io's "Liquid Glass in the browser", the WebGL
+   replicas) the lens's displacement map computed as the glass would bend light, not drawn: a convex squircle bezel
+   round the rim (height (1-(1-x)^4)^(1/4), x 0 at the rim to 1 where the flat middle starts), each pixel's ray coming
+   straight down through it bent by Snell's law (air 1, glass 1.5) and carried through the glass's thickness there,
+   so the page behind is taken from further in toward the rim and curls round it; the flat middle untouched. Encoded as
+   feDisplacementMap reads it (128 none; red across, green down, normalised to the largest shift, which is the scale) */
+const LENS_N = 1.5, LENS_BEZEL = 0.34, LENS_PX = 512;
+function lensMap(): string {
+  const c = document.createElement('canvas'); c.width = c.height = LENS_PX;
+  const ctx = c.getContext('2d'); if (!ctx) return '';
+  const R = LENS_PX / 2, B = R * LENS_BEZEL, T = B * 0.55, base = B * 0.2; // bezel width, its height, the glass under it
+  const h = (x: number) => Math.pow(1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 4), 0.25);
+  // the shift across the bezel, sampled once along a radius (the circle is the same all round)
+  const N = 256, shift = new Float32Array(N + 1);
+  let max = 0;
+  for (let k = 0; k <= N; k++) {
+    const x = k / N, e = 1e-3;
+    const slope = ((h(x + e) - h(Math.max(0, x - e))) / (x + e - Math.max(0, x - e))) * (T / B);
+    const t1 = Math.atan(Math.min(slope, 60)), t2 = Math.asin(Math.sin(t1) / LENS_N);
+    shift[k] = Math.tan(t1 - t2) * (base + T * h(x)); if (shift[k] > max) max = shift[k];
+  }
+  const img = ctx.createImageData(LENS_PX, LENS_PX), d = img.data;
+  for (let y = 0; y < LENS_PX; y++) for (let x = 0; x < LENS_PX; x++) {
+    const dx = x + 0.5 - R, dy = y + 0.5 - R, r = Math.hypot(dx, dy), o = (y * LENS_PX + x) * 4;
+    let ux = 0, uy = 0;
+    if (r < R && r > 0) {
+      const xb = (R - r) / B;
+      if (xb < 1) { const m = shift[Math.round(xb * N)] / max; ux = (-dx / r) * m; uy = (-dy / r) * m; } // toward the middle
+    }
+    d[o] = Math.round(128 + ux * 127); d[o + 1] = Math.round(128 + uy * 127); d[o + 2] = 128; d[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c.toDataURL('image/png');
+}
+
+/* the filter itself: in the dome's own box (objectBoundingBox), the largest shift 7% of the glass's width; the colour
+   split as liquid glass has, red bent least and blue most, so a fringe shows only where the bend is strongest */
+function DomeLens() {
+  const [map, setMap] = useState('');
+  useEffect(() => { setMap(lensMap()); }, []);
+  const ch = (sc: number, m: string, r: string) => (
+    <>
+      <feDisplacementMap in="SourceGraphic" in2="map" scale={sc} xChannelSelector="R" yChannelSelector="G" result={`d${r}`} />
+      <feColorMatrix in={`d${r}`} type="matrix" values={m} result={r} />
+    </>
+  );
+  return (
+    <svg className="cd12-lg-defs" width="0" height="0" aria-hidden="true">
+      <filter id="cd12-lg" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
+        {map && <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map" href={map} />}
+        {ch(0.14, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', 'r')}
+        {ch(0.147, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', 'g')}
+        {ch(0.156, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0', 'b')}
+        <feBlend in="r" in2="g" mode="screen" result="rg" />
+        <feBlend in="rg" in2="b" mode="screen" />
+      </filter>
+    </svg>
+  );
+}
+
 function Handle({ kind }: { kind: Pull }) {
   if (kind === 'dome') return (
     <span className="cd12-h cd12-h-dome" aria-hidden="true">
-      {/* (2026-12-18, the user: Apple's liquid glass; then: not real yet) the lens's bend: still in the middle, and toward the
-         rim the page behind taken from further in, so it is magnified and curls round the edge as through thick glass (a
-         displacement map: red across and green down, falling toward the far side; a neutral grey disc over the middle) */}
-      <svg className="cd12-lg-defs" width="0" height="0" aria-hidden="true">
-        <filter id="cd12-lg" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
-          <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"
-            href={`data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><defs><linearGradient id="r"><stop offset="0" stop-color="#f00"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#0f0"/><stop offset="1" stop-color="#000"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="13"/></filter></defs><rect width="100" height="100" fill="url(#r)"/><rect width="100" height="100" fill="url(#g)" style="mix-blend-mode:screen"/><circle cx="50" cy="50" r="33" fill="#808000" filter="url(#b)"/></svg>')}`} />
-          {/* (the user: colour split, as liquid glass has) each channel bent a little more than the last, red least, blue most, and laid back together */}
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="0.12" xChannelSelector="R" yChannelSelector="G" result="dr" />
-          <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="0.128" xChannelSelector="R" yChannelSelector="G" result="dg" />
-          <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="0.138" xChannelSelector="R" yChannelSelector="G" result="db" />
-          <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
-          <feBlend in="r" in2="g" mode="screen" result="rg" />
-          <feBlend in="rg" in2="b" mode="screen" />
-        </filter>
-      </svg>
+      <DomeLens />
       <span className="cd12-h-dome-glass" />
       <span className="cd12-h-dome-sheen" />
       <span className="cd12-h-say">Pull up</span>
