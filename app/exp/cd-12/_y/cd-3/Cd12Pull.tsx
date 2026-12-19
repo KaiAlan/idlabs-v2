@@ -64,20 +64,29 @@ const atEnd = (r: DOMRect, vh: number) => r.top < vh && r.bottom > vh * 0.5;
 /* (2026-12-19, the user, wabi's orb beside it: ours a glass strip, theirs has volume) the whole of it a lens now, a
    sphere's cap (height sqrt(1-(1-x)^2) from rim to middle) not a flat middle with a bezel: the page magnified toward
    its middle and squeezed hard at its rim, as a ball of glass does */
-const LENS_N = 1.5, LENS_BEZEL = 1, LENS_PX = 512;
+const LENS_N = 1.5, LENS_BEZEL = 1, LENS_PX = 1024; // (fine enough not to step at the dome's 1300px)
 function lensMap(): string {
   const c = document.createElement('canvas'); c.width = c.height = LENS_PX;
   const ctx = c.getContext('2d'); if (!ctx) return '';
   const R = LENS_PX / 2, B = R * LENS_BEZEL, T = B * 0.5, base = B * 0.08; // bezel width, its height, the glass under it
-  const h = (x: number) => { const t = 1 - Math.min(1, Math.max(0, x)); return Math.sqrt(1 - t * t); };
+  /* (2026-12-19, the user's lens film: a 3D thing, its edge thick, rings of colour) a thick lens's profile: a rounded lip
+     rising steeply at the rim (to 1 by 0.13), a shallow trough inside it (0.62 at 0.24), then the face doming gently to
+     the middle (0.9); each turn of the slope folds the page behind again, so the rim shows rings */
+  const ss = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const h = (x0: number) => {
+    const x = Math.min(1, Math.max(0, x0));
+    if (x < 0.13) { const t = 1 - x / 0.13; return Math.sqrt(1 - t * t); }
+    if (x < 0.24) return 1 - 0.38 * ss(0.13, 0.24, x);
+    return 0.62 + 0.28 * Math.sin(((x - 0.24) / 0.76) * Math.PI / 2);
+  };
   // the shift across the bezel, sampled once along a radius (the circle is the same all round)
-  const N = 256, shift = new Float32Array(N + 1);
+  const N = 1024, shift = new Float32Array(N + 1);
   let max = 0;
   for (let k = 0; k <= N; k++) {
     const x = k / N, e = 1e-3;
     const slope = ((h(x + e) - h(Math.max(0, x - e))) / (x + e - Math.max(0, x - e))) * (T / B);
-    const t1 = Math.atan(Math.min(slope, 60)), t2 = Math.asin(Math.sin(t1) / LENS_N);
-    shift[k] = Math.tan(t1 - t2) * (base + T * h(x)); if (shift[k] > max) max = shift[k];
+    const t1 = Math.atan(Math.max(-60, Math.min(slope, 60))), t2 = Math.asin(Math.sin(t1) / LENS_N);
+    shift[k] = Math.tan(t1 - t2) * (base + T * h(x)); if (Math.abs(shift[k]) > max) max = Math.abs(shift[k]);
   }
   const img = ctx.createImageData(LENS_PX, LENS_PX), d = img.data;
   for (let y = 0; y < LENS_PX; y++) for (let x = 0; x < LENS_PX; x++) {
@@ -85,7 +94,7 @@ function lensMap(): string {
     let ux = 0, uy = 0;
     if (r < R && r > 0) {
       const xb = (R - r) / B;
-      if (xb < 1) { const m = shift[Math.round(xb * N)] / max; ux = (-dx / r) * m; uy = (-dy / r) * m; } // toward the middle
+      if (xb < 1) { const q = xb * N, k0 = Math.floor(q), m = (shift[k0] + (shift[Math.min(N, k0 + 1)] - shift[k0]) * (q - k0)) / max; /* (read between samples) */ ux = (-dx / r) * m; uy = (-dy / r) * m; } // toward the middle
     }
     d[o] = Math.round(128 + ux * 127); d[o + 1] = Math.round(128 + uy * 127); d[o + 2] = 128; d[o + 3] = 255;
   }
@@ -110,8 +119,8 @@ function DomeLens() {
       <filter id="cd12-lg" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
         {map && <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map" href={map} />}
         {ch(0.11, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', 'r')}
-        {ch(0.1155, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', 'g')}
-        {ch(0.1225, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0', 'b')}
+        {ch(0.127, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', 'g')}
+        {ch(0.146, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0', 'b')}
         <feBlend in="r" in2="g" mode="screen" result="rg" />
         <feBlend in="rg" in2="b" mode="screen" />
       </filter>
@@ -123,6 +132,10 @@ function Handle({ kind }: { kind: Pull }) {
   if (kind === 'dome') return (
     <span className="cd12-h cd12-h-dome" aria-hidden="true">
       <DomeLens />
+      {/* (2026-12-19, the user's lens film: lively, lots of dispersion) light inside it for the glass to bend: our page
+         is all but black there, and glass shows nothing over black. A soft ring and slow drifting glows, warm and cold,
+         seen only through the glass, which splits them into the rainbow */}
+      <span className="cd12-h-dome-under"><i /><i /><i /></span>
       <span className="cd12-h-dome-glass" />
       <span className="cd12-h-dome-sheen" />
       <span className="cd12-h-say">Pull up</span>

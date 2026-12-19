@@ -36,7 +36,7 @@
    after wabi's orb: a thin rim of light that is brightest along its crown and fades down its sides, a frosted body
    (the page blurred through it), a soft light pooled under its crown, a faint halo; no drawn highlight. "Pull up"
    in the page's sans, the chevron over it. It swells a little as it is pulled */
-.cd12-h-dome { --d: clamp(560px, 68vw, 1300px); /* (2026-12-19, the user: it showed too much; the CD's size and peek: big, only its crown showing, PEEK 0.15) */ width: var(--d); height: var(--d); display: grid; justify-items: center; align-content: start; gap: 9px; padding-top: calc(var(--d) * 0.045); box-sizing: border-box; }
+.cd12-h-dome { --d: clamp(560px, 68vw, 1300px); /* (2026-12-19, the user: it showed too much; the CD's size and peek: big, only its crown showing, PEEK 0.15) */ width: var(--d); height: var(--d); display: grid; justify-items: center; align-content: start; gap: 9px; padding-top: calc(var(--d) * 0.054); box-sizing: border-box; }
 /* (2026-12-18, the user: Apple's liquid glass) the page behind seen through it bent toward the rim (#cd12-lg, Chromium;
    elsewhere just the blur), a touch brighter and more saturated; a hair of light round the rim, strongest where the light
    falls (top left) and where it comes out again (bottom right); a soft glow within; a sheen across its crown */
@@ -77,6 +77,20 @@
           mask: conic-gradient(from 0deg, transparent 15deg, #000 32deg, transparent 48deg, rgb(0 0 0 / 0.6) 58deg, transparent 72deg, transparent 105deg, #000 122deg, transparent 140deg, transparent 360deg);
   opacity: 0.5;
 }
+/* (2026-12-19, the user's lens film) the light under the glass: clipped to its circle, behind it, so it is only ever
+   seen bent; a ring of soft white near the rim and three glows drifting slowly round */
+.cd12-h-dome-under { position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); border-radius: 50%; overflow: hidden; pointer-events: none;
+  /* (crisp: glass splits colour only at a sharp bright edge) */
+  background: radial-gradient(closest-side, transparent 79%, #fff 79.6%, #f0f8ff 83.4%, transparent 84%);
+  animation: cd12-under-breathe 7s ease-in-out infinite alternate; }
+.cd12-h-dome-under i { position: absolute; left: 50%; top: 50%; width: 14%; height: 14%; margin: -7% 0 0 -7%; border-radius: 50%; transform-origin: 50% 50%; }
+.cd12-h-dome-under i:nth-child(1) { background: radial-gradient(closest-side, #ffb22e 95%, transparent 100%); animation: cd12-under-orbit 23s linear infinite; --r: 32%; }
+.cd12-h-dome-under i:nth-child(2) { background: radial-gradient(closest-side, #39c6ff 95%, transparent 100%); animation: cd12-under-orbit 31s linear infinite reverse; --r: 36%; width: 11%; height: 11%; margin: -5.5% 0 0 -5.5%; }
+.cd12-h-dome-under i:nth-child(3) { background: radial-gradient(closest-side, #fff 95%, transparent 100%); animation: cd12-under-orbit 17s linear infinite; animation-delay: -9s; --r: 28%; width: 8%; height: 8%; margin: -4% 0 0 -4%; }
+@keyframes cd12-under-orbit { from { transform: rotate(0deg) translateY(calc(var(--d) * var(--gs, 1) * -0.4)) rotate(0deg); } to { transform: rotate(360deg) translateY(calc(var(--d) * var(--gs, 1) * -0.4)) rotate(-360deg); } }
+@keyframes cd12-under-breathe { from { opacity: 0.75; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cd12-h-dome-under, .cd12-h-dome-under i { animation: none; } }
+
 /* (2026-12-19, the user: the ball as it is, and the references' too: clear glass on black) the light running along the
    rim in short streaks, each a white core with the spectrum split either side of it (warm outside, cold inside its
    turn), screened over the ball's own rim; the two brightest on its crown, where it shows as it waits */
@@ -89,7 +103,7 @@
   -webkit-mask: radial-gradient(closest-side, transparent 95%, #000 96.6%, #000 98.8%, transparent 99.8%);
           mask: radial-gradient(closest-side, transparent 95%, #000 96.6%, #000 98.8%, transparent 99.8%);
   opacity: 0.8; }
-.cd12-h-dome .cd12-h-say { position: relative; flex-direction: column; gap: 9px; font: 400 clamp(18px, 1.45vw, 25px)/1 var(--sans); letter-spacing: -0.01em; text-transform: none; color: #f6f6f3; text-shadow: 0 1px 8px rgb(0 0 0 / 0.35); }
+.cd12-h-dome .cd12-h-say { position: relative; flex-direction: column; gap: 9px; font: 400 clamp(18px, 1.45vw, 25px)/1 var(--sans); letter-spacing: -0.01em; text-transform: none; color: #f6f6f3; text-shadow: 0 1px 2px rgb(0 0 0 / 0.9), 0 0 12px rgb(0 0 0 / 0.85); }
 .cd12-h-dome .cd12-h-say svg { width: 13px; height: 8px; }
 .cd12-pull-btn:hover .cd12-h-dome-glass { -webkit-backdrop-filter: url(#cd12-lg) blur(0.6px) saturate(1.25) brightness(1.3); backdrop-filter: url(#cd12-lg) blur(0.6px) saturate(1.25) brightness(1.3); }
 
@@ -253,9 +267,9 @@ html:not([data-theme]) :is(.opt-tabs[aria-label='End options'], .opt-tabs-open[a
 /* (2026-12-18: the dome's glass mirrored the page past its edge when the dome was scaled: Chrome's backdrop url() filter
    doesn't follow a transform) the dome never scaled: its glass circle itself made smaller instead (--gs: as it is
    pulled, and to its corner size there), from the middle of its top, as the scale did */
-.cd12-pull .cd12-h.cd12-h-dome { scale: none !important; --gs: calc(1 - var(--pull, 0) * 0.86); padding-top: calc(var(--d) * var(--gs) * 0.045); } /* (as the CD: from its whole size to 0.14 of it as pulled) */
+.cd12-pull .cd12-h.cd12-h-dome { scale: none !important; --gs: calc(1 - var(--pull, 0) * 0.86); padding-top: calc(var(--d) * var(--gs) * 0.054); } /* (2026-12-19: in the dark between the lip's bright ring and the next) */ /* (as the CD: from its whole size to 0.14 of it as pulled) */
 .cd12-pull[data-corner] .cd12-h.cd12-h-dome { --gs: var(--cscale, 0.3); }
-.cd12-h-dome :is(.cd12-h-dome-glass, .cd12-h-dome-sheen) { width: calc(var(--d) * var(--gs, 1)); height: calc(var(--d) * var(--gs, 1)); left: calc(var(--d) * (1 - var(--gs, 1)) / 2); }
-.cd12-pull[data-corner] .cd12-h-dome :is(.cd12-h-dome-glass, .cd12-h-dome-sheen) { transition: width 0.95s cubic-bezier(0.05, 0.7, 0.1, 1), height 0.95s cubic-bezier(0.05, 0.7, 0.1, 1), left 0.95s cubic-bezier(0.05, 0.7, 0.1, 1); }
+.cd12-h-dome :is(.cd12-h-dome-glass, .cd12-h-dome-sheen, .cd12-h-dome-under) { width: calc(var(--d) * var(--gs, 1)); height: calc(var(--d) * var(--gs, 1)); left: calc(var(--d) * (1 - var(--gs, 1)) / 2); }
+.cd12-pull[data-corner] .cd12-h-dome :is(.cd12-h-dome-glass, .cd12-h-dome-sheen, .cd12-h-dome-under) { transition: width 0.95s cubic-bezier(0.05, 0.7, 0.1, 1), height 0.95s cubic-bezier(0.05, 0.7, 0.1, 1), left 0.95s cubic-bezier(0.05, 0.7, 0.1, 1); }
 .cd12-h-dome .cd12-h-say { font-size: calc(clamp(18px, 1.45vw, 25px) * max(0.62, var(--gs, 1))); }
 .cd12-pull[data-corner] .cd12-h-dome .cd12-h-say { font-size: 13px; }
