@@ -241,6 +241,10 @@ function at3(line: (V3 & { u: number })[], u: number): V3 {
   const a = line[lo], b = line[hi], t = b.u > a.u ? Math.max(0, Math.min(1, (u - a.u) / (b.u - a.u))) : 0;
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, w: a.w + (b.w - a.w) * t };
 }
+/* where the film leaves the reel's rim: (2026-12-19, the user: more to the right) 35deg round from its foot toward the
+   right, from about 18 */
+const EXIT_X = Math.sin((35 * Math.PI) / 180), EXIT_Y = Math.cos((35 * Math.PI) / 180);
+
 function ReelStrip() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -264,7 +268,7 @@ function ReelStrip() {
          at its foot a little right of its middle, heading down, as film leaves a reel, not out of its middle */
       const rr = CORNER * 0.46;
       const sp: [number, number, number][] = [
-        [R.x + rr * 0.3, R.y + rr * 0.95, 1], [R.x + rr * 0.55, H + 24, 1], [X(0.86), H + 200, 1.08], [X(0.66), H + 270, 1.3], [X(0.48), H + 210, 1.55],
+        [R.x + rr * EXIT_X, R.y + rr * EXIT_Y, 1], [R.x + rr * 1.35, H + 24, 1], /* (2026-12-19, the user: the strip turned more to the right as it comes out) */ [X(0.86), H + 200, 1.08], [X(0.66), H + 270, 1.3], [X(0.48), H + 210, 1.55],
         [X(0.39), Y(1.02), 1.8], [X(0.29), Y(0.89), 2.1], [X(0.17), Y(0.76), 2.45], [X(0.03), Y(0.62), 2.8], [X(-0.14), Y(0.5), 3.1], [X(-0.36), Y(0.41), 3.3],
       ];
       const pts: V3[] = sp.map(([sx, sy, sc], j) => { const z = F / sc - F, m = (F + z) / F; return { x: W / 2 + (sx - W / 2) * m, y: H / 2 + (sy - H / 2) * m, z, w: j === 0 ? 0.5 : 1 }; });
@@ -278,7 +282,7 @@ function ReelStrip() {
     let start: { x: number; y: number } | null = null, len = 0, pullK = 0, then = 0, raf = 0, phase = 0;
     const RUN = 38; // (the user: the film running on out of the reel, as a film plays) px of film a second, once settled
     // the point on the reel's rim the film leaves from (its foot, a little right of its middle)
-    const reel = () => { const r = pull.querySelector('.cd12-h-reel')?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2 + r.width * 0.46 * 0.3, y: r.top + r.height / 2 + r.height * 0.46 * 0.95 } : null; };
+    const reel = () => { const r = pull.querySelector('.cd12-h-reel')?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2 + r.width * 0.46 * EXIT_X, y: r.top + r.height / 2 + r.height * 0.46 * EXIT_Y } : null; };
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dt = then ? Math.min(0.05, (now - then) / 1000) : 1 / 60; then = now;
