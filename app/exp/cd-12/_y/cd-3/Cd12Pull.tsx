@@ -61,12 +61,15 @@ const atEnd = (r: DOMRect, vh: number) => r.top < vh && r.bottom > vh * 0.5;
    straight down through it bent by Snell's law (air 1, glass 1.5) and carried through the glass's thickness there,
    so the page behind is taken from further in toward the rim and curls round it; the flat middle untouched. Encoded as
    feDisplacementMap reads it (128 none; red across, green down, normalised to the largest shift, which is the scale) */
-const LENS_N = 1.5, LENS_BEZEL = 0.34, LENS_PX = 512;
+/* (2026-12-19, the user, wabi's orb beside it: ours a glass strip, theirs has volume) the whole of it a lens now, a
+   sphere's cap (height sqrt(1-(1-x)^2) from rim to middle) not a flat middle with a bezel: the page magnified toward
+   its middle and squeezed hard at its rim, as a ball of glass does */
+const LENS_N = 1.5, LENS_BEZEL = 1, LENS_PX = 512;
 function lensMap(): string {
   const c = document.createElement('canvas'); c.width = c.height = LENS_PX;
   const ctx = c.getContext('2d'); if (!ctx) return '';
-  const R = LENS_PX / 2, B = R * LENS_BEZEL, T = B * 0.55, base = B * 0.2; // bezel width, its height, the glass under it
-  const h = (x: number) => Math.pow(1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 4), 0.25);
+  const R = LENS_PX / 2, B = R * LENS_BEZEL, T = B * 0.5, base = B * 0.08; // bezel width, its height, the glass under it
+  const h = (x: number) => { const t = 1 - Math.min(1, Math.max(0, x)); return Math.sqrt(1 - t * t); };
   // the shift across the bezel, sampled once along a radius (the circle is the same all round)
   const N = 256, shift = new Float32Array(N + 1);
   let max = 0;
@@ -90,17 +93,27 @@ function lensMap(): string {
   return c.toDataURL('image/png');
 }
 
-/* the filter itself: in the dome's own box (objectBoundingBox). (2026-12-19, the user: pulled a little, it glitched)
-   one pass, no colour split: red, green and blue bent apart broke text under the rim into ghosts, and three full-size
-   passes each frame stuttered while held; the largest shift 3% of the glass's width (about 40px at its biggest) */
+/* the filter itself: in the dome's own box (objectBoundingBox), the largest shift 5.5% of the glass's width; the colour
+   split as liquid glass has, red bent least and blue most, so a fringe shows where the bend is strongest. (2026-12-19,
+   the user: keep the colour split, it was right) */
 function DomeLens() {
   const [map, setMap] = useState('');
   useEffect(() => { setMap(lensMap()); }, []);
+  const ch = (sc: number, m: string, r: string) => (
+    <>
+      <feDisplacementMap in="SourceGraphic" in2="map" scale={map ? sc : 0} xChannelSelector="R" yChannelSelector="G" result={`d${r}`} />
+      <feColorMatrix in={`d${r}`} type="matrix" values={m} result={r} />
+    </>
+  );
   return (
     <svg className="cd12-lg-defs" width="0" height="0" aria-hidden="true">
       <filter id="cd12-lg" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
         {map && <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map" href={map} />}
-        <feDisplacementMap in="SourceGraphic" in2="map" scale={map ? 0.06 : 0} xChannelSelector="R" yChannelSelector="G" />
+        {ch(0.11, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', 'r')}
+        {ch(0.1155, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', 'g')}
+        {ch(0.1225, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0', 'b')}
+        <feBlend in="r" in2="g" mode="screen" result="rg" />
+        <feBlend in="rg" in2="b" mode="screen" />
       </filter>
     </svg>
   );
@@ -466,6 +479,10 @@ export default function Cd12Pull({ href }: { href: string }) {
       // (a tab switched: the new handle's or button's height)
       measure: () => {
         measure();
+        /* (2026-12-19, the user's recording: held and pulled, it kept snapping back to the foot for a frame or two and
+           then to the finger) measured again mid-pull (the credits rolling in under it re-draw the button), its place
+           was put back to the peek under the finger; held, the finger alone places it */
+        if (drag) return;
         if (state === 'peek') { hT = peek(); go(); }
         else if (state === 'open') { if ('corner' in el.dataset) toCorner(); else hT = dock(); go(); }
         else if (state === 'done') { if ('corner' in el.dataset) { toCorner(); hy = hT; hx = hxT; } else hy = hT = dock(); paint(); }
@@ -512,7 +529,9 @@ export default function Cd12Pull({ href }: { href: string }) {
         // (2026-12-18, the user: moved anywhere, not only up, as wabi's orb) it follows the finger sideways too
         hxT = drag.hx0 + (e.clientX - drag.x0);
         // (the user: the video's frames still there with the credits) all black by the time the credits start (ROLL_AT)
-        fT = Math.min(1, pulled(hT) / ROLL_AT);
+        /* (2026-12-19, the user: dragged back down to its place, the video above came back through the credits) once the
+           credits have started, the page stays black whatever the finger does */
+        fT = rolling ? 1 : Math.min(1, pulled(hT) / ROLL_AT);
         /* (2026-12-18, the user: once it is pulled up enough for the credits to be seen, they start, not waiting for the
            finger to let go) past ROLL_AT of the way, the credits roll in from the foot while it is still held */
         if (!rolling && fT >= ROLL_AT) { rolling = true; el.dataset.rolling = ''; setOpen(true); }
@@ -527,8 +546,9 @@ export default function Cd12Pull({ href }: { href: string }) {
       const last = { y: e.clientY, t: e.timeStamp }, first = d.samples.find((s) => last.t - s.t >= 8);
       const v = first ? ((last.y - first.y) / (last.t - first.t)) * 1000 : 0, at = project(hy, v);
       if (state === 'open') { if (at > dock() + 90) toPeek(); else present(); return; }
-      // the nearer end: the screen's middle (the sheet risen) or the foot (fallen back)
-      if (Math.abs(at - H * 0.42) < Math.abs(at - peek())) present(); else toPeek();
+      // the nearer end: the screen's middle (the sheet risen) or the foot (fallen back); (2026-12-19) once the credits
+      // have started rolling they go on, wherever it is let go, never the page behind again
+      if (rolling || Math.abs(at - H * 0.42) < Math.abs(at - peek())) present(); else toPeek();
     };
     btn.addEventListener('pointerdown', down);
     window.addEventListener('pointermove', move);
