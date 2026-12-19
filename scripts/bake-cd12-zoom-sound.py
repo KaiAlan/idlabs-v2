@@ -50,26 +50,36 @@ def put(y, t, g):
 
 
 v = sys.argv[1] if len(sys.argv) > 1 else 'main'
-# the breeze and the whoosh as ONE gesture (2026-12-18, the user heard two breezes): the layers laid so their peaks meet
-# (~0.3s in, the zoom's fastest part), summed, then their own loudness swapped for a single smooth shape: up over
-# 0.28s, then easing down into the landing (-18dB by 1.25s), out by 1.5s. So one swell, never two humps
+# the breeze and the whoosh as ONE gesture (2026-12-18, the user heard two breezes), its loudness the zoom's own speed
+# (2026-12-19, the user: the sound out of step with the picture; it peaked at 0.3s, the old easing's top speed). The zoom
+# is Cd12Open's whoop(0.62) over ZOOM_MS 1.25s: speed rising as (u/0.62)^1.5 to its top at 0.775s, then braking along half
+# a cosine to nothing at 1.25s. The layers laid to cover it (their peaks round the top speed), their own loudness swapped
+# for that speed (a little lifted, as loudness to speed is, ^0.7), and brighter as it goes faster (a low-passed copy at
+# rest, the whole sound at the top): air that gathers with the move and dies as it stops; a breath on after it.
+ZOOM, TOP = 1.25, 0.62
 air = np.zeros(int(1.6 * SR))
-def lay(y, g):
-    n = min(len(air), len(y)); air[:n] += y[:n] * db(g)
-lay(band(cut(ld('woosh-effect-11'), 0.33, 2.0, 0.02, 0.2), 120, 5000), -3)   # breeze (peak 0.63s in its file)
-lay(band(cut(ld('woosh-effect-12'), 0.05, 1.0, 0.02, 0.2), 250), 0)          # shoooo (peak 0.38s)
-lay(band(cut(ld('whoosh-blow-flutter-short'), 0.05, 0.85, 0.02, 0.15), 60, 3000), -4)  # low air (peak 0.38s)
+def lay(y, g, at=0.0):
+    a = int(at * SR); n = min(len(air) - a, len(y)); air[a:a + n] += y[:n] * db(g)
+lay(band(cut(ld('woosh-effect-11'), 0.33, 2.0, 0.06, 0.2), 120, 5000), -3, 0.05)   # breeze (its peak 0.3s in the cut)
+lay(band(cut(ld('woosh-effect-12'), 0.05, 1.0, 0.06, 0.2), 250), 0, 0.42)          # shoooo (peak 0.33s: at 0.75s)
+lay(band(cut(ld('whoosh-blow-flutter-short'), 0.05, 0.85, 0.06, 0.15), 60, 3000), -4, 0.4)  # low air (peak 0.33s: 0.73s)
 k = int(0.06 * SR); env = np.sqrt(np.convolve(air ** 2, np.ones(k) / k, 'same'))
-t = np.arange(len(air)) / SR
-rise = np.sin(np.minimum(t / 0.28, 1) * np.pi / 2) ** 2
-fall = np.where(t < 0.28, 1, db(-18) ** ((t - 0.28) / 0.97))
-tail = np.where(t < 1.25, 1, np.cos(np.minimum((t - 1.25) / 0.25, 1) * np.pi / 2) ** 2)
-air = air / np.maximum(env, env.max() * db(-60)) * rise * fall * tail
+air = air / np.maximum(env, env.max() * db(-60))
+t = np.arange(len(air)) / SR; u = np.clip(t / ZOOM, 0, 1)
+speed = np.where(u <= TOP, (u / TOP) ** 1.5, 0.5 + 0.5 * np.cos(np.pi * (u - TOP) / (1 - TOP)))
+speed = np.where(t < ZOOM, speed, 0)
+breath = np.where(t < ZOOM, 0.05, 0.05 * np.exp(-(t - ZOOM) / 0.08))  # the air's last breath, out within ~0.25s after
+shape = (np.maximum(speed, 0) ** 0.7) * 0.95 + breath
+lo = band(air, 0, 900)
+air = (lo * (1 - speed) + air * speed) * shape
 put(air, 0.0, -14)
-# the settle as the box lands (2026-12-19, the user: their own swoosh in place of the paper and finger snaps):
-# makoto-ae-swoosh-1-359827.wav (from the user, Documents/Audacity4), its peak (0.359s in) on the box's landing (1.25s)
-SW_PEAK = 0.359
-put(ld('makoto-ae-swoosh-1-359827'), 1.25 - SW_PEAK, 0)
+# the settle as the box lands (2026-12-19, the user: their own swoosh in place of the paper and finger snaps; then: in
+# step, natural): makoto-ae-swoosh-1-359827.wav (from the user, Documents/Audacity4), its peak (0.359s in) 15ms before
+# the box comes to rest (1.25s: a sound a hair early reads as on the frame, late as after it); its early hiss (the first
+# 0.2s, under the zoom's fastest part, a second whoosh there) cut away, so it gathers only through the braking; as loud
+# as the air at its top, so it is the move's end, not a second sound
+SW_PEAK, SW_FROM = 0.359, 0.2
+put(cut(ld('makoto-ae-swoosh-1-359827'), SW_FROM, 0.71, 0.06, 0.08), ZOOM - 0.015 - (SW_PEAK - SW_FROM), -4.5)
 # the pencil: one stroke with the arrow's shaft, two short flicks for its head
 pen = ld('pencil-foley-write-7')
 put(band(cut(pen, 0.27, 0.77, 0.04, 0.08), 600, 7500), 1.27, -17)

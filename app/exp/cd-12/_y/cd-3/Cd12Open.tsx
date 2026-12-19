@@ -43,7 +43,7 @@ const HIT = '/assets/cd12/aha-hit.mp3';
 /* (2026-12-18, the user: more under the zoom, a breeze and a whoosh together as the box goes; then two breezes and
    a pop heard, so: one swell, and a paper snap and a finger snap at the end) zoom-glide.m4a, 1.9s from the zoom's
    start (scripts/bake-cd12-zoom-sound.py): the sfx library's breeze, shoooo and low air laid peak on peak and given one
-   smooth shape, up over 0.28s with the zoom's fast start, easing down into the landing; at 1.25s, as the box lands, the
+   one shape, its loudness the zoom's own speed (2026-12-19: its top at 0.775s, out as it stops); at 1.25s, as the box lands, the
    user's own swoosh (2026-12-19, in place of the paper and finger snaps; makoto-ae-swoosh-1), its peak on the landing,
    the loudest thing in it (-10dBFS); then the pencil with the arrow's line and two flicks with its head. The whoosh alone at ?shutter=whoosh */
 const SHUTTER = '/assets/cd12/zoom-glide.m4a', SHUTTER_VOL = 1;
