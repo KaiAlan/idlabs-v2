@@ -227,7 +227,7 @@ function Handle({ kind }: { kind: Pull }) {
    its back (darker); drawn piece by piece from the far to the near (a loop over itself right), each piece with what lies
    on it: the sprocket holes, the dark line between frames, our launches' stills in the frames, all in the strip's own
    measure so they bend, shorten and turn with it. Under the credits' words; still once it has settled */
-const N = 300; // (2026-12-19: the strip far longer in depth since its left end came nearer; 72 links cut across the bend by the reel)
+const N = 72;
 // the strip's pictures: our launches' stills
 const STILLS = ['wispr-flow-feature-release', 'matic-robots-launch', 'lovable-agent-launch', 'gamma-100m-arr-announcement', 'fish-audio-seed-raise', 'pocket-fm-product-launch', 'playerzero', 'cartesia-fundraise-model-launch', 'polyai-product-demo', 'lindy',
   'airwallex-growth-story', 'superblocks', 'triple-whale', 'deel-growth-story', 'lovable-fundraise', 'matic-robots-design-documentary', 'enterpret', 'anything', 'akai', 'freehand'];
@@ -252,10 +252,6 @@ function at3(line: (V3 & { u: number })[], u: number): V3 {
   const a = line[lo], b = line[hi], t = b.u > a.u ? Math.max(0, Math.min(1, (u - a.u) / (b.u - a.u))) : 0;
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, w: a.w + (b.w - a.w) * t };
 }
-/* where the film leaves the reel's rim: (2026-12-19, the user's reel picture) just right of its foot, 10deg round, running
-   out to the right along the rim's tangent before it curves down */
-const EXIT_X = Math.sin((4 * Math.PI) / 180) * 0.72, EXIT_Y = Math.cos((4 * Math.PI) / 180) * 0.72; // (its foot, leaving level to the right; (2026-12-19, the user: it came out of blank space) from inside the reel, under its rim, not on it)
-
 function ReelStrip() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -267,7 +263,7 @@ function ReelStrip() {
     const design = () => {
       W = document.documentElement.clientWidth; H = window.innerHeight; k = Math.max(0.6, Math.min(1.2, W / 1440));
       dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; F = Math.max(W, H);
-      wide = 38 * k; // (the user: bigger, the near end most: by its nearness, ~3.3x; then, 2026-12-19: far too wide coming out of the reel, 62 to 38)
+      wide = 62 * k; // (the user: bigger, the near end most: by its nearness, ~3.3x)
       // the line in space (x, y on the screen at depth 0; z away from the eye, less is nearer)
       const R = { x: W - C_RIGHT, y: H - C_BOTTOM - CORNER / 2 }, X = (x: number) => x * W, Y = (y: number) => y * H;
       /* (the user: the bends looked impossible; nearer, so bigger, toward the left) no loop, no twist: their third sketch's
@@ -279,8 +275,8 @@ function ReelStrip() {
          at its foot a little right of its middle, heading down, as film leaves a reel, not out of its middle */
       const rr = CORNER * 0.46;
       const sp: [number, number, number][] = [
-        [R.x + rr * EXIT_X, R.y + rr * EXIT_Y, 1], [R.x + rr * 0.45, R.y + rr * 1.3, 1], [R.x + rr * 1.5, R.y + rr * 1.48, 1], [W + 140, R.y + rr * 1.55, 1], /* (the user: more toward down) */ [W + 170, H + 170, 1.04], /* (2026-12-19, the user: straight out to the screen's right, 90deg from down, level off the reel's foot, then round off-screen) */ [X(0.86), H + 200, 1.08], [X(0.66), H + 270, 1.3], [X(0.48), H + 210, 1.55],
-        [X(0.39), Y(1.02), 2.6], [X(0.29), Y(0.89), 3.8], [X(0.17), Y(0.76), 5.4], [X(0.03), Y(0.62), 7.5], [X(-0.14), Y(0.5), 9], [X(-0.36), Y(0.41), 10], /* (2026-12-19, the user: the left much, much wider: nearer, ~7.5x by the left edge, from ~2.8) */
+        [R.x + rr * 0.3, R.y + rr * 0.95, 1], [R.x + rr * 0.55, H + 24, 1], [X(0.86), H + 200, 1.08], [X(0.66), H + 270, 1.3], [X(0.48), H + 210, 1.55],
+        [X(0.39), Y(1.02), 1.8], [X(0.29), Y(0.89), 2.1], [X(0.17), Y(0.76), 2.45], [X(0.03), Y(0.62), 2.8], [X(-0.14), Y(0.5), 3.1], [X(-0.36), Y(0.41), 3.3],
       ];
       const pts: V3[] = sp.map(([sx, sy, sc], j) => { const z = F / sc - F, m = (F + z) / F; return { x: W / 2 + (sx - W / 2) * m, y: H / 2 + (sy - H / 2) * m, z, w: j === 0 ? 0.5 : 1 }; });
       const dense = spline3(pts, 30);
@@ -291,10 +287,9 @@ function ReelStrip() {
     const pics = STILLS.map((n) => { const im = new Image(); im.src = `/assets/launches/${n}.webp`; return im; });
     const p = Array.from({ length: N }, () => ({ x: 0, y: 0, z: 0, ox: 0, oy: 0, oz: 0 }));
     let start: { x: number; y: number } | null = null, len = 0, pullK = 0, then = 0, raf = 0, phase = 0;
-    let from: { x: number; y: number; s: number }[] | null = null; // (where each point showed as it began to settle)
     const RUN = 38; // (the user: the film running on out of the reel, as a film plays) px of film a second, once settled
     // the point on the reel's rim the film leaves from (its foot, a little right of its middle)
-    const reel = () => { const r = pull.querySelector('.cd12-h-reel')?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2 + r.width * 0.46 * EXIT_X, y: r.top + r.height / 2 + r.height * 0.46 * EXIT_Y } : null; };
+    const reel = () => { const r = pull.querySelector('.cd12-h-reel')?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2 + r.width * 0.46 * 0.3, y: r.top + r.height / 2 + r.height * 0.46 * 0.95 } : null; };
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dt = then ? Math.min(0.05, (now - then) / 1000) : 1 / 60; then = now;
@@ -308,24 +303,9 @@ function ReelStrip() {
       for (let i = 0; i < N; i++) {
         const q = p[i], vx = (q.x - q.ox) * 0.96, vy = (q.y - q.oy) * 0.96, vz = (q.z - q.oz) * 0.96;
         q.ox = q.x; q.oy = q.y; q.oz = q.z; q.x += vx; q.y += vy + (settled ? 0 : g); q.z += vz;
+        if (pullK > 0) { const t = target[i], f = pullK >= 1 ? 0.25 : 0.05 * pullK * pullK; q.x += (t.x - q.x) * f; q.y += (t.y - q.y) * f; q.z += (t.z - q.z) * f; }
       }
-      /* (2026-12-19, the user's recording: as it settled it glitched hard) its far end now so near the eye (~10x) that
-         sliding the hanging strip to its line through space flung any point still on its way across the screen huge,
-         whole frames over the screen for a moment. Settling, each point goes from where it showed to where it is to show,
-         its place on the screen and its size eased there (its size by ratio), and only then put back into space: nothing
-         passes the eye. Settled, it lies exactly on its line, no longer simulated */
-      if (settled && !from) from = p.map((q) => { const sc = F / (F + q.z); return { x: W / 2 + (q.x - W / 2) * sc, y: H / 2 + (q.y - H / 2) * sc, s: sc }; });
-      if (!settled) from = null;
-      if (settled && from) {
-        const e = pullK < 0.5 ? 4 * pullK ** 3 : 1 - (-2 * pullK + 2) ** 3 / 2; // ease in and out
-        for (let i = 0; i < N; i++) {
-          const t = target[i], ts = F / (F + t.z), tx = W / 2 + (t.x - W / 2) * ts, ty = H / 2 + (t.y - H / 2) * ts, f0 = from[i];
-          const fx = i === 0 ? c.x : f0.x, fy = i === 0 ? c.y : f0.y;
-          const sx = fx + (tx - fx) * e, sy = fy + (ty - fy) * e, sc = Math.exp(Math.log(f0.s) + (Math.log(ts) - Math.log(f0.s)) * e);
-          const q = p[i]; q.z = q.oz = F / sc - F; q.x = q.ox = W / 2 + (sx - W / 2) / sc; q.y = q.oy = H / 2 + (sy - H / 2) / sc;
-        }
-      }
-      for (let it = 0; it < (settled ? 0 : 14); it++) {
+      for (let it = 0; it < 14; it++) {
         p[0].x = c.x; p[0].y = c.y; p[0].z = 0;
         if (!settled) { p[N - 1].x = start.x; p[N - 1].y = start.y; p[N - 1].z = 0; }
         for (let i = 0; i < N - 1; i++) {
@@ -373,18 +353,11 @@ function ReelStrip() {
       for (let f = Math.floor(-phase / fp); f * fp + phase < L; f++) {
         const u0 = f * fp + sep + phase, u1 = (f + 1) * fp + phase, im = pics[((f % pics.length) + pics.length) % pics.length];
         if (u1 < 0 || !im.complete || !im.naturalWidth) continue;
-        /* the picture over its frame in one piece. (2026-12-19, the user: the frames' angle wrong) of the frame's four turns,
-           the one that stands the picture most nearly upright on the screen (where the strip runs down, the picture across
-           it, as on cine film; where it runs sideways, along it), cropped to the frame's shape, not stretched */
-        const c4 = [P(u0, -0.35), P(u1, -0.35), P(u1, 0.35), P(u0, 0.35)];
-        let best = 0, bs = -2;
-        for (let r = 0; r < 4; r++) { const tl = c4[r], bl = c4[(r + 3) % 4], ux = tl[0] - bl[0], uy = tl[1] - bl[1], sc = -uy / (Math.hypot(ux, uy) || 1); if (sc > bs) { bs = sc; best = r; } }
-        const O = c4[best], Xp = c4[(best + 1) % 4], Yp = c4[(best + 3) % 4], iw = im.naturalWidth, ih = im.naturalHeight;
-        const fw = Math.hypot(Xp[0] - O[0], Xp[1] - O[1]), fh = Math.hypot(Yp[0] - O[0], Yp[1] - O[1]);
-        let sw = iw, sh = ih; if (fw / fh > iw / ih) sh = iw * (fh / fw); else sw = ih * (fw / fh);
-        const sx = (iw - sw) / 2, sy = (ih - sh) / 2;
-        ctx.setTransform(dpr * (Xp[0] - O[0]) / sw, dpr * (Xp[1] - O[1]) / sw, dpr * (Yp[0] - O[0]) / sh, dpr * (Yp[1] - O[1]) / sh, dpr * O[0], dpr * O[1]);
-        ctx.globalAlpha = 0.62; ctx.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
+        // the picture over its frame in one piece: its left toward the far end (the screen's left), its top on the upper edge
+        const um = (u0 + u1) / 2, up = P(um, -0.35)[1] < P(um, 0.35)[1] ? -0.35 : 0.35;
+        const O = P(u1, up), Xp = P(u0, up), Yp = P(u1, -up), iw = im.naturalWidth, ih = im.naturalHeight;
+        ctx.setTransform(dpr * (Xp[0] - O[0]) / iw, dpr * (Xp[1] - O[1]) / iw, dpr * (Yp[0] - O[0]) / ih, dpr * (Yp[1] - O[1]) / ih, dpr * O[0], dpr * O[1]);
+        ctx.globalAlpha = 0.62; ctx.drawImage(im, 0, 0);
       }
       ctx.restore();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
