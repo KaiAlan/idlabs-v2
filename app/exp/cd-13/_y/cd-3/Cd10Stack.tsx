@@ -139,8 +139,21 @@ const CAND = 1, CAND_AT = 0.06, FLIP_MS = 420, FLIP_SPREAD = 360, SLIDE_MS = 850
 type CandWay = 'flip' | 'slide';
 const CAND_WAYS: [CandWay, string][] = [['flip', 'Flip'], ['slide', 'Slide']];
 // each board's shot, by the board's index (STEPS): the meeting, the 'aha' card, the shot plan, then the deck's eight
-// cards in order, then the launch
-const CANDID = ['cd-00', 'cd-05', 'cd-08', 'cd-06', 'cd-01', 'cd-19', 'cd-11', 'cd-18', 'cd-13', 'cd-16', 'cd-15', 'cd-09'];
+// cards in order, then the launch. (2026-12-19, the user: each cropped to its man, him in the middle) the crop: the
+// middle of what is shown, across and down, and how much of the photo's width it shows (the photos are 3:4, the board
+// 16:9, so a band ~0.42 of its height at the full width)
+const CANDID: [string, number, number, number][] = [
+  ['cd-00', 0.44, 0.39, 0.8], ['cd-05', 0.43, 0.33, 0.8], ['cd-08', 0.38, 0.4, 0.8], ['cd-06', 0.66, 0.47, 0.62],
+  ['cd-01', 0.35, 0.43, 0.75], ['cd-19', 0.68, 0.4, 0.66], ['cd-11', 0.45, 0.52, 1], ['cd-18', 0.6, 0.49, 0.8],
+  ['cd-13', 0.42, 0.49, 0.7], ['cd-16', 0.52, 0.34, 0.85], ['cd-15', 0.4, 0.42, 0.9], ['cd-09', 0.42, 0.52, 0.9],
+];
+const PHOTO = 3 / 4, BOARD = 16 / 9;
+// the photo placed in its board for the crop: its width, left and top as shares of the board's
+const crop = ([, cx, cy, w]: [string, number, number, number]) => {
+  const h = (w * PHOTO) / BOARD; // the share of the photo's height shown
+  const x0 = Math.min(1 - w, Math.max(0, cx - w / 2)), y0 = Math.min(1 - h, Math.max(0, cy - h / 2));
+  return { width: `${(100 / w).toFixed(3)}%`, left: `${((-x0 / w) * 100).toFixed(3)}%`, top: `${((-y0 / h) * 100).toFixed(3)}%` };
+};
 const EASE = 0.12; // how far the deck moves toward the scroll's place each frame (at 60fps)
 const BACK = 0.055, EDGE = 17, DEEP = 2; // a step back: how much smaller, how much higher (px), and how many show
 // the board: the tiles' middles, % of the screen, clockwise from the top left, in the order things happened
@@ -166,16 +179,14 @@ const ONE = 0.52, NEXT0 = 0.1, NEXT = 0.44 /* from the first to the last */, EAC
 
 // dark: how far up the screen the deck's top has come, and where it goes back (apart, so resting on the edge doesn't flicker)
 const DARK_IN = 0.55, DARK_OUT = 0.3;
-/* /exp/cd-13 (2026-12-19, the user): the on-set card (`immerse`) immersive, by the scroll, a gesture a step: it settles
-   in front as the others do; the next gesture zooms it up to fill the screen, its film, paused till then, starting,
-   drifting toward the pointer as the hero's and Scene 1's do (5% bigger, at most 1.6%); the next zooms it back down to
-   its place, the film playing on; the next brings the next card. Its rest (`hold`) holds the three stops (settled, up
-   in the middle, back down at its end). (The user: it lagged, in steps) the zoom on its own clock, IMM_MS, started the
-   moment the gesture asks for it (not drawn from the scroll's place, which came in steps), every frame while it runs;
-   the corners no longer redrawn each frame (a repaint of the whole card at the screen's size) */
-const IMM_MS = 950;
+/* /exp/cd-13 (2026-12-19, the user): the on-set card (`immerse`) immersive. It settles in front as the others do, its
+   film paused; then (the user: "long and smooth, too fast") its rest (`hold`, several screens) is the page's own smooth
+   scroll, no stops in it: the card zooms up to fill the screen over its first IMM_IN, stays (pushing in a little,
+   IMM_PUSH, as the scroll goes on) and zooms back down to its place over its last IMM_IN, all drawn from the scroll;
+   its film starts as it begins to zoom and plays on. It drifts toward the pointer as the hero's and Scene 1's do (5%
+   bigger, at most 1.6%). From its end, a gesture brings the next card as ever. */
+const IMM_IN = 0.3, IMM_PUSH = 0.06;
 const QUIET_DECK = true; // (/exp/cd-13) the dark's static never started over the deck
-const immEase = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2); // ease in and out (cubic)
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 // (2026-12-18, the user: the third point more to the left, its words and logos clear of the axis) where each line's dot is, of the way to the turn
@@ -190,7 +201,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
   // the candid shots: apart, wholly beside the card (the default, 2026-12-17, the user), or tucked behind its edge (?peek=…, the tabs at the bottom)
   const [peek, pickPeek] = useOption<Peek>('peek', PEEK_WAYS, 'sideall');
   // (2026-12-18, the user) the 2am laptop's notes: on its screen, or beside it (Cd9Mac)
-  const [notes, pickNotes] = useOption<NotesWay>('notes', NOTES_WAYS, 'beside') // (2026-12-19, the user: beside the default);
+  const [notes, pickNotes] = useOption<NotesWay>('notes', NOTES_WAYS, 'screen'); // (/exp/cd-13, 2026-12-19, the user: on screen the default again, its notes placed as drawn; it was beside)
   useEffect(() => { root.current?.toggleAttribute('data-notes-beside', notes === 'beside'); }, [notes]);
   useEffect(() => {
     root.current?.toggleAttribute('data-peek-apart', peek !== 'behind' && peek !== 'side' && peek !== 'sideall');
@@ -392,7 +403,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
     let candT = 0; // (/exp/cd-13) the candid shots' clock, 0 to 1 (CAND)
     // (/exp/cd-13) the immersive card: its index, the zoom now (0 to 1), its tween, the film let go, the pointer
     const IMM = cards.findIndex((c) => c.immerse);
-    let imm = 0, immFrom = 0, immTo = 0, immAt = 0, immWant = 0, filmGo = false;
+    let imm = 0, filmGo = false;
     let pmx = 0, pmy = 0, smx = 0, smy = 0;
     const fineP = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const onPtr = (e: PointerEvent) => { pmx = (e.clientX / window.innerWidth) * 2 - 1; pmy = (e.clientY / window.innerHeight) * 2 - 1; };
@@ -467,17 +478,16 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       if (still) z = Math.round(z);
       el.toggleAttribute('data-dealt', z > 0);
 
-      // (/exp/cd-13) the immersive card: up while the scroll is at (or gliding to) its middle stop, by its own clock
+      // (/exp/cd-13) the immersive card: its zoom and its push drawn from the (smoothed) scroll in its rest
       if (IMM >= 0 && !still) {
         const ic = deck[IMM], u = z > 0 ? -1 : (cur - at[IMM]) / hold[IMM];
-        const want = u <= 0 || u >= 1 ? 0 : gliding ? immWant : u > 0.35 && u < 0.65 ? 1 : 0;
-        if (want !== immTo) { immFrom = imm; immTo = want; immAt = now; }
-        imm = mix(immFrom, immTo, immEase(clamp((now - immAt) / IMM_MS)));
+        imm = u <= 0 || u >= 1 ? 0 : smoother(clamp(u / IMM_IN)) * smoother(clamp((1 - u) / IMM_IN));
+        const push = IMM_PUSH * smooth(clamp((u - IMM_IN * 0.5) / (1 - IMM_IN)));
         if (imm > 0.02 && !filmGo) { filmGo = true; if (ic.on && ic.reel) ic.reel.play().catch(() => {}); }
         smx += (pmx - smx) * 0.08; smy += (pmy - smy) * 0.08;
-        if (ic.reel) ic.reel.style.transform = imm > 0 ? `translate3d(${(smx * 1.6 * imm).toFixed(3)}%, ${(smy * 1.6 * imm).toFixed(3)}%, 0) scale(${(1 + 0.05 * imm).toFixed(4)})` : '';
-        // every frame while it zooms, and while it is up and the pointer's drift is catching up
-        if (!raf && (imm !== immTo || (imm > 0 && fineP && (Math.abs(pmx - smx) > 0.0005 || Math.abs(pmy - smy) > 0.0005)))) raf = requestAnimationFrame(frame);
+        if (ic.reel) ic.reel.style.transform = imm > 0 ? `translate3d(${(smx * 1.6 * imm).toFixed(3)}%, ${(smy * 1.6 * imm).toFixed(3)}%, 0) scale(${(1 + (0.05 + push) * imm).toFixed(4)})` : '';
+        // while it is up, every frame the pointer's drift is still catching up
+        if (!raf && imm > 0 && fineP && (Math.abs(pmx - smx) > 0.0005 || Math.abs(pmy - smy) > 0.0005)) raf = requestAnimationFrame(frame);
       }
 
       const cw = deck[0].node.offsetWidth, ch = deck[0].node.offsetHeight, cy = deck[0].node.offsetTop; // the card's middle, as the stylesheet has it (--mid)
@@ -815,18 +825,10 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
     const go = (d: number, dry = false) => {
       const y = window.scrollY, i = which(y);
       if (i < 0 || i >= N) return false;
-      // (/exp/cd-13) the immersive card: its three stops, settled (arr), up (the middle), back down (out)
-      if (i === IMM && !still) {
-        const mid = Math.round((arr[i] + out[i]) / 2);
-        if (d > 0 && y < mid - NEAR) { if (!dry) { immWant = 1; glide(mid); kick(); } return true; }
-        if (d > 0 && y < out[i] - NEAR) { if (!dry) { immWant = 0; glide(out[i]); kick(); } return true; }
-        if (d < 0 && y > out[i] + NEAR) { if (!dry) { immWant = 0; glide(out[i]); kick(); } return true; } // (part way to the next: back to its place, down)
-        if (d < 0 && y > mid + NEAR) { if (!dry) { immWant = 1; glide(mid); kick(); } return true; }
-        if (d < 0 && y > arr[i] + NEAR) { if (!dry) { immWant = 0; glide(arr[i]); kick(); } return true; }
-      }
+      // (/exp/cd-13) the immersive card: inside its rest the page's own smooth scroll, no gesture taken
+      if (i === IMM && !still && ((d > 0 && y < out[i] - NEAR) || (d < 0 && y > arr[i] + NEAR && y <= out[i] + NEAR))) return false;
       // (back to the immersive card from the next: to its last stop, down at its place, not to its first)
-      if (d < 0 && i === IMM + 1 && IMM >= 0 && !still && y <= out[i] + NEAR) { if (!dry) { immWant = 0; if (y > arr[i]) jump(arr[i]); glide(out[IMM]); } return true; }
-      immWant = 0;
+      if (d < 0 && i === IMM + 1 && IMM >= 0 && !still && y <= out[i] + NEAR) { if (!dry) { if (y > arr[i]) jump(arr[i]); glide(out[IMM]); } return true; }
       if (d > 0) {
         if (i === N - 1) { if (!dry && y < out[i] - NEAR) jump(out[i]); return false; }
         if (!dry) { if (y < out[i]) jump(out[i]); glide(arr[i + 1]); }
@@ -938,7 +940,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         <div className="cd10-first" aria-hidden="true">{launch}<p className="cd12-band" aria-hidden="true">The Wispr Flow <span>launch</span></p></div>
         {/* (/exp/cd-13) the boards' candid shots, by the board's index (CANDID) */}
         <i className="cd13-cover" aria-hidden="true" /><i className="cd13-cover" aria-hidden="true" />
-        {CANDID.map((s) => <div key={s} className="cd13-cand" aria-hidden="true"><img src={`/assets/cd12/candid/${s}.webp`} alt="" loading="lazy" draggable={false} /></div>)}
+        {CANDID.map((c) => <div key={c[0]} className="cd13-cand" aria-hidden="true"><img src={`/assets/cd12/candid/${c[0]}.webp`} alt="" loading="lazy" draggable={false} style={crop(c)} /></div>)}
         <div className="cd10-words">{words}</div>
         {/* /exp/cd-12: the two years' line up the curve, its launches on it (no stand-in boards) */}
         <svg className="cd12-climb" aria-hidden="true"><g>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import './cd12-ideas.css';
 
 /* /exp/cd-12 (2026-12-15, the user: the cutting mat's pieces looked bad): the first card, "You're rejecting
@@ -11,27 +11,51 @@ import './cd12-ideas.css';
    pencil, the kept one big and circled, two sticky notes pointing at it, the questions at the foot.
    Laid down as the line comes in; as it gets there the pencil crosses the rejects and circles the keeper.
    Told where the line is by the stack's 'cd9-strip' event (c: in screens from the middle). Reduced motion:
-   all of it there and marked. The board is 1000 x 500 of its own units (--b). */
+   all of it there and marked. The board is 1000 x 600 of its own units (--b), the canvas's whole room (the user: full screen within Figma). */
 
 const SHOW = 0.36, CUT = 0.1;
-const CD = '/assets/cd/', LF = '/assets/launches/frames/';
+// (/exp/cd-13) the three beats' least spacing: the wall filled before it is cut, cut before the four are kept
+const FILL_MS = 1500, CUT_MS = 1500, KEPT = 4;
 
-/* eslint-disable @next/next/no-img-element */
-// a piece of the board, placed in board units, laid down in turn (--n)
-const At = ({ x, y, w, h, n, r = 0, className = '', children }: { x: number; y: number; w: number; h: number; n: number; r?: number; className?: string; children: ReactNode }) => (
-  <div className={`cd12-i-at ${className}`} style={{ '--x': x, '--y': y, '--w': w, '--n': n, '--r': `${r}deg` } as CSSProperties}>{children}</div>
-);
-const Pic = ({ src }: { src: string }) => <img src={src} alt="" loading="lazy" draggable={false} />;
-
-// the rejected thumbnails: a reference frame each, a title under it as a player's
-const REJECTS: [string, string][] = [
-  [`${CD}wispr-opening.jpg`, 'Founder at a desk, talking'],
-  [`${LF}gamma-100m-arr-announcement-3.webp`, 'Open on the logo'],
-  [`${LF}polyai-product-demo-2.webp`, 'Show all 14 features'],
-  [`${CD}matic-studio.jpg`, 'Two people, one laptop'],
-  [`${LF}matic-robots-launch-4.webp`, 'Meet your AI teammate'],
-  [`${LF}cartesia-fundraise-model-launch-2.webp`, 'A number on a slide'],
+/* /exp/cd-13 (2026-12-19, the user: "make something around this", their reference three FigJam boards, every idea in
+   sections, most crossed, a few kept and wired to one result; "but better"): one board, the three beats played in place.
+   The wall fills with sticky notes in sixteen sections (the counter running up to 412); as the line gets there every
+   idea but four goes grey, from the edges in, the dead sections' names struck through (the counter running down);
+   then the four turn green, lift, and are wired to the question in the middle, which opens into the card the launch
+   is built around. The board is 1000 x 600 of its own units (--b), the canvas's whole room (the user: full screen within Figma); a note 20, a step 24. */
+type Sec = { t: string; c: string; x: number; y: number; cols: number; rows: number; keep?: [number, number] /* [note, its number] */ };
+const SECS: Sec[] = [
+  { t: 'Product features', c: '#f6df92', x: 22, y: 58, cols: 7, rows: 6, keep: [13, 2] },
+  { t: 'Viral content and stunts', c: '#f5c3d8', x: 22, y: 238, cols: 7, rows: 3 },
+  { t: 'Accessibility impact', c: '#bfeae4', x: 22, y: 346, cols: 7, rows: 3 },
+  { t: 'The big picture', c: '#e3e3df', x: 22, y: 454, cols: 7, rows: 4 },
+  { t: 'Famous users', c: '#d8c9f3', x: 214, y: 58, cols: 5, rows: 4 },
+  { t: 'Founder credibility', c: '#f8cfab', x: 214, y: 190, cols: 5, rows: 3 },
+  { t: 'Languages', c: '#bedcf5', x: 214, y: 298, cols: 5, rows: 4, keep: [4, 4] },
+  { t: 'Developers', c: '#cfd8e6', x: 214, y: 430, cols: 5, rows: 5 },
+  { t: 'Personalisation', c: '#f5c3d8', x: 656, y: 58, cols: 5, rows: 4 },
+  { t: 'Voice editing and AI', c: '#d8c9f3', x: 656, y: 190, cols: 5, rows: 4, keep: [5, 3] },
+  { t: 'Model and tech', c: '#bedcf5', x: 656, y: 322, cols: 5, rows: 3 },
+  { t: 'Companies using it', c: '#bfeae4', x: 656, y: 430, cols: 5, rows: 5 },
+  { t: 'Core dictation', c: '#f6df92', x: 800, y: 58, cols: 7, rows: 6, keep: [7, 1] },
+  { t: 'Growth and investor stats', c: '#f8cfab', x: 800, y: 238, cols: 7, rows: 4 },
+  { t: 'Usage stats', c: '#f5c3d8', x: 800, y: 370, cols: 7, rows: 3 },
+  { t: 'Trust and small stuff', c: '#e3e3df', x: 800, y: 478, cols: 7, rows: 3 },
+  // (the user: fill the white frame) the middle too, over and under the card
+  { t: 'Hooks and openings', c: '#f8cfab', x: 363, y: 82, cols: 11, rows: 5 },
+  { t: 'Ideas in the room', c: '#d8c9f3', x: 363, y: 406, cols: 11, rows: 6 },
 ];
+// every note on the board, as the counter runs to
+const TOTAL = SECS.reduce((n, s) => n + s.cols * s.rows, 0);
+const KEEPS = ['Speak, and it’s written', 'Works in every app', 'Edits itself as you talk', '100+ languages'];
+// the card in the middle, and where each kept note's wire meets it (by its number)
+const CARD = { x: 400, y: 236, w: 200, h: 128 };
+const PLUG: Record<number, [number, number]> = { 1: [600, 276], 2: [400, 276], 3: [600, 330], 4: [400, 330] };
+const MID = [500, 300], FAR = Math.hypot(480, 280);
+// a note's place in its section
+const noteAt = (s: Sec, i: number) => [s.x + 7 + (i % s.cols) * 24, s.y + 23 + Math.floor(i / s.cols) * 24];
+// (the user: more crosses, for the scale) about two in five of the cut notes crossed in red, by a fixed hash
+const crossed = (k: number, i: number) => ((k * 131 + i * 977 + ((i * i) % 13) * 61) % 100) < 42;
 
 // the toolbar's tools: move, frame, shape, pen, text, comment
 const TOOLS = [
@@ -45,20 +69,49 @@ const TOOLS = [
 
 export default function Cd12Ideas() {
   const root = useRef<HTMLDivElement>(null);
+  const count = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const set = (inn: boolean, cut: boolean) => { el.toggleAttribute('data-in', inn); el.toggleAttribute('data-cut', cut); };
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.dataset.still = ''; set(true, true); return; }
-    const move = (e: Event) => { const { c } = (e as CustomEvent<{ c: number }>).detail; set(c <= SHOW, c <= CUT); };
+    const el = root.current, num = count.current;
+    if (!el || !num) return;
+    // the counter, run from where it stands to n
+    let n = 0, raf = 0;
+    const run = (to: number, ms: number) => {
+      cancelAnimationFrame(raf);
+      const from = n, t0 = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - t0) / ms), e = 1 - (1 - t) ** 3;
+        n = Math.round(from + (to - from) * e); num.textContent = String(n);
+        if (t < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.dataset.still = ''; el.dataset.in = el.dataset.cut = el.dataset.keep = ''; n = KEPT; num.textContent = String(KEPT); return;
+    }
+    // the beats in order, each no sooner than its spacing after the one before; back out, all undone
+    let stage = 0, at = 0, timer = 0, want = 0;
+    const to = (k: number) => {
+      stage = k; at = performance.now();
+      el.toggleAttribute('data-in', k >= 1); el.toggleAttribute('data-cut', k >= 2); el.toggleAttribute('data-keep', k >= 3);
+      if (k === 1) run(TOTAL, FILL_MS); else if (k === 2) run(KEPT, CUT_MS); else if (k === 0) run(0, 300);
+    };
+    const step = () => {
+      clearTimeout(timer);
+      if (want < stage) { to(want); return; }
+      if (want === stage) return;
+      const wait = stage === 0 ? 0 : (stage === 1 ? FILL_MS : CUT_MS) - (performance.now() - at);
+      if (wait > 0) { timer = window.setTimeout(step, wait); return; }
+      to(stage + 1); step();
+    };
+    const move = (e: Event) => { const { c } = (e as CustomEvent<{ c: number }>).detail; const w = c > SHOW ? 0 : c > CUT ? 1 : 3; if (w !== want) { want = w; step(); } };
     el.addEventListener('cd9-strip', move);
-    return () => el.removeEventListener('cd9-strip', move);
+    return () => { el.removeEventListener('cd9-strip', move); clearTimeout(timer); cancelAnimationFrame(raf); };
   }, []);
 
   return (
     <div className="cd12-i" ref={root} role="img"
-      aria-label="A Figma board of launch ideas, hand-annotated: references, four thumbnails crossed out, one idea circled">
+      aria-label="A board of over 500 launch ideas in eighteen sections; all but four are cut, and the four are wired to what the launch is built around">
       {/* the Figma screen */}
       <div className="cd12-i-fig cd12-i-piece" style={{ '--n': 0 } as CSSProperties}>
         {/* the toolbar: the window's dots, the tools (move on), the file, who's in it, share, zoom */}
@@ -67,7 +120,7 @@ export default function Cd12Ideas() {
           <span className="cd12-i-tools">
             {TOOLS.map((d, k) => <svg key={k} className={k === 0 ? 'is-on' : ''} viewBox="0 0 16 16" aria-hidden="true"><path d={d} /></svg>)}
           </span>
-          <span className="cd12-i-file"><span>Wispr Flow — Launch /</span> Hooks, round 3</span>
+          <span className="cd12-i-file"><span>Wispr Flow — Launch /</span> Ideas, round 1</span>
           <span className="cd12-i-who"><b style={{ '--c': '#f24e1e' } as CSSProperties}>A</b><b style={{ '--c': '#a259ff' } as CSSProperties}>J</b><b style={{ '--c': '#14ae5c' } as CSSProperties}>M</b></span>
           <span className="cd12-i-share">Share</span>
           <span className="cd12-i-zoom">42%</span>
@@ -77,72 +130,63 @@ export default function Cd12Ideas() {
         <div className="cd12-i-side is-layers">
           <p className="cd12-i-head">Layers</p>
           <ul>
-            <li className="is-on"><i>#</i>Hooks, round 3</li>
-            {['The founder’s story', 'Rejects', 'Sales call 3', 'Stickies', 'Questions'].map((t) => <li key={t} className="is-in"><i>▢</i>{t}</li>)}
-            {['Hooks, round 2', 'Hooks, round 1', 'Storyboard v2', 'Moodboard'].map((t) => <li key={t}><i>#</i>{t}</li>)}
+            <li className="is-on"><i>#</i>Ideas, round 1</li>
+            {[`Sections (${SECS.length})`, `Stickies (${TOTAL})`, 'Wires', 'The launch'].map((t) => <li key={t} className="is-in"><i>▢</i>{t}</li>)}
+            {['Hooks, round 3', 'Hooks, round 2', 'Storyboard v2', 'Moodboard'].map((t) => <li key={t}><i>#</i>{t}</li>)}
           </ul>
         </div>
 
         <div className="cd12-i-canvas">
           <div className="cd12-i-sel">
-            <span className="cd12-i-name">Hooks, round 3</span>
+            <span className="cd12-i-name">Ideas, round 1</span>
         <div className="cd12-i-board">
-          <p className="cd12-i-title">Exploring hooks : <em>Wispr Flow</em></p>
+          <p className="cd12-i-title">Exploring ideas <em>· Wispr Flow</em></p>
+          <p className="cd12-i-count"><span ref={count}>0</span> <em className="is-all">ideas</em><em className="is-kept">kept</em></p>
 
-          {/* 2026-12-15 (the user: the board "needs to be better"): two halves, plain to read. At the left the
-              hooks we'd seen before, six as a player's thumbnails, each crossed; the look under them. At the
-              right the one kept, big and circled, its sticky note on its corner, the questions under it. */}
-          <p className="cd12-i-hand is-head" style={{ '--x': 40, '--y': 62 } as CSSProperties}>Seen it.</p>
-          <p className="cd12-i-hand is-grey" style={{ '--x': 136, '--y': 72, '--w': 200 } as CSSProperties}>no, no, no…</p>
-          {REJECTS.map(([src, t], k) => (
-            <At key={t} x={40 + (k % 3) * 150} y={104 + Math.floor(k / 3) * 132} w={136} h={112} n={1 + k} className="cd12-i-thumb">
-              <Pic src={src} /><span>{t}</span>
-            </At>
+          {/* the sections, their notes in them */}
+          {SECS.map((s, k) => (
+            <div key={s.t} className={`cd12-i-sec${s.keep ? ' is-kept' : ''}`}
+              style={{ '--x': s.x, '--y': s.y, '--w': s.cols * 24 + 10, '--h': s.rows * 24 + 26, '--c': s.c, '--n': k,
+                '--g': `${((1 - Math.hypot(s.x + s.cols * 12 - MID[0], s.y + s.rows * 12 - MID[1]) / FAR) * 900).toFixed(0)}ms` } as CSSProperties}>
+              <p><span>{s.t}</span></p>
+            </div>
           ))}
+          {SECS.flatMap((s, k) => Array.from({ length: s.cols * s.rows }, (_, i) => {
+            const [x, y] = noteAt(s, i), kept = s.keep?.[0] === i;
+            const g = (1 - Math.hypot(x + 10 - MID[0], y + 10 - MID[1]) / FAR) * 900;
+            return <i key={`${k}-${i}`} className={`cd12-i-st${kept ? ' is-kept' : ''}`} data-l={(i * 7 + k) % 3}
+              style={{ '--x': x, '--y': y, '--c': s.c, '--d': `${(150 + k * 70 + i * 12).toFixed(0)}ms`, '--g': `${g.toFixed(0)}ms` } as CSSProperties} />;
+          }))}
 
-          {/* the look */}
-          <p className="cd12-i-hand is-small" style={{ '--x': 40, '--y': 384, '--w': 190 } as CSSProperties}>Greys, blacks, one warm light.<br /><u>Keep it minimal</u></p>
-          <span className="cd12-i-swatch" style={{ '--x': 40, '--y': 438, '--c': '#1b1b1b' } as CSSProperties} />
-          <span className="cd12-i-swatch" style={{ '--x': 72, '--y': 438, '--c': '#8a8a86' } as CSSProperties} />
-          <span className="cd12-i-swatch" style={{ '--x': 104, '--y': 438, '--c': '#e0873a' } as CSSProperties} />
-          <p className="cd12-i-hand is-caps is-box" style={{ '--x': 262, '--y': 392, '--w': 150 } as CSSProperties}>No logo till 0:22</p>
+          {/* the question in the middle, opening into the card the launch is built around */}
+          <p className="cd12-i-ask">What is this launch about?</p>
+          <div className="cd12-i-card" style={{ '--x': CARD.x, '--y': CARD.y, '--w': CARD.w, '--h': CARD.h } as CSSProperties}>
+            <p className="cd12-i-card-head">The launch, built around</p>
+            <ol>{KEEPS.map((t, k) => <li key={t} style={{ '--m': k } as CSSProperties}><b>{k + 1}</b>{t}</li>)}</ol>
+          </div>
+          <p className="cd12-i-hand is-grey cd12-i-rest" style={{ '--x': 430, '--y': 370, '--w': 140 } as CSSProperties}>everything else: cut.</p>
 
-          {/* the keeper */}
-          <p className="cd12-i-hand is-head" style={{ '--x': 510, '--y': 62 } as CSSProperties}>The one.</p>
-          <At x={510} y={112} w={370} h={208} n={8} className="cd12-i-keep">
-            <Pic src={`${CD}playerzero-rally.jpg`} />
-            <p>Sales call 3 — the prospect&rsquo;s face when it clicks</p>
-          </At>
-          <p className="cd12-i-meta" style={{ '--x': 510, '--y': 362 } as CSSProperties}>The aha, on camera · 0:00 – 0:03</p>
-          <At x={866} y={238} w={118} h={122} n={9} r={7} className="cd12-i-sticky is-back"><p>Hook → sales call 3</p></At>
-          <At x={858} y={230} w={118} h={122} n={10} r={-3} className="cd12-i-sticky"><p>Hook → sales call 3</p><ul><li>Open on his face</li><li>Demo link in tweet 1</li><li>Logo on the drop</li></ul></At>
-
-          <ul className="cd12-i-asks">
-            <li>is this the aha?</li>
-            <li>would we stop scrolling for it?</li>
-            <li>what does it feel like in 3 seconds?</li>
-          </ul>
-
-          {/* the pencil */}
-          <svg className="cd12-i-pencil" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
-            <path className="is-note" d="M40 96c34-3 66-4 92-1" pathLength={1} />
-            {/* crossing out the rejects */}
-            {REJECTS.map((_, k) => {
-              const x = 40 + (k % 3) * 150, y = 104 + Math.floor(k / 3) * 132;
-              return (
-                <g key={k} style={{ '--m': k } as CSSProperties}>
-                  <path className="is-cut" d={`M${x + 12} ${y + 10}C${x + 44} ${y + 30} ${x + 88} ${y + 56} ${x + 124} ${y + 72}`} pathLength={1} />
-                  <path className="is-cut is-2" d={`M${x + 122} ${y + 8}C${x + 92} ${y + 30} ${x + 46} ${y + 56} ${x + 14} ${y + 74}`} pathLength={1} />
-                </g>
-              );
+          {/* the pencil: the dead sections struck through, a few notes crossed on its way, the four wired in */}
+          <svg className="cd12-i-pencil" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+            {SECS.map((s, k) => s.keep ? null : (
+              <path key={k} className="is-strike" style={{ '--g': `${((1 - Math.hypot(s.x - MID[0], s.y - MID[1]) / FAR) * 900 + 150).toFixed(0)}ms` } as CSSProperties}
+                d={`M${s.x + 5} ${s.y + 12.5}c${s.t.length * 2.2} -1.6 ${s.t.length * 4} -0.6 ${s.t.length * 5.2 + 6} 0.4`} pathLength={1} />
+            ))}
+            {SECS.flatMap((s, k) => Array.from({ length: s.cols * s.rows }, (_, i) => {
+              if (s.keep?.[0] === i || !crossed(k, i)) return null;
+              const [x, y] = noteAt(s, i), g = (1 - Math.hypot(x + 10 - MID[0], y + 10 - MID[1]) / FAR) * 900 + 120 + ((i * 37) % 9) * 15;
+              return <path key={`${k}-${i}`} className="is-cross" style={{ '--g': `${g.toFixed(0)}ms` } as CSSProperties} d={`M${x + 3} ${y + 4}L${x + 17} ${y + 16}M${x + 16} ${y + 3}L${x + 4} ${y + 17}`} pathLength={1} />;
+            }))}
+            {SECS.map((s) => {
+              if (!s.keep) return null;
+              const [x, y] = noteAt(s, s.keep[0]), [px, py] = PLUG[s.keep[1]], right = px > MID[0];
+              const sx = right ? x : x + 20, sy = y + 10, mx = (sx + px) / 2;
+              return <path key={s.t} className="is-wire" style={{ '--m': s.keep[1] - 1 } as CSSProperties} d={`M${sx} ${sy}C${mx} ${sy} ${mx} ${py} ${px} ${py}`} pathLength={1} />;
             })}
-            {/* the keeper circled */}
-            <path className="is-keep" d="M530 101c110-8 228-7 360 2 8 72 7 146-2 222-122 7-246 6-372-2-7-74-6-148 3-220 40-3 86-4 136-3" pathLength={1} />
-            <path className="is-note" d="M510 96c32-3 62-4 88-1" pathLength={1} />
           </svg>
         </div>
             <i className="cd12-i-h is-tl" /><i className="cd12-i-h is-tr" /><i className="cd12-i-h is-bl" /><i className="cd12-i-h is-br" />
-            <span className="cd12-i-size">1920 × 960</span>
+            <span className="cd12-i-size">1920 × 1152</span>
           </div>
         </div>
 
@@ -151,7 +195,7 @@ export default function Cd12Ideas() {
           <p className="cd12-i-tabs"><span className="is-on">Design</span><span>Prototype</span></p>
           <p className="cd12-i-head">Frame</p>
           <p className="cd12-i-row"><span><i>X</i>0</span><span><i>Y</i>0</span></p>
-          <p className="cd12-i-row"><span><i>W</i>1920</span><span><i>H</i>960</span></p>
+          <p className="cd12-i-row"><span><i>W</i>1920</span><span><i>H</i>1152</span></p>
           <p className="cd12-i-head">Fill</p>
           <p className="cd12-i-row"><span className="is-fill"><b />FBFBF9</span><span>100%</span></p>
           <p className="cd12-i-head">Stroke <em>+</em></p>

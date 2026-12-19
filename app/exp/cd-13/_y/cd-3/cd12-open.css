@@ -239,3 +239,15 @@ html:has(.cd12-open[data-on]) .cd.cd3 .cd-mark { mix-blend-mode: normal; color: 
 .cd.cd3 .cd12-open-aha-link em { transition: color 0.2s; }
 .cd.cd3 .cd12-open-aha-link:hover em { color: #fff3e2; }
 .cd.cd3 .cd12-open-aha-link:focus-visible { outline-color: #ffe6c2; }
+/* /exp/cd-13 (2026-12-19, the user): the note's "aha" wobbling as the process's 'aha' moments do (the boil, cd.css cd-boil:
+   its edges redrawn by four filters in turn, 120ms each), and underlined by hand (its own class: .cd12-open-aha is the glitch form's line, hidden here; the deck's stroke, cd10-stack.css
+   .cd10-mark), the line drawing itself just after the word has come in, boiling with it */
+.cd-js .cd.cd3 .cd12-open-ahaw { animation: cd12-aha-boil 480ms steps(1, end) infinite; }
+/* (its own filters, in the note: Cd12Open) */
+@keyframes cd12-aha-boil { 0% { filter: url(#cd12-aha-boil-0); } 25% { filter: url(#cd12-aha-boil-1); } 50% { filter: url(#cd12-aha-boil-2); } 75% { filter: url(#cd12-aha-boil-3); } }
+.cd12-open-ahaw { position: relative; display: inline-block; }
+.cd12-open-ahaw-ink { position: absolute; left: -2%; top: 98%; width: 104%; height: 0.26em; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.cd12-open-ahaw-ink path { vector-effect: non-scaling-stroke; }
+.cd-js .cd12-open-ahaw-ink path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.cd-js .cd12-open[data-note] .cd12-open-ahaw-ink path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.5s cubic-bezier(0.5, 0, 0.2, 1) calc(1.05s + var(--i, 0) * 60ms), opacity 0s linear calc(1.05s + var(--i, 0) * 60ms); }
+.cd12-open[data-skip] .cd12-open-ahaw-ink path { transition: none !important; }

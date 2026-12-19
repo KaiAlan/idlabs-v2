@@ -371,7 +371,7 @@ html[data-cd10-dark][data-tv-calm] .cd10[data-jolt] :is(.cd10-say, .cd10-under) 
 /* (/exp/cd-13, 2026-12-19, the user) the boards' candid shots (Cd10Stack CAND): a board's box, the photo filling it, cut
    round its upper middle where the faces are; placed and shown by the script */
 .cd13-cand { position: absolute; left: 50%; top: var(--mid); width: var(--cw); height: var(--ch); transform: translate(-50%, -50%); visibility: hidden; pointer-events: none; overflow: hidden; border-radius: calc(var(--cw) * 0.009); background: #222; will-change: transform; }
-.cd13-cand img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.cd13-cand img { position: absolute; display: block; max-width: none; height: auto; } /* (its width, left and top: Cd10Stack crop, him in the middle) */
 /* (/exp/cd-13, 2026-12-19, the user: no overflow outside the box) while the grid slides, two strips in the page's dark over
    everything left and right of the frame (placed by Cd10Stack): covers, not a clip, which blanks the long page in Chrome */
 .cd13-cover { position: absolute; top: 0; bottom: 0; left: 0; width: 0; z-index: 25; visibility: hidden; pointer-events: none; background: var(--cd10-bg, #0a0b0c); }

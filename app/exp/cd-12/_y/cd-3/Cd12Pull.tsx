@@ -5,6 +5,7 @@ import OptionTabs, { useOption } from '../../../../../components/flow/OptionTabs
 import { ahaGlitch } from './Cd9Aha';
 import Cd12Credits from './Cd12Credits';
 import Cd3Clapper from './Cd3Clapper';
+import CdDiscGL from './CdDiscGL';
 import './cd9-join.css';
 import './cd12-pull.css';
 
@@ -131,6 +132,62 @@ function DomeLens() {
   );
 }
 
+/* the CD (/exp/cd-12 and cd-13, 2026-12-19, the user: "more metallic shine, proper lighting; moving it should change the lighting,
+   and the reflection too"): lit by a light where the pointer is. The face, turning, is the bare silver with its grooves,
+   the clear hub and a faint printed inner ring (so the turn shows); the light on it stays still, as on a real disc: the
+   metal's bright bowtie and the rainbow the grooves throw both point along the light's line through the middle, the
+   rainbow's colours sliding in and out with the light's distance; a glare under the light; the far side dimmer. Pulling
+   swings the light round; with no pointer it drifts slowly. All drawn by gradients and masks, no filters (the long page's
+   Chrome bug). --la: the light's angle (deg, 0 up, clockwise), --ld: its distance (radii), --gx/--gy: the glare (%). */
+function CdDisc() {
+  const ref = useRef<HTMLSpanElement>(null);
+  // (the user: "looks fake; real 3D, or a shader") drawn by a shader (CdDiscGL) when WebGL is there; these layers otherwise
+  const [gl, setGl] = useState<boolean | null>(null);
+  const onReady = useCallback((ok: boolean) => setGl(ok), []);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || gl !== false) return;
+    let px = NaN, py = NaN, la = -25, ld = 0.9, gx = 40, gy = 20, raf = 0;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const put = () => {
+      el.style.setProperty('--la', `${la.toFixed(2)}deg`); el.style.setProperty('--ld', ld.toFixed(3));
+      el.style.setProperty('--gx', `${gx.toFixed(2)}%`); el.style.setProperty('--gy', `${gy.toFixed(2)}%`);
+    };
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const r = el.getBoundingClientRect();
+      if (r.width < 4 || r.bottom < 0 || r.top > innerHeight) return;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2;
+      const pull = parseFloat(getComputedStyle(el).getPropertyValue('--pull')) || 0;
+      // where the light is: the pointer, or (none yet) up and to the left, drifting
+      const drift = Math.sin(now / 2600) * 9 + Math.sin(now / 1700) * 4;
+      const lx = Number.isNaN(px) ? cx - R * 0.6 : px, ly = Number.isNaN(py) ? cy - R * 1.1 : py;
+      const want = (Math.atan2(ly - cy, lx - cx) * 180) / Math.PI + 90 + drift + pull * 70;
+      const wantD = Math.min(1.6, Math.hypot(lx - cx, ly - cy) / R);
+      la += (((want - la + 540) % 360) - 180) * 0.12; // the short way round
+      ld += (wantD - ld) * 0.12;
+      gx += (((lx - r.left) / r.width) * 100 - gx) * 0.15; gy += (((ly - r.top) / r.height) * 100 - gy) * 0.15;
+      put();
+    };
+    const onMove = (e: PointerEvent) => { px = e.clientX; py = e.clientY; };
+    if (still) { put(); return; }
+    window.addEventListener('pointermove', onMove, { passive: true });
+    raf = requestAnimationFrame(frame);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('pointermove', onMove); };
+  }, [gl]);
+  return (
+    <span className="cd12-h cd12-h-disc cd12-h-cd" ref={ref} aria-hidden="true" data-gl={gl ? '' : undefined}>
+      <span className="cd12-h-disc-turn"><span className="cd12-h-disc-face"><span className="cd12-cd-print" /></span></span>
+      <span className="cd12-h-disc-shine">
+        <span className="cd12-cd-metal" /><span className="cd12-cd-rain" /><span className="cd12-cd-spec" /><span className="cd12-cd-glare" /><span className="cd12-cd-edge" />
+      </span>
+      <CdDiscGL host={ref} onReady={onReady} />
+      {/* (the user: only its half showing, and no "The end credits" on it; just "Pull up", no arrow) */}
+      <span className="cd12-h-disc-words"><span className="cd12-h-disc-say cd12-say-pull">Pull up</span></span>
+    </span>
+  );
+}
+
 function Handle({ kind }: { kind: Pull }) {
   if (kind === 'dome') return (
     <span className="cd12-h cd12-h-dome" aria-hidden="true">
@@ -151,14 +208,7 @@ function Handle({ kind }: { kind: Pull }) {
     </span>
   );
   // the discs turn under their words, which stay upright to be read
-  if (kind === 'cd') return (
-    <span className="cd12-h cd12-h-disc cd12-h-cd" aria-hidden="true">
-      <span className="cd12-h-disc-turn"><span className="cd12-h-disc-face" /></span>
-      <span className="cd12-h-disc-shine" />
-      {/* (the user: only its half showing, and no "The end credits" on it; just "Pull up", no arrow) */}
-      <span className="cd12-h-disc-words"><span className="cd12-h-disc-say cd12-say-pull">Pull up</span></span>
-    </span>
-  );
+  if (kind === 'cd') return <CdDisc />;
   if (kind === 'vinyl') return (
     <span className="cd12-h cd12-h-disc cd12-h-vinyl" aria-hidden="true">
       <span className="cd12-h-disc-turn"><span className="cd12-h-disc-face"><span className="cd12-h-vinyl-label" /></span></span>

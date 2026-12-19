@@ -53,12 +53,23 @@ const CLICKS = [11.4, 15.9];
    (2026-12-18, the user: in place of its "Find six people…"), no note */
 // from: where on the words the arrow leaves (r: their right side; r1: the end of their first line; else the side facing
 // what it points at); bow: how far its curve bows, of its length, and to which side (default 0.2)
-type Note = { at: [number, number, number]; align?: 'r' | 'c'; screen?: [number, number]; board?: [number, number]; from?: 'r' | 'r1'; bow?: number };
+// ring: words of the note circled by hand in red, drawn in after the words, the arrow leaving from the circle (/exp/cd-13, 2026-12-19, the user)
+type Note = { at: [number, number, number]; align?: 'r' | 'c'; screen?: [number, number]; board?: [number, number]; from?: 'r' | 'r1'; bow?: number; ring?: string };
+// a pen's loop round words, in a 100 x 40 box over them, its end running on past its start
+const RING = 'M86 7C66 -1 22 0 7 11C-4 20 10 37 48 38C84 39 102 28 97 15C93 6 74 1 50 3';
+function Ringed({ text, ring }: { text: string; ring?: string }) {
+  const at = ring ? text.indexOf(ring) : -1;
+  if (at < 0) return <>{text}</>;
+  return <>{text.slice(0, at)}<mark className="cd9-m-ring">{ring}<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d={RING} pathLength={1} /></svg></mark>{text.slice(at + ring!.length)}</>;
+}
 const NOTES: Note[] = [
-  { at: [590, 150, 1200], align: 'c', screen: [2212, 74], from: 'r1', bow: -0.22 }, // (2026-12-18, the user: more toward the screen's middle; the arrow from the first line's end, arcing up to under the clock)
-  { at: [130, 370, 1780], align: 'c', screen: [1510, 276], bow: 0.08 }, // (short, nearly straight, up to the message under its thumbnail)
-  { at: [760, 1176, 900], screen: [690, 1102] },
-  { at: [470, 250, 1460], board: [1545, 706] }, // (2026-12-18, the user: lower, into the room there is)
+  // (/exp/cd-13, 2026-12-19, the user's marks on a screenshot: each note in the place drawn for it) the hour: lower, narrower, under the tabs; it was [590, 150, 1200]
+  { at: [760, 185, 840], align: 'c', screen: [2212, 74], from: 'r1', bow: -0.22, ring: '2am workshopping' }, // (2026-12-18, the user: more toward the screen's middle; the arrow from the first line's end, arcing up to under the clock)
+  // (the message: in a column to the right of the lineup idea, under the notch, its arrow up from its top; it was [130, 370, 1780], across the top)
+  { at: [1370, 520, 560], screen: [1510, 276], bow: 0.08 }, // (short, nearly straight, up to the message under its thumbnail)
+  // (the views: lower, under the video's window, across its middle; it was [760, 1176, 900])
+  { at: [550, 1250, 1060], align: 'c', screen: [690, 1102] },
+  { at: [610, 240, 880], align: 'c', board: [1545, 706] }, // (/exp/cd-13, 2026-12-19, the user: two lines, in the place drawn for it, over the gap between the cards; it was [470, 250, 1460], one line across)
 ];
 /* the room the board is fitted into, from each second on (the screen's top and foot of it, in the screenshot's
    pixels; across, always 130 to 1930): under the note at the top; under the message's note, under the notch; over
@@ -315,8 +326,10 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
           <div className="cd9-m-view is-over">
             <div className="cd9-m-world">
               <svg className="cd9-m-wires" viewBox="0 0 4320 1330">
-                <path data-at={20.4} pathLength={1} d="M1840 860C2060 560 2500 420 2880 520" /><path data-at={20.9} pathLength={1} d="m2850 494 32 27-38 18" />
-                <path data-at={20.4} pathLength={1} d="M2760 860C2830 850 2810 760 2880 740" /><path data-at={20.9} pathLength={1} d="m2848 728 34 11-22 28" />
+                {/* (/exp/cd-13, 2026-12-19, the user: too many arrows at once) drawn only once the note's own arrow has been read, as
+                    the two are joined (on the new clock, data-t: from 26, before the camera goes to the launch at 26.6); they were at 20.4 (22.4) */}
+                <path data-t={26} pathLength={1} d="M1840 860C2060 560 2500 420 2880 520" /><path data-t={26.4} pathLength={1} d="m2850 494 32 27-38 18" />
+                <path data-t={26} pathLength={1} d="M2760 860C2830 850 2810 760 2880 740" /><path data-t={26.4} pathLength={1} d="m2848 728 34 11-22 28" />
               </svg>
             </div>
           </div>
@@ -344,7 +357,7 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
               {lines.map(([from, to], k) => NOTES[k] && <path key={from} data-k={k} data-t={from} data-u={to} pathLength={1} markerEnd="url(#cd9-m-head)" />)}
             </svg>
           )}
-          {lines?.map(([from, to, text], k) => NOTES[k] && <p key={from} className="cd9-m-note-hand" data-t={from} data-u={to} data-align={NOTES[k].align} style={at(NOTES[k].at[0], NOTES[k].at[1], NOTES[k].at[2], 0)}><span>{text}</span></p>)}
+          {lines?.map(([from, to, text], k) => NOTES[k] && <p key={from} className="cd9-m-note-hand" data-t={from} data-u={to} data-align={NOTES[k].align} style={at(NOTES[k].at[0], NOTES[k].at[1], NOTES[k].at[2], 0)}><span><Ringed text={text} ring={NOTES[k].ring} /></span></p>)}
 
           <span className="cd9-m-pointer" style={at(1500, 1180, 0, 0)}><svg viewBox="0 0 20 20"><path d="M2 2l6 16 2.5-7L18 8z" /></svg><b>You</b></span>
 

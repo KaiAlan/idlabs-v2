@@ -153,7 +153,7 @@ const STORY = 'Say you’re at 2am workshopping the Wispr Flow launch. Someone o
 const STORY_LINES: [number, number, string][] = [
   [0.2, 8.6, 'Say you’re at 2am workshopping the Wispr Flow launch.'],
   [8.8, 13.8, 'Someone on your team drops a MrBeast thumbnail in Slack: “Beat This Race, Win This Lamborghini!”'],
-  [13.8, 18.4, 'You see it’s got 72M views.'],
+  [13.8, 17.8, 'You see it’s got 72M views.'], // (/exp/cd-13, 2026-12-19: gone before the video's window closes at 18.2, its arrow never left pointing at nothing; it was to 18.4)
   [22, 26.4, 'You connect it to the Jubilee-style lineup idea you had earlier,'],
   [27, 35.8, 'and that becomes the launch: find six people who think they can beat Wispr Flow, and challenge them to beat it and take home a brand new Porsche 911.'],
 ];
@@ -354,7 +354,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
           { say: <Line n={2} text="You’re on call with the *founder* telling them the demo link needs to be in the first tweet. Second tweet performs 400% worse." />, node: call },
           { say: <Line n={3} text="You find inspiration in *unexpected* places." />, node: <Room>{laptop}</Room>, hold: 0.7 },
           { say: <Line n={4} text="You build the whole second by second storyboard *from scratch* that will tell the story of a product an entire company has bet its success on" />, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
-          { say: <Line n={5} text="You’re on set working *hands on* with the production team to bring the storyboard to life" />, node: <OnSet />, hold: 1.6, immerse: true /* (/exp/cd-13, 2026-12-19, the user: a scroll up to the whole screen, a scroll back down, Cd10Stack IMM_UP; its rest longer for it, it was 0.55) */ },
+          { say: <Line n={5} text="You’re on set working *hands on* with the production team to bring the storyboard to life" />, node: <OnSet />, hold: 3.2, immerse: true /* (/exp/cd-13, 2026-12-19, the user: long and smooth: three screens of the page's own scroll, up to the whole screen, staying, back down, Cd10Stack IMM_*; it was 0.55) */ },
           { say: <Line n={6} text="You’re in the Meta *Ads Library* pulling every ad a client has ever run, cross-referencing with their top-performing organic posts, finding which narratives actually converted — and turning those into 40 new assets." />, node: <Cd12Ads /> },
           { say: <Line n={7} text="You’re up at *2am* briefing the editing team the founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22." />, node: <Edit />, hold: 0.55 },
         ]} />

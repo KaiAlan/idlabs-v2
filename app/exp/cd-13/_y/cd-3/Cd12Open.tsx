@@ -509,10 +509,20 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       </div>
       {/* the note, on the screen too, word by word, the "aha" set apart */}
       <div className="cd12-open-note">
+        {/* (/exp/cd-13) the "aha"'s own boil, beside it: the page's (CdClients) sit in the clients, hidden while the opening
+            plays, and a filter whose svg isn't rendered blanks what it is on */}
+        <svg className="cd-boil-defs" width="0" height="0" aria-hidden="true" focusable="false">
+          {[1, 7, 13, 21].map((seed, k) => (
+            <filter key={seed} id={`cd12-aha-boil-${k}`} x="-10%" y="-20%" width="120%" height="140%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed={seed} result="n" />
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          ))}
+        </svg>
         <p>{note.split(' ').map((w, i) => (
           <span key={i} style={{ '--i': i } as CSSProperties}>{/aha/.test(w)
             /* (2026-12-19, the user) the "aha" a link: the process's dark 'aha' x-ray, through the set's glitch (Cd9Aha), as after Scene 1 */
-            ? <button type="button" className="cd9-aha-link cd12-open-aha-link" onClick={() => { document.documentElement.dataset.cd9AhaDark = ''; ahaGlitch(true); }}><em>{w}</em></button>
+            ? <button type="button" className="cd9-aha-link cd12-open-aha-link" onClick={() => { document.documentElement.dataset.cd9AhaDark = ''; ahaGlitch(true); }}><em className="cd12-open-ahaw">{w}{/* (/exp/cd-13, 2026-12-19, the user) underlined by hand, as the deck's words, and boiling as the 'aha' moments do (cd12-open.css) */}<svg className="cd12-open-ahaw-ink" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6.5C30 4.2 68 3 98 3.4C70 4.6 40 6 22 8.6" pathLength={1} /></svg></em></button>
             : w}{' '}</span>
         ))}</p>
       </div>
