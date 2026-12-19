@@ -90,26 +90,17 @@ function lensMap(): string {
   return c.toDataURL('image/png');
 }
 
-/* the filter itself: in the dome's own box (objectBoundingBox), the largest shift 7% of the glass's width; the colour
-   split as liquid glass has, red bent least and blue most, so a fringe shows only where the bend is strongest */
+/* the filter itself: in the dome's own box (objectBoundingBox). (2026-12-19, the user: pulled a little, it glitched)
+   one pass, no colour split: red, green and blue bent apart broke text under the rim into ghosts, and three full-size
+   passes each frame stuttered while held; the largest shift 3% of the glass's width (about 40px at its biggest) */
 function DomeLens() {
   const [map, setMap] = useState('');
   useEffect(() => { setMap(lensMap()); }, []);
-  const ch = (sc: number, m: string, r: string) => (
-    <>
-      <feDisplacementMap in="SourceGraphic" in2="map" scale={sc} xChannelSelector="R" yChannelSelector="G" result={`d${r}`} />
-      <feColorMatrix in={`d${r}`} type="matrix" values={m} result={r} />
-    </>
-  );
   return (
     <svg className="cd12-lg-defs" width="0" height="0" aria-hidden="true">
       <filter id="cd12-lg" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
         {map && <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map" href={map} />}
-        {ch(0.14, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', 'r')}
-        {ch(0.147, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', 'g')}
-        {ch(0.156, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0', 'b')}
-        <feBlend in="r" in2="g" mode="screen" result="rg" />
-        <feBlend in="rg" in2="b" mode="screen" />
+        <feDisplacementMap in="SourceGraphic" in2="map" scale={map ? 0.06 : 0} xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </svg>
   );
