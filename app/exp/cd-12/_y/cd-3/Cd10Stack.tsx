@@ -55,7 +55,7 @@ const TEXTS = [
 // (2026-12-18, the user) cd-03 (him leaning on the camera on its tripod) off: the on-set card's cd-14 (at a laptop) instead
 // (2026-12-18, the user) none on the Meta Ads Library card (the seventh), nor the laptop's, 'unexpected places' (the fourth)
 // (2026-12-18, the user: the ideas card's shots more meaningful) an idea being pitched: cd-01 at the wall of pinned pictures, talking it through; cd-07 pointing at the screen's references with a colleague
-const PEEKS: ([string, string] | null)[] = [[6, 10], [1, 7], null, null, [2, 18], [14, 13], null, [15, 16]].map(
+const PEEKS: ([string, string] | null)[] = [[6, 10], [1, 7], null, null, [2, 18], [13, 14], null, [15, 16]].map(
   (p) => p && [`/assets/cd12/candid/cd-${String(p[0]).padStart(2, '0')}.webp`, `/assets/cd12/candid/cd-${String(p[1]).padStart(2, '0')}.webp`],
 );
 /* each card its own way out: the left shot's and the right's height off the middle (of the card's height), tilt
@@ -70,7 +70,8 @@ const PEEK_WAYS: [Peek, string][] = [['apart', 'Apart'], ['behind', 'Behind'], [
 /* (2026-12-18, the user) side all: every card with a shot beside it, so the deck never moves between the two; the
    cards without shots in the other ways given one here only: the founder's call, him explaining at a laptop; the
    2am idea, the desk from above, a phone on it; the Ads Library, on the phone at the screens */
-const SIDE_FILL: Record<number, string> = { 2: 'cd-10', 3: 'cd-11', 6: 'cd-16' };
+// (2026-12-19, the user) the on-set card's first shot cd-13 (him behind the camera on its tripod), shown alone in Side; the call's cd-19 (laughing at the screen with a colleague)
+const SIDE_FILL: Record<number, string> = { 2: 'cd-19', 3: 'cd-11', 6: 'cd-16' };
 /* (2026-12-18, the user) side: the card a little smaller and to the left, one candid shot standing beside it on the
    right, as tall as the card (cd10-stack.css): of the card's size, and how far left (of its width) */
 const SIDE_K = 0.88, SIDE_X = 0.195; // (2026-12-18, the user: the card taller, nearer its usual size)
@@ -163,7 +164,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
   // the candid shots: apart, wholly beside the card (the default, 2026-12-17, the user), or tucked behind its edge (?peek=…, the tabs at the bottom)
   const [peek, pickPeek] = useOption<Peek>('peek', PEEK_WAYS, 'apart');
   // (2026-12-18, the user) the 2am laptop's notes: on its screen, or beside it (Cd9Mac)
-  const [notes, pickNotes] = useOption<NotesWay>('notes', NOTES_WAYS, 'screen');
+  const [notes, pickNotes] = useOption<NotesWay>('notes', NOTES_WAYS, 'beside') // (2026-12-19, the user: beside the default);
   useEffect(() => { root.current?.toggleAttribute('data-notes-beside', notes === 'beside'); }, [notes]);
   useEffect(() => {
     root.current?.toggleAttribute('data-peek-apart', peek !== 'behind' && peek !== 'side' && peek !== 'sideall');
