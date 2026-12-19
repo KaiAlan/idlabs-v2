@@ -132,10 +132,8 @@ function Handle({ kind }: { kind: Pull }) {
   if (kind === 'dome') return (
     <span className="cd12-h cd12-h-dome" aria-hidden="true">
       <DomeLens />
-      {/* (2026-12-19, the user's lens film: lively, lots of dispersion) light inside it for the glass to bend: our page
-         is all but black there, and glass shows nothing over black. A soft ring and slow drifting glows, warm and cold,
-         seen only through the glass, which splits them into the rainbow */}
-      <span className="cd12-h-dome-under"><i /><i /><i /></span>
+      {/* (2026-12-19: a ring and discs of light tried inside it, for the glass to bend; the user: no, they read as drawn
+         shapes. The glass bends only what is truly behind it) */}
       <span className="cd12-h-dome-glass" />
       <span className="cd12-h-dome-sheen" />
       <span className="cd12-h-say">Pull up</span>
