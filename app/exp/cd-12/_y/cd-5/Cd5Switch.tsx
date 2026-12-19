@@ -82,7 +82,7 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
   // Cd9Aha), the set staying as it is; false if the glitch can't play now
   // light (/exp/cd-12, 2026-12-15, the user): the short one in the page's white, not black, where the page is
   // white: the same lines, their tones turned over
-  const flip = (target?: boolean, apply?: () => void, short = false, light = false) => {
+  const flip = (target?: boolean, apply?: () => void, short = false, light = false, soft = false) => {
     const dur = short ? SHORT : DUR, turn = short ? SHORT_FLIP : FLIP;
     if (busy.current) return false;
     const root = document.documentElement;
@@ -96,7 +96,7 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
       setTv(to);
     });
     // its sound: the set's hiss drops and comes back after, as switching on (it stays on)
-    window.dispatchEvent(new CustomEvent('cd5-switch', { detail: { tv: apply ? true : to, ms: dur, short } }));
+    window.dispatchEvent(new CustomEvent('cd5-switch', { detail: { tv: apply ? true : to, ms: dur, short, soft } }));
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { set(); return true; }
 
     busy.current = true;
@@ -210,8 +210,8 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
   // set when it will play, so the caller can do it at once otherwise
   useEffect(() => {
     const on = (ev: Event) => {
-      const d = (ev as CustomEvent<{ apply: () => void; played: boolean; short?: boolean; light?: boolean }>).detail;
-      d.played = flip(undefined, d.apply, d.short, d.light);
+      const d = (ev as CustomEvent<{ apply: () => void; played: boolean; short?: boolean; light?: boolean; soft?: boolean }>).detail;
+      d.played = flip(undefined, d.apply, d.short, d.light, d.soft);
     };
     window.addEventListener('cd9-glitch', on);
     return () => window.removeEventListener('cd9-glitch', on);

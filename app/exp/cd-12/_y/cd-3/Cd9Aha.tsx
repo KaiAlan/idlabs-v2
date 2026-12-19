@@ -73,7 +73,8 @@ type Lenis = { stop: () => void; start: () => void };
     once if the glitch can't play */
 export function ahaGlitch(what: boolean | (() => void)) {
   const apply = typeof what === 'function' ? what : () => window.dispatchEvent(new CustomEvent('cd9-aha', { detail: { open: what } }));
-  const ev = new CustomEvent('cd9-glitch', { detail: { apply, played: false } });
+  // (2026-12-19, the user) the x-ray's own glitch, opening and closing, quieter (soft: Cd5Sound)
+  const ev = new CustomEvent('cd9-glitch', { detail: { apply, played: false, soft: typeof what === 'boolean' } });
   window.dispatchEvent(ev);
   if (!ev.detail.played) apply();
 }
@@ -149,6 +150,7 @@ export default function Cd9Aha() {
       window.removeEventListener('resize', ask);
       window.removeEventListener('keydown', onKey);
       delete html.dataset.cd9Aha;
+      delete html.dataset.cd9AhaDark; // (opened from the opening's note: Cd12Open)
       lenis?.start();
       opener.current?.focus({ preventScroll: true });
     };

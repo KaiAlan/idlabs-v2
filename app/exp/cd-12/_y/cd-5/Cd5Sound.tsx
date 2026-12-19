@@ -349,12 +349,12 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
     /* the glitch of the set switched off or on (Cd5Switch): the recorded glitch; the set's sound out
        under it, or back after it */
     const glitch = (ev: Event) => {
-      const { tv, ms, short } = (ev as CustomEvent<{ tv: boolean; ms: number; short?: boolean }>).detail;
+      const { tv, ms, short, soft } = (ev as CustomEvent<{ tv: boolean; ms: number; short?: boolean; soft?: boolean }>).detail;
       // the switch's click may be the page's first: the sound then starts with it (unlock)
-      if (ctx.state !== 'running') { if (want) ctx.resume().then(() => alive && play(tv, ms, short)); return; }
-      play(tv, ms, short);
+      if (ctx.state !== 'running') { if (want) ctx.resume().then(() => alive && play(tv, ms, short, soft)); return; }
+      play(tv, ms, short, soft);
     };
-    const play = (tv: boolean, ms: number, short = false) => {
+    const play = (tv: boolean, ms: number, short = false, soft = false) => {
       const t = ctx.currentTime, len = ms / 1000;
       if (!short) { // (a short one, /exp/cd-10's dark: over the set's sound, which goes on)
       set.gain.cancelScheduledValues(t);
@@ -370,11 +370,16 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       // it was three sounds, not one glitch)
       if (!buf.glitch || !live()) return;
       const gs = ctx.createBufferSource(), gg = ctx.createGain();
-      gs.buffer = buf.glitch; gg.gain.value = LEVEL.glitch;
-      gs.connect(gg); gg.connect(master);
+      /* (2026-12-19, the user: the 'aha' x-ray's glitch more subtle) the 'aha' x-ray's glitch (soft: Cd9Aha's
+         ahaGlitch opening or closing it) about 8dB down and its hiss's top rolled off (low-pass 3.2kHz); the switch's own as it was */
+      const lvl = LEVEL.glitch * (soft ? 0.4 : 1);
+      gs.buffer = buf.glitch; gg.gain.value = lvl;
+      if (soft) { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; lp.Q.value = 0.5; gs.connect(lp); lp.connect(gg); }
+      else gs.connect(gg);
+      gg.connect(master);
       gs.start(t);
       // cut to the short one's length
-      if (short) { gg.gain.setValueAtTime(LEVEL.glitch, t + len * 0.7); gg.gain.linearRampToValueAtTime(0, t + len); gs.stop(t + len + 0.02); }
+      if (short) { gg.gain.setValueAtTime(lvl, t + len * 0.7); gg.gain.linearRampToValueAtTime(0, t + len); gs.stop(t + len + 0.02); }
     };
     window.addEventListener('cd5-switch', glitch);
 

@@ -587,6 +587,13 @@ html[data-cd3-names='left'] .cd.cd3.cd3-c5 .cd-names.cd3-names { max-width: 19em
 }
 html[data-cd9-aha] { overflow: hidden; }
 /* the colour split (Cd9Aha splitMap()): over the set's bulge (z 61), under its rim (62) */
+/* (2026-12-19, the user) opened from the opening's note (Cd12Open, html[data-cd9-aha-dark]): the film under it already
+   dark, an inverted x-ray of it came out light grey; there it is only darkened, not inverted */
+html[data-cd9-aha-dark] .cd9-aha {
+  background: rgb(4 5 6 / 0.7);
+  -webkit-backdrop-filter: grayscale(1) contrast(1.1) brightness(0.45) blur(1.5px);
+  backdrop-filter: grayscale(1) contrast(1.1) brightness(0.45) blur(1.5px);
+}
 .cd9-aha-split { position: fixed; inset: 0; z-index: 61; pointer-events: none; -webkit-backdrop-filter: url(#cd9-split); backdrop-filter: url(#cd9-split); }
 .cd9-aha-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .cd9-aha-scroll::-webkit-scrollbar { display: none; }

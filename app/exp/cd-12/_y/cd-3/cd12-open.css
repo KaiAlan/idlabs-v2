@@ -235,6 +235,7 @@ html:has(.cd12-open[data-on]) .cd.cd3 .cd-mark { mix-blend-mode: normal; color: 
 }
 
 /* (2026-12-19, the user) the note's "aha" a link to the 'aha' x-ray (Cd9Aha): clickable while the rest of the note isn't */
-.cd.cd3 .cd12-open-aha-link { pointer-events: auto; text-decoration-color: rgb(255 230 194 / 0.45); }
-.cd.cd3 .cd12-open-aha-link:hover { text-decoration-color: #ffe6c2; }
+.cd.cd3 .cd12-open-aha-link { pointer-events: auto; text-decoration: none; } /* (2026-12-19, the user: no underline) */
+.cd.cd3 .cd12-open-aha-link em { transition: color 0.2s; }
+.cd.cd3 .cd12-open-aha-link:hover em { color: #fff3e2; }
 .cd.cd3 .cd12-open-aha-link:focus-visible { outline-color: #ffe6c2; }
