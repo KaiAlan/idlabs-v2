@@ -227,7 +227,8 @@ export default function Cd3Stage() {
       requestAnimationFrame(tick);
     };
     const onWheel = (e: WheelEvent) => {
-      if (!staged() || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      // (2026-12-19) not while the 'aha' x-ray is open (Cd9Aha): the wheel scrolls its words, not the page under it
+      if (!staged() || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || document.documentElement.hasAttribute('data-cd9-aha')) return;
       const eat = () => { e.preventDefault(); e.stopImmediatePropagation(); };
       const now = e.timeStamp, gap = now - wheelAt, a = Math.abs(e.deltaY);
       // a new gesture: after a pause, or pushing harder than the dying momentum was; or a wheel with

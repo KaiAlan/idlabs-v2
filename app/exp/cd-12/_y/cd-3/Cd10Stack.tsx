@@ -718,7 +718,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       return true;
     };
     const onCardWheel = (e: WheelEvent) => {
-      if (going || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      if (going || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || document.documentElement.hasAttribute('data-cd9-aha')) return; // (not under the 'aha' x-ray, Cd9Aha)
       const eat = () => { e.preventDefault(); e.stopImmediatePropagation(); };
       const now = e.timeStamp, gap = now - wheelAt, a = Math.abs(e.deltaY);
       // a new gesture: after a pause in the wheel, or a push harder than the dying momentum (only once landed)
