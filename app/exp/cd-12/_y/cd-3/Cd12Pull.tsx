@@ -227,7 +227,7 @@ function Handle({ kind }: { kind: Pull }) {
    its back (darker); drawn piece by piece from the far to the near (a loop over itself right), each piece with what lies
    on it: the sprocket holes, the dark line between frames, our launches' stills in the frames, all in the strip's own
    measure so they bend, shorten and turn with it. Under the credits' words; still once it has settled */
-const N = 72;
+const N = 300; // (2026-12-19: the strip far longer in depth since its left end came nearer; 72 links cut across the bend by the reel)
 // the strip's pictures: our launches' stills
 const STILLS = ['wispr-flow-feature-release', 'matic-robots-launch', 'lovable-agent-launch', 'gamma-100m-arr-announcement', 'fish-audio-seed-raise', 'pocket-fm-product-launch', 'playerzero', 'cartesia-fundraise-model-launch', 'polyai-product-demo', 'lindy',
   'airwallex-growth-story', 'superblocks', 'triple-whale', 'deel-growth-story', 'lovable-fundraise', 'matic-robots-design-documentary', 'enterpret', 'anything', 'akai', 'freehand'];
@@ -254,7 +254,7 @@ function at3(line: (V3 & { u: number })[], u: number): V3 {
 }
 /* where the film leaves the reel's rim: (2026-12-19, the user's reel picture) just right of its foot, 10deg round, running
    out to the right along the rim's tangent before it curves down */
-const EXIT_X = Math.sin((4 * Math.PI) / 180), EXIT_Y = Math.cos((4 * Math.PI) / 180); // (its foot, leaving level to the right)
+const EXIT_X = Math.sin((4 * Math.PI) / 180) * 0.72, EXIT_Y = Math.cos((4 * Math.PI) / 180) * 0.72; // (its foot, leaving level to the right; (2026-12-19, the user: it came out of blank space) from inside the reel, under its rim, not on it)
 
 function ReelStrip() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -279,8 +279,8 @@ function ReelStrip() {
          at its foot a little right of its middle, heading down, as film leaves a reel, not out of its middle */
       const rr = CORNER * 0.46;
       const sp: [number, number, number][] = [
-        [R.x + rr * EXIT_X, R.y + rr * EXIT_Y, 1], [R.x + rr * 0.9, R.y + rr * 1.0, 1], [R.x + rr * 1.8, R.y + rr * 1.0, 1], [W + 140, R.y + rr * 1.05, 1], [W + 170, H + 170, 1.04], /* (2026-12-19, the user: straight out to the screen's right, 90deg from down, level off the reel's foot, then round off-screen) */ [X(0.86), H + 200, 1.08], [X(0.66), H + 270, 1.3], [X(0.48), H + 210, 1.55],
-        [X(0.39), Y(1.02), 1.8], [X(0.29), Y(0.89), 2.1], [X(0.17), Y(0.76), 2.45], [X(0.03), Y(0.62), 2.8], [X(-0.14), Y(0.5), 3.1], [X(-0.36), Y(0.41), 3.3],
+        [R.x + rr * EXIT_X, R.y + rr * EXIT_Y, 1], [R.x + rr * 0.45, R.y + rr * 1.3, 1], [R.x + rr * 1.5, R.y + rr * 1.48, 1], [W + 140, R.y + rr * 1.55, 1], /* (the user: more toward down) */ [W + 170, H + 170, 1.04], /* (2026-12-19, the user: straight out to the screen's right, 90deg from down, level off the reel's foot, then round off-screen) */ [X(0.86), H + 200, 1.08], [X(0.66), H + 270, 1.3], [X(0.48), H + 210, 1.55],
+        [X(0.39), Y(1.02), 2.6], [X(0.29), Y(0.89), 3.8], [X(0.17), Y(0.76), 5.4], [X(0.03), Y(0.62), 7.5], [X(-0.14), Y(0.5), 9], [X(-0.36), Y(0.41), 10], /* (2026-12-19, the user: the left much, much wider: nearer, ~7.5x by the left edge, from ~2.8) */
       ];
       const pts: V3[] = sp.map(([sx, sy, sc], j) => { const z = F / sc - F, m = (F + z) / F; return { x: W / 2 + (sx - W / 2) * m, y: H / 2 + (sy - H / 2) * m, z, w: j === 0 ? 0.5 : 1 }; });
       const dense = spline3(pts, 30);
@@ -309,7 +309,11 @@ function ReelStrip() {
         q.ox = q.x; q.oy = q.y; q.oz = q.z; q.x += vx; q.y += vy + (settled ? 0 : g); q.z += vz;
         if (pullK > 0) { const t = target[i], f = pullK >= 1 ? 0.25 : 0.05 * pullK * pullK; q.x += (t.x - q.x) * f; q.y += (t.y - q.y) * f; q.z += (t.z - q.z) * f; }
       }
-      for (let it = 0; it < 14; it++) {
+      /* (2026-12-19, the user: once settled it glitched hard) its far end so near the eye now that the chain's last small
+         wobble showed many times over: settled, it lies exactly on its line, no longer simulated */
+      const locked = pullK >= 1;
+      if (locked) for (let i = 0; i < N; i++) { const q = p[i], t = target[i]; q.x = q.ox = t.x; q.y = q.oy = t.y; q.z = q.oz = t.z; }
+      for (let it = 0; it < (locked ? 0 : 14); it++) {
         p[0].x = c.x; p[0].y = c.y; p[0].z = 0;
         if (!settled) { p[N - 1].x = start.x; p[N - 1].y = start.y; p[N - 1].z = 0; }
         for (let i = 0; i < N - 1; i++) {
