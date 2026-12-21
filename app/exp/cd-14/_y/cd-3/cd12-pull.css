@@ -1,0 +1,324 @@
+/* /exp/cd-12 (2026-12-18, the user, after wabi.ai/manifesto): a handle peeking up from the screen's foot at the page's
+   end, pulled up to bring the end credits up behind it, turning into the Join button at their foot (Cd12Pull). Both
+   fixed, under the TV's glass (z 61+) and the wordmark (30), so the set's curve and the logo stay over them. */
+.cd12-pull-end { height: 35vh; height: 35svh; } /* (2026-12-18, the user: too much room at the foot, from 38 to 10; then more between the video and the handle, 25) */
+
+/* the sheet: the end credits, screen-sized, over the page. (2026-12-18, the user) its ground the page's own dark
+   (cd10-stack.css's --cd10-bg), faded in over the page's frames as the handle is pulled (--fade, set each frame), the
+   credits themselves only once let go, rolling in from the foot */
+.cd12-pull-sheet { position: fixed; inset: 0; z-index: 26; pointer-events: none; }
+.cd12-pull-sheet::before { content: ''; position: absolute; inset: 0; background: var(--cd10-bg, #0a0b0c); opacity: var(--fade, 0); }
+.cd12-pull-sheet > * { position: relative; }
+.cd12-pull:not([data-state='open'], [data-state='done'], [data-rolling]) .cd12-pull-sheet .cd12-cr { visibility: hidden; }
+.cd12-pull-sheet .cd12-cr:not([data-flow]) { height: 100vh; height: 100svh; } /* (laid out in the page once settled: as tall as its words, Cd12Credits flow) */
+
+/* the handle and the button: one link, placed by its top each frame (transform), the two drawn from that top, centred */
+.cd12-pull-btn { position: fixed !important; left: 50%; top: 0; z-index: 29; display: block; width: 0; height: 0; transform: translate3d(0, 110vh, 0); touch-action: none; will-change: transform; color: #e9e8e3; text-decoration: none; }
+.cd12-pull-btn > * { position: absolute; left: 0; top: 0; translate: -50% 0; transition: opacity 0.35s ease, scale 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.cd12-h { cursor: grab; }
+.cd12-pull[data-dragging] .cd12-h { cursor: grabbing; }
+/* the handle while it waits or is pulled; the button once open (the handle going as the sheet fills the screen) */
+.cd12-j { opacity: 0; scale: 0.92; pointer-events: none; }
+.cd12-pull:is([data-state='open'], [data-state='done']) .cd12-h { opacity: 0; scale: 0.9; pointer-events: none; }
+.cd12-pull:is([data-state='open'], [data-state='done']) .cd12-j { opacity: 1; scale: 1; pointer-events: auto; transition-delay: 0.18s; }
+.cd12-pull-btn:focus-visible { outline: none; }
+.cd12-pull-btn:focus-visible > :is(.cd12-h, .cd12-j) { outline: 1px solid #e9e8e3; outline-offset: 6px; }
+
+/* "Pull up": mono caps with a small chevron, breathing while it waits (as wabi's shimmer) */
+.cd12-h-say { display: inline-flex; align-items: center; gap: 0.6em; white-space: nowrap; font: 400 clamp(12px, 0.95vw, 15px)/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: #c9c9c4; }
+.cd12-h-say svg, .cd12-h-tape-small svg { width: 10px; height: 7px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.cd12-pull[data-state='peek']:not([data-dragging]) .cd12-h-say { animation: cd12-pull-breathe 2.4s ease-in-out infinite alternate; }
+.cd12-pull[data-state='peek']:not([data-dragging]) .cd12-h-say svg { animation: cd12-pull-nudge 2.4s ease-in-out infinite; }
+@keyframes cd12-pull-breathe { from { color: #a6a6a1; } to { color: #f4f4f0; } }
+@keyframes cd12-pull-nudge { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 0 -3px; } }
+
+/* 1. the dome (2026-12-18, the user: the first looked bad): a clean lens of dark glass half out of the screen's foot,
+   after wabi's orb: a thin rim of light that is brightest along its crown and fades down its sides, a frosted body
+   (the page blurred through it), a soft light pooled under its crown, a faint halo; no drawn highlight. "Pull up"
+   in the page's sans, the chevron over it. It swells a little as it is pulled */
+.cd12-h-dome { --d: clamp(560px, 68vw, 1300px); /* (2026-12-19, the user: it showed too much; the CD's size and peek: big, only its crown showing, PEEK 0.15) */ width: var(--d); height: var(--d); display: grid; justify-items: center; align-content: start; gap: 9px; padding-top: calc(var(--d) * 0.054); box-sizing: border-box; }
+/* (2026-12-18, the user: Apple's liquid glass) the page behind seen through it bent toward the rim (#cd12-lg, Chromium;
+   elsewhere just the blur), a touch brighter and more saturated; a hair of light round the rim, strongest where the light
+   falls (top left) and where it comes out again (bottom right); a soft glow within; a sheen across its crown */
+.cd12-lg-defs { position: absolute; width: 0; height: 0; }
+/* (2026-12-19, the user: still not liquid glass; after kube.io and the WebGL replicas) what makes it glass is the page
+   bent through it (Cd12Pull's lensMap) and light on its edge. (Then, wabi's orb beside it: ours a strip, theirs has
+   volume) made a ball, as theirs: a milky lit body, lighter than the page and lightest high up, shading to its foot;
+   a thick bright ring of light just inside the rim with a thin dark line outside it; a soft shadow round it lifting it
+   off the page; a rainbow fringe only on the rim away from the light (top left), as glass splits light at its edge */
+.cd12-h-dome-glass {
+  --gd: calc(var(--d) * var(--gs, 1));
+  position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); border-radius: 50%;
+  background: radial-gradient(75% 60% at 42% 22%, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03) 55%, rgb(255 255 255 / 0.012) 80%); /* (2026-12-19, the user: a little less shiny) */
+  -webkit-backdrop-filter: blur(5px) brightness(1.15); backdrop-filter: blur(5px) brightness(1.15);
+  /* (2026-12-19, the user: keep this glass and its depth; a frost tried, then: no frost) */
+  -webkit-backdrop-filter: url(#cd12-lg) blur(0.6px) saturate(1.2) brightness(1.18); backdrop-filter: url(#cd12-lg) blur(0.6px) saturate(1.2) brightness(1.18);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.5),                          /* the ring of light at the rim */
+    inset 0 0 calc(var(--gd) * 0.012) calc(var(--gd) * 0.004) rgb(255 255 255 / 0.28), /* thickened inward */
+    inset 0 calc(var(--gd) * 0.03) calc(var(--gd) * 0.05) rgb(255 255 255 / 0.10),     /* lit from above */
+    inset 0 calc(var(--gd) * -0.05) calc(var(--gd) * 0.08) rgb(0 0 0 / 0.30),          /* shaded to its foot */
+    0 0 0 1px rgb(0 0 0 / 0.45),                                       /* the thin dark line outside */
+    0 calc(var(--gd) * 0.015) calc(var(--gd) * 0.05) rgb(0 0 0 / 0.55),  /* lifted off the page */
+    0 0 calc(var(--gd) * 0.09) rgb(0 0 0 / 0.35);
+}
+/* the specular: the light itself, a bright arc high on the top left of the rim, a fainter one at the bottom right */
+.cd12-h-dome-glass::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, transparent 90%, rgb(255 255 255 / 0.55) 97.5%, rgb(255 255 255 / 0.8) 99%, transparent 100%);
+  -webkit-mask: conic-gradient(from 0deg, rgb(0 0 0 / 0.4), transparent 50deg, transparent 120deg, rgb(0 0 0 / 0.35) 150deg, transparent 185deg, transparent 260deg, #000 300deg, #000 335deg, rgb(0 0 0 / 0.4));
+          mask: conic-gradient(from 0deg, rgb(0 0 0 / 0.4), transparent 50deg, transparent 120deg, rgb(0 0 0 / 0.35) 150deg, transparent 185deg, transparent 260deg, #000 300deg, #000 335deg, rgb(0 0 0 / 0.4));
+}
+/* the fringe: a thin rainbow on the rim's far side from the light (top right, and lower on the right), screened on */
+.cd12-h-dome-glass::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, transparent 97.4%, #ff2f6d 97.9%, #ffd400 98.4%, #3dff8b 98.8%, #2fb4ff 99.2%, #9a5cff 99.6%, transparent 100%);
+  -webkit-mask: conic-gradient(from 0deg, transparent 15deg, #000 32deg, transparent 48deg, rgb(0 0 0 / 0.6) 58deg, transparent 72deg, transparent 105deg, #000 122deg, transparent 140deg, transparent 360deg);
+          mask: conic-gradient(from 0deg, transparent 15deg, #000 32deg, transparent 48deg, rgb(0 0 0 / 0.6) 58deg, transparent 72deg, transparent 105deg, #000 122deg, transparent 140deg, transparent 360deg);
+  opacity: 0.5;
+}
+/* (2026-12-19, the user: the ball as it is, and the references' too: clear glass on black) the light running along the
+   rim in short streaks, each a white core with the spectrum split either side of it (warm outside, cold inside its
+   turn), screened over the ball's own rim; the two brightest on its crown, where it shows as it waits */
+.cd12-h-dome-sheen { position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: conic-gradient(from 0deg,
+    transparent 0deg 20deg, #ff4fa3 26deg, #fff 31deg, #4fd2ff 36deg, transparent 42deg,
+    transparent 100deg, #ffb347 108deg, #fff 114deg, #5ad8ff 120deg, #9b6bff 127deg, transparent 135deg,
+    transparent 215deg, #ff3d7f 222deg, #ff9a3d 229deg, rgb(255 255 255 / 0.7) 235deg, #5fd0ff 241deg, transparent 248deg,
+    transparent 306deg, #ff5a3c 313deg, #ffd36b 319deg, #fff 325deg, #fff 332deg, #7fe3ff 338deg, #6f6bff 344deg, transparent 351deg 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 95%, #000 96.6%, #000 98.8%, transparent 99.8%);
+          mask: radial-gradient(closest-side, transparent 95%, #000 96.6%, #000 98.8%, transparent 99.8%);
+  opacity: 0.8; }
+.cd12-h-dome .cd12-h-say { position: relative; flex-direction: column; gap: 9px; font: 400 clamp(18px, 1.45vw, 25px)/1 var(--sans); letter-spacing: -0.01em; text-transform: none; color: #f6f6f3; text-shadow: 0 1px 2px rgb(0 0 0 / 0.9), 0 0 12px rgb(0 0 0 / 0.85); }
+.cd12-h-dome .cd12-h-say svg { width: 13px; height: 8px; }
+.cd12-pull-btn:hover .cd12-h-dome-glass { -webkit-backdrop-filter: url(#cd12-lg) blur(0.6px) saturate(1.25) brightness(1.3); backdrop-filter: url(#cd12-lg) blur(0.6px) saturate(1.25) brightness(1.3); }
+
+/* 2. the tape: a VHS cassette's end out of the screen's foot as out of the deck's slot: its dark moulding with the
+   ribs at its spine, the paper label written by hand */
+.cd12-h-tape { --w: clamp(300px, 26vw, 400px); width: var(--w); height: calc(var(--w) * 0.56); border-radius: 6px 6px 0 0; box-sizing: border-box; padding: calc(var(--w) * 0.045) calc(var(--w) * 0.06) 0;
+  background: repeating-linear-gradient(90deg, transparent 0 7px, rgb(255 255 255 / 0.025) 7px 8px), linear-gradient(#232325, #161617 60%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 -10px 40px rgb(0 0 0 / 0.5); }
+.cd12-h-tape-label { display: grid; gap: calc(var(--w) * 0.03); padding: calc(var(--w) * 0.04) calc(var(--w) * 0.05) calc(var(--w) * 0.035); border-radius: 2px; color: #2a2a2a;
+  background: linear-gradient(transparent calc(100% - 1px), rgb(0 0 0 / 0.08) 0) 0 0 / 100% calc(var(--w) * 0.052), #ece6d8; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
+.cd12-h-tape-hand { font: 400 calc(var(--w) * 0.075)/1.05 'Nothing You Could Do', cursive; rotate: -1.5deg; }
+.cd12-h-tape-small { display: flex; justify-content: space-between; align-items: center; font: 400 10px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: #6b6760; }
+.cd12-h-tape-small > span { display: inline-flex; align-items: center; gap: 0.6em; }
+.cd12-pull[data-state='peek']:not([data-dragging]) .cd12-h-tape-small svg { animation: cd12-pull-nudge 2.4s ease-in-out infinite; }
+
+
+/* 4 and 5. the discs (2026-12-18, the user: the CD without its case, turning slowly; a vinyl record too): the disc
+   turning slowly all the while (a little faster as it is pulled), the light on it and its words staying still */
+.cd12-h-disc { --w: clamp(560px, 68vw, 1300px); width: var(--w); height: var(--w); display: block; scale: calc(1 - var(--pull, 0) * 0.86); transform-origin: 50% 0; } /* (the user: smaller as it is pulled, from 0.32 of it to 0.14) */
+/* (2026-12-18, the user, after wabi's ending: a big disc, only a little of it showing, and as it is pulled it gets
+   smaller, as wabi's orb does; scaled from its top, which stays under the finger) */
+.cd12-h-disc-turn { position: absolute; inset: 0; rotate: calc(var(--pull, 0) * 160deg); }
+.cd12-h-disc-face { position: absolute; inset: 0; border-radius: 50%; animation: cd12-disc-spin 14s linear infinite; }
+@keyframes cd12-disc-spin { to { rotate: 360deg; } }
+.cd12-h-disc-shine { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+.cd12-h-disc-words { position: absolute; left: 50%; top: 17%; translate: -50% 0; display: grid; justify-items: center; gap: 7px; white-space: nowrap; }
+.cd12-h-disc-hand { font: 400 calc(var(--w) * 0.068)/1 'Nothing You Could Do', cursive; rotate: -3deg; }
+.cd12-h-disc-say { display: inline-flex; align-items: center; gap: 0.5em; font: 400 clamp(11px, 0.9vw, 14px)/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; }
+.cd12-h-disc-say svg { width: 10px; height: 7px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.cd12-pull[data-state='peek']:not([data-dragging]) .cd12-h-disc-say svg { animation: cd12-pull-nudge 2.4s ease-in-out infinite; }
+
+/* the CD (/exp/cd-13, 2026-12-19, the user: metallic, lit, the light and reflection moving; CdDisc sets --la, --ld, --gx,
+   --gy). The face turns: bare silver, its grooves, the clear hub, a faint printed ring. Over it, still, the light: the
+   metal's bowtie (multiply), the rainbow on the light's line (its colours out from the middle, sliding with the
+   light's distance), the narrow white streak and the glare (screen), the far side dimmer, the rim. */
+.cd12-h-cd { --la: -25deg; --ld: 0.9; --gx: 40%; --gy: 20%; --hole: radial-gradient(circle, transparent 8.5%, #000 8.7%); }
+.cd12-h-cd .cd12-h-disc-face {
+  background:
+    radial-gradient(circle, transparent 0 8.5%, rgb(255 255 255 / 0.5) 8.7% 9.6%, rgb(236 240 244 / 0.28) 9.8% 16.6%, rgb(255 255 255 / 0.55) 16.8% 17.2%, rgb(150 156 164 / 0.5) 17.4% 17.7%, transparent 17.9%),
+    radial-gradient(circle, transparent 0 21%, rgb(120 126 134 / 0.25) 21.2% 21.5%, transparent 21.7% 96.6%, rgb(120 126 134 / 0.3) 96.8% 97.2%, transparent 97.4%),
+    repeating-radial-gradient(circle, rgb(255 255 255 / 0.07) 0 1px, rgb(0 0 0 / 0.045) 1px 2.5px),
+    radial-gradient(circle, #e9ecef 0 18%, #cfd4da 19%, #dde1e6 60%, #c9ced5 100%);
+  -webkit-mask: var(--hole); mask: var(--hole);
+}
+/* the printed ring round the hub: a code in fine grey, so the turn can be seen */
+.cd12-cd-print { position: absolute; inset: 18.4%; border-radius: 50%;
+  background: conic-gradient(from 20deg, rgb(70 74 80 / 0.38) 0 4deg, transparent 4deg 7deg, rgb(70 74 80 / 0.32) 7deg 9deg, transparent 9deg 12deg, rgb(70 74 80 / 0.38) 12deg 21deg, transparent 21deg 26deg, rgb(70 74 80 / 0.3) 26deg 30deg, transparent 30deg 200deg, rgb(70 74 80 / 0.28) 200deg 203deg, transparent 203deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 88%, #000 89% 93%, transparent 94%); mask: radial-gradient(circle, transparent 0 88%, #000 89% 93%, transparent 94%); }
+.cd12-h-cd .cd12-h-disc-shine > span { position: absolute; inset: 0; border-radius: 50%; -webkit-mask: var(--hole); mask: var(--hole); }
+/* the metal: bright along the light's line, falling off to dark grey across it */
+.cd12-cd-metal { mix-blend-mode: multiply;
+  background: conic-gradient(from var(--la), #fff 0deg, #c5cad1 28deg, #8e949c 90deg, #c5cad1 152deg, #fff 180deg, #c5cad1 208deg, #8e949c 270deg, #c5cad1 332deg, #fff 360deg); }
+/* the rainbow: two wedges on the light's line, the spectrum running out from the middle, nearer the hub the nearer the light */
+.cd12-h-cd .cd12-h-disc-shine > .cd12-cd-rain { opacity: 0.28; /* (cd-13, 2026-12-21: the no-WebGL fallback's rainbow down too) */ mix-blend-mode: hard-light;
+  background: radial-gradient(circle, transparent calc(14% + var(--ld) * 6%), #7a5cff calc(22% + var(--ld) * 8%), #3fa9ff calc(32% + var(--ld) * 9%), #39e0c8 calc(42% + var(--ld) * 9%), #9cf05a calc(52% + var(--ld) * 9%), #ffe14d calc(62% + var(--ld) * 8%), #ff9a3c calc(72% + var(--ld) * 7%), #ff4f7a calc(82% + var(--ld) * 6%), transparent calc(94% + var(--ld) * 4%));
+  -webkit-mask: conic-gradient(from calc(var(--la) - 26deg), transparent 0deg, #000 18deg, #000 34deg, transparent 52deg, transparent 180deg, #000 198deg, #000 214deg, transparent 232deg), var(--hole);
+  mask: conic-gradient(from calc(var(--la) - 26deg), transparent 0deg, #000 18deg, #000 34deg, transparent 52deg, transparent 180deg, #000 198deg, #000 214deg, transparent 232deg), var(--hole);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* the specular: a narrow white streak just off the rainbow, and the glare under the light */
+.cd12-cd-spec { mix-blend-mode: screen;
+  background: conic-gradient(from calc(var(--la) + 38deg), transparent 0deg, rgb(255 255 255 / 0.85) 5deg, transparent 12deg, transparent 180deg, rgb(255 255 255 / 0.6) 185deg, transparent 192deg); }
+.cd12-cd-glare { mix-blend-mode: screen; background: radial-gradient(circle at var(--gx) var(--gy), rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.18) 14%, transparent 34%); }
+/* the far side dimmer, and the rim catching the light */
+.cd12-cd-edge { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7), inset 0 0 calc(var(--w) * 0.012) rgb(80 86 94 / 0.35);
+  background: linear-gradient(calc(var(--la) + 180deg), transparent 40%, rgb(40 44 50 / 0.16)); }
+/* the shader's disc (CdDiscGL): over the layers, which go once it draws; tilted toward the pointer in real 3D */
+.cd12-cd-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none;
+  transform: perspective(calc(var(--w) * 2.2)) rotateY(var(--tx, 0deg)) rotateX(var(--ty, 0deg)); }
+.cd12-h-cd[data-gl] .cd12-cd-gl { display: block; }
+.cd12-h-cd[data-gl] :is(.cd12-h-disc-turn, .cd12-h-disc-shine) { display: none; }
+/* (the user: the words in clean space) on the plain silver near its edge, in the part that shows */
+.cd12-h-cd .cd12-h-disc-words { top: calc(var(--w) * 0.06); translate: -50% -50%; color: #2a2a2f; }
+.cd12-h-cd .cd12-h-disc-say { color: #3b3b40; }
+
+/* the vinyl: black, its grooves, the label in the page's orange round the spindle hole */
+.cd12-h-vinyl .cd12-h-disc-face {
+  /* (radii of the disc's own: closest-side) the spindle hole, the run-out round the label, the smooth rim (90 to 100%), the grooves */
+  background: radial-gradient(circle closest-side, #0a0b0c 0 4.6%, transparent 5%), radial-gradient(circle closest-side, transparent 0 33.5%, #0d0d0e 34% 38%, transparent 38.5%),
+    radial-gradient(circle closest-side, transparent 0 90%, #19191b 90.4% 100%, transparent 100.5%),
+    repeating-radial-gradient(circle closest-side, #121213 0 1.2px, #1a1a1c 1.6px 2.6px), #141415;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); /* (the user: no shadows on the discs) */
+}
+.cd12-h-vinyl-label { position: absolute; left: 50%; top: 50%; width: 33%; height: 33%; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, #0a0b0c 0 7%, transparent 7.5%), radial-gradient(circle, transparent 0 62%, rgb(0 0 0 / 0.12) 63% 64%, transparent 65%), #e07a33; }
+/* the light across it: two soft bands that stay where they are as it turns */
+.cd12-h-vinyl .cd12-h-disc-shine { background: conic-gradient(from 0deg, transparent 0 8%, rgb(255 255 255 / 0.1) 12%, transparent 18% 50%, rgb(255 255 255 / 0.08) 58%, transparent 64%); -webkit-mask: radial-gradient(circle, transparent 17%, #000 17.5%); mask: radial-gradient(circle, transparent 17%, #000 17.5%); }
+/* (the user: the words in clean space) in the smooth band round its edge, no grooves under them */
+.cd12-h-vinyl .cd12-h-disc-words { top: calc(var(--w) * 0.024); translate: -50% -50%; color: #dcdcd7; }
+.cd12-h-vinyl .cd12-h-disc-say { color: #e6e6e1; }
+.cd12-h-vinyl-side { font: 400 9px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: #8d8c87; }
+
+/* the clapperboard (2026-12-19, the user; Cd3Clapper, cd3.css .cb): the board's 3D, seen in a little perspective, turned
+   slightly so its edge shows; "Pull up" over it. Its arm: a clap every few seconds while it waits, open as it is pulled,
+   shut at once as it is let go */
+.cd12-h-clap { --obj: clamp(300px, 26vw, 460px); width: calc(var(--obj) * 1.1); height: calc(var(--obj) * 0.98); display: grid; justify-items: center; align-content: start; gap: calc(var(--obj) * 0.05); perspective: 1600px; }
+.cd12-h-clap .cd12-h-say { font: 400 clamp(12px, 0.95vw, 15px)/1 var(--mono); }
+.cd12-h-clap-obj { display: block; transform-style: preserve-3d; }
+.cd12-h-clap .cb { --spin: -0.055; --lit: 0.9; transform: rotateX(8deg) rotateZ(-6deg) rotateY(calc(var(--spin) * 1turn)); }
+.cd12-h-clap .cb-arm { animation: cd12-clap 3.6s cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+@keyframes cd12-clap { 0%, 62% { transform: rotateZ(0deg); } 74%, 84% { transform: rotateZ(-22deg); } 88% { transform: rotateZ(1.5deg); } 92%, 100% { transform: rotateZ(0deg); } }
+.cd12-pull[data-dragging] .cd12-h-clap .cb-arm { animation: none; transform: rotateZ(calc(-8deg - var(--pull, 0) * 26deg)); transition: transform 0.12s linear; }
+.cd12-pull:is([data-state='open'], [data-state='done'], [data-corner]) .cd12-h-clap .cb-arm { animation: none; transform: rotateZ(0deg); transition: transform 0.09s cubic-bezier(0.6, 0, 1, 1); }
+@media (prefers-reduced-motion: reduce) { .cd12-h-clap .cb-arm { animation: none; } }
+
+/* the film reel (2026-12-18, the user: made better): big, a little of it showing, turning slowly; its words upright */
+.cd12-h-reel { --w: clamp(340px, 32vw, 560px); width: var(--w); height: var(--w); display: block; }
+.cd12-h-reel svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cd12-reel-wind { fill: none; stroke: rgb(255 240 220 / 0.07); stroke-width: 0.5; }
+/* embossed: a pale line with a dark one beside it */
+.cd12-reel-spoke { stroke: #6f716b; stroke-width: 2.4; stroke-linecap: round; }
+.cd12-reel-spoke-dark { stroke: #1c1d1b; stroke-width: 2.4; stroke-linecap: round; }
+.cd12-reel-ring { fill: none; stroke: rgb(200 200 190 / 0.45); stroke-width: 0.9; }
+.cd12-reel-ring-dark { fill: none; stroke: rgb(0 0 0 / 0.55); stroke-width: 0.9; }
+.cd12-reel-edge { fill: none; stroke: rgb(0 0 0 / 0.6); stroke-width: 1; }
+.cd12-reel-hub { fill: #45473f; }
+.cd12-reel-cap { fill: #5b5d56; stroke: rgb(0 0 0 / 0.5); stroke-width: 0.8; }
+.cd12-reel-slot { stroke: #1a1b19; stroke-width: 1.4; stroke-linecap: round; }
+.cd12-reel-label { fill: #b59d61; stroke: rgb(0 0 0 / 0.35); stroke-width: 0.4; }
+.cd12-reel-say { font: 400 6.5px var(--mono); letter-spacing: 0.32em; text-transform: uppercase; fill: #d4cfbf; }
+.cd12-reel-spin { transform-origin: 100px 100px; transform-box: view-box; animation: cd12-disc-spin 18s linear infinite; }
+
+/* the buttons. The VCR key and the light card keep their own looks (cd9-join.css); the end title, new: the credits'
+   type (Plex Mono caps for the role, the serif for the name), a hairline round it, filled under the pointer */
+.cd12-j.cd9-j-deck { --w: min(clamp(320px, calc(400 * var(--u)), 520px), 100vw - 48px); }
+.cd12-j-title { display: inline-grid; grid-auto-flow: column; align-items: center; gap: 18px; padding: 18px 26px 19px 24px; white-space: nowrap; color: #e9e8e3;
+  background: rgb(13 13 14 / 0.72); box-shadow: inset 0 0 0 1px rgb(233 232 227 / 0.32); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: opacity 0.35s ease, scale 0.5s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s, color 0.2s, box-shadow 0.2s; }
+.cd12-j-title-role { font: 400 11px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: #8d8c87; transition: color 0.2s; }
+.cd12-j-title-name { font: 400 clamp(20px, 1.7vw, 28px)/1 var(--cd-serif); letter-spacing: -0.01em; }
+.cd12-j-title svg { width: 1.9em; height: 0.95em; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.36s cubic-bezier(0.16, 1, 0.3, 1); }
+.cd12-j-title svg path { vector-effect: non-scaling-stroke; }
+.cd12-pull-btn:is(:hover, :focus-visible) .cd12-j-title { background: #e9e8e3; color: #111; box-shadow: inset 0 0 0 1px #e9e8e3; }
+.cd12-pull-btn:is(:hover, :focus-visible) .cd12-j-title-role { color: #5c5b57; }
+.cd12-pull-btn:is(:hover, :focus-visible) .cd12-j-title svg { translate: 0.3em 0; }
+
+/* the tabs at the top here (the handle has the foot), over the set's glass as the shots' are (cd10-stack.css: the
+   page hides a bar unless let through by its name) */
+.cd12-pull-opts .opt-tabs { top: 84px; bottom: auto; }
+html:not([data-theme]) :is(.opt-tabs[aria-label='End options'], .opt-tabs-open[aria-label='Open End options']) { z-index: 64; }
+html:not([data-theme]) :is(.opt-tabs[aria-label='End options'], .opt-tabs-open[aria-label='Open End options'])[data-on] { opacity: 1; visibility: visible; pointer-events: auto; }
+
+/* done (2026-12-18, the user: the pull only once): the credits the page's own last section, the button where it
+   docked, all scrolled with the page */
+.cd12-pull[data-state='done'] { position: relative; }
+.cd12-pull[data-state='done'] .cd12-pull-end { display: none; }
+.cd12-pull[data-state='done'] .cd12-pull-sheet { --fade: 1; position: relative; inset: auto; pointer-events: auto; }
+.cd12-pull[data-state='done'] .cd12-pull-btn { position: sticky !important; top: auto; bottom: max(24px, 4vh); bottom: max(24px, 4svh); transform: none; }
+/* (done: Join held at the screen's foot while the credits scroll by, and left at their end; drawn up from that foot) */
+.cd12-pull[data-state='done'] .cd12-pull-btn > * { top: auto; bottom: 0; }
+
+@media (max-width: 760px) {
+  .cd12-j-title { gap: 12px; padding: 14px 18px; }
+}
+/* reduced motion: the sheet scrolled through by hand, the credits laid out still; nothing breathing */
+@media (prefers-reduced-motion: reduce) {
+  .cd12-pull-sheet { overflow-y: auto; }
+  .cd12-pull-sheet .cd12-cr { height: auto; }
+  .cd12-h-say, .cd12-h-say svg, .cd12-h-tape-small svg, .cd12-h-disc-say svg, .cd12-h-disc-face, .cd12-reel-spin { animation: none !important; }
+  .cd12-pull-btn > * { transition: none; }
+}
+
+/* the disc in the corner as Join (2026-12-18, the user): the small disc carried to the bottom right, over the set's three
+   buttons, shrinking there from where it was let go; still turning; "Join" on it in place of "Pull up"; fixed while the
+   credits are on the screen. A hand's arrow and "click to join" coming in beside it once it has landed */
+.cd12-pull[data-corner] .cd12-j { display: none; }
+.cd12-pull[data-corner] .cd12-h.cd12-h-disc { opacity: 1; scale: var(--cscale, 0.1); pointer-events: auto; cursor: pointer; transition: scale 0.95s cubic-bezier(0.05, 0.7, 0.1, 1), opacity 0.3s, filter 0.2s; }
+.cd12-pull[data-corner] .cd12-pull-btn:hover .cd12-h-disc { filter: brightness(1.12); }
+.cd12-say-join { display: none !important; }
+.cd12-pull[data-corner] .cd12-h-disc-words { display: none; } /* (the user: no word on the corner's disc) */
+.cd12-pull[data-corner] .cd12-say-join { display: inline-flex !important; font-size: calc(15px / var(--cscale, 0.1)); letter-spacing: 0.12em; }
+/* "Join" in clean space: the CD's clear ring over the hole, the vinyl's label */
+.cd12-pull[data-corner] .cd12-h-cd .cd12-h-disc-words { top: calc(50% - var(--w) * 0.135); }
+.cd12-pull[data-corner] .cd12-h-vinyl .cd12-h-disc-words { top: calc(50% - var(--w) * 0.09); }
+.cd12-pull[data-corner] .cd12-h-vinyl .cd12-say-join { color: #2b1a0e; }
+.cd12-pull[data-state='done'][data-corner] .cd12-pull-btn { position: fixed !important; top: 0; bottom: auto; }
+.cd12-pull[data-state='done'][data-corner] .cd12-pull-btn > * { top: 0; bottom: auto; }
+.cd12-pull[data-corner-off] .cd12-pull-btn, .cd12-pull[data-corner-off] .cd12-pull-aside { opacity: 0 !important; pointer-events: none; transition: opacity 0.3s; }
+.cd12-pull-aside { position: fixed; right: 152px; bottom: 112px; z-index: 29; display: flex; align-items: flex-start; gap: 4px; pointer-events: none; color: #e9e8e3;
+  font: 400 clamp(18px, 1.3vw, 22px)/1 'Nothing You Could Do', cursive; opacity: 0; translate: -6px 0; transition: opacity 0.4s, translate 0.6s cubic-bezier(0.05, 0.7, 0.1, 1); }
+.cd12-pull-aside > span { rotate: -6deg; white-space: nowrap; }
+.cd12-pull-aside svg { width: 44px; height: 30px; margin-top: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.cd12-pull[data-corner]:is([data-state='open'], [data-state='done']) .cd12-pull-aside { opacity: 0.9; translate: 0 0; transition-delay: 0.9s; }
+@media (max-width: 760px) { .cd12-pull-aside { right: 140px; bottom: 100px; font-size: 16px; } }
+
+/* (2026-12-18, the user: the others as the discs) every handle getting smaller as it is pulled, from its top, and in the
+   corner as Join once let go, small, its words gone */
+.cd12-h:not(.cd12-h-disc) { scale: calc(1 - var(--pull, 0) * 0.5); transform-origin: 50% 0; }
+.cd12-pull[data-corner] .cd12-h { opacity: 1; scale: var(--cscale, 0.3); pointer-events: auto; cursor: pointer; transition: scale 0.95s cubic-bezier(0.05, 0.7, 0.1, 1), opacity 0.3s, filter 0.2s; }
+.cd12-pull[data-corner] .cd12-pull-btn:hover .cd12-h { filter: brightness(1.12); }
+.cd12-pull[data-corner] :is(.cd12-h-say, .cd12-reel-say, .cd12-h-tape-small) { display: none; }
+
+/* the film reel's strip (2026-12-18, the user; Cd12Pull ReelStrip): a canvas over the screen, under the credits' words, over
+   the page's fading frames while the reel is pulled */
+.cd12-pull-sheet > .cd12-reelstrip { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+
+/* (2026-12-18, the user: a black band under the logo) once the credits are up, the screen's top in the page's dark, fading
+   out below the wordmark, so the credits go into it rather than under the logo */
+.cd12-pull-top { position: fixed; left: 0; right: 0; top: 0; height: 150px; z-index: 28; pointer-events: none; opacity: 0; transition: opacity 0.6s;
+  background: linear-gradient(var(--cd10-bg, #0a0b0c) 0 58px, rgb(10 11 12 / 0.85) 90px, transparent); }
+.cd12-pull:is([data-state='open'], [data-state='done']):not([data-corner-off]) .cd12-pull-top { opacity: 1; }
+
+/* (2026-12-18, the user) the reel turning with the film let out, not on its own, once it is being pulled or is in the corner */
+.cd12-pull:is([data-dragging], [data-corner], [data-rolling]) .cd12-reel-spin { animation: none; rotate: var(--reel-turn, 0deg); }
+
+/* (2026-12-18: the dome's glass mirrored the page past its edge when the dome was scaled: Chrome's backdrop url() filter
+   doesn't follow a transform) the dome never scaled: its glass circle itself made smaller instead (--gs: as it is
+   pulled, and to its corner size there), from the middle of its top, as the scale did */
+.cd12-pull .cd12-h.cd12-h-dome { scale: none !important; --gs: calc(1 - var(--pull, 0) * 0.86); padding-top: calc(var(--d) * var(--gs) * 0.054); } /* (2026-12-19: in the dark between the lip's bright ring and the next) */ /* (as the CD: from its whole size to 0.14 of it as pulled) */
+.cd12-pull[data-corner] .cd12-h.cd12-h-dome { --gs: var(--cscale, 0.3); }
+.cd12-h-dome :is(.cd12-h-dome-glass, .cd12-h-dome-sheen) { width: calc(var(--d) * var(--gs, 1)); height: calc(var(--d) * var(--gs, 1)); left: calc(var(--d) * (1 - var(--gs, 1)) / 2); }
+.cd12-pull[data-corner] .cd12-h-dome :is(.cd12-h-dome-glass, .cd12-h-dome-sheen) { transition: width 0.95s cubic-bezier(0.05, 0.7, 0.1, 1), height 0.95s cubic-bezier(0.05, 0.7, 0.1, 1), left 0.95s cubic-bezier(0.05, 0.7, 0.1, 1); }
+.cd12-h-dome .cd12-h-say { font-size: calc(clamp(18px, 1.45vw, 25px) * max(0.62, var(--gs, 1))); }
+.cd12-pull[data-corner] .cd12-h-dome .cd12-h-say { font-size: 13px; }
+/* (2026-12-19, the user: once pulled up, no "Pull up" on it) */
+.cd12-pull:is([data-corner], [data-state='open'], [data-state='done']) .cd12-h-dome .cd12-h-say { opacity: 0; transition: opacity 0.3s ease; }
+/* /exp/cd-13 (2026-12-19, the user): the reel in chrome, by the GPU (Cd13ReelGL), the SVG's metal set aside once it draws;
+   "Pull up" engraved dark into the bright rim */
+.cd12-h-reel { position: relative; }
+.cd13-reel-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform; }
+.cd12-h-reel[data-gl] .cd12-reel-spin { display: none; }
+.cd12-h-reel[data-gl] svg { position: relative; }
+/* (the user: "Pull up" not visible at all) bigger, and stamped into the bright margin: dark, with the pressed edge's light under it */
+/* (the user: small and more visible) on the flat bright band between the hem and the margin's step (its own arc, r 91.6 of
+   100), small, solid near-black: no light edge (the TV's colour fringe turned it pink) */
+.cd12-reel-say-gl { display: none; }
+.cd12-h-reel[data-gl] .cd12-reel-say { display: none; }
+.cd12-h-reel[data-gl] .cd12-reel-say-gl { display: inline; font-size: 6.8px; letter-spacing: 0.24em; fill: #000; } /* (the user: still not visible: 5.4 was ~7px on screen, lost under the TV; ~10 to 16px now) */
+.cd12-pull[data-corner] .cd12-reel-say-gl { display: none; }
+
+/* /exp/cd-13 (2026-12-21, the user): the CD a little smaller at rest, about four fifths (was clamp(560px, 68vw, 1300px)) */
+.cd12-h-disc.cd12-h-cd { --w: clamp(460px, 55vw, 1050px); }
