@@ -1,0 +1,104 @@
+/* /exp/cd-14 (2026-12-22, the user): the deck's first card as a FigJam session (Cd14Jam). --k: a hundredth of the card's
+   width (the card 100 x 56.25 of them); --b: a thousandth of the board's. FigJam's light window: its bar at the top, its
+   toolbar at the foot, the dotted canvas. Speed (today's lessons): no var() inside a big shorthand on the notes (each
+   note's size in em off one font-size), motion on transform/opacity/scale, the board skipped while asleep. No bold. */
+.cd14-jam { --k: calc(var(--cw) / 100); --b: calc(var(--k) * 0.078); position: absolute; inset: 0; overflow: hidden;
+  border-radius: calc(0.7 * var(--k)); background: #f5f5f5; color: #1e1e1e; font-family: var(--sans); font-weight: 400; }
+.cd14-jam p, .cd14-jam ol { margin: 0; padding: 0; }
+
+/* the bar */
+.cd14-jam-bar { position: absolute; left: 0; right: 0; top: 0; height: calc(3 * var(--k)); display: flex; align-items: center;
+  gap: calc(0.8 * var(--k)); padding-inline: calc(1.2 * var(--k)); background: #fff; border-bottom: 1px solid #e6e6e6;
+  font-size: calc(0.78 * var(--k)); white-space: nowrap; }
+.cd14-jam-file { color: #8a8a8a; }
+.cd14-jam-file b { font-weight: 500; color: #1e1e1e; }
+.cd14-jam-who { margin-left: auto; display: flex; }
+.cd14-jam-who i { width: calc(1.6 * var(--k)); aspect-ratio: 1; display: grid; place-items: center; margin-left: calc(-0.35 * var(--k));
+  border-radius: 50%; border: 2px solid #fff; background: var(--c); color: #fff; font: 500 calc(0.62 * var(--k))/1 var(--sans); }
+.cd14-jam-share { padding: calc(0.35 * var(--k)) calc(0.9 * var(--k)); border-radius: calc(0.35 * var(--k)); background: #0d99ff; color: #fff; font-weight: 500; }
+.cd14-jam-zoom { color: #6b6b6b; }
+
+/* the canvas and the board on it */
+.cd14-jam-canvas { position: absolute; left: 0; right: 0; top: calc(3 * var(--k)); bottom: 0;
+  background: radial-gradient(circle, #d4d4d4 0.7px, transparent 1px) 0 0 / calc(1.6 * var(--k)) calc(1.6 * var(--k)); }
+.cd14-jam-board { position: absolute; left: calc(11 * var(--k)); top: calc(1.4 * var(--k)); width: calc(1000 * var(--b)); height: calc(600 * var(--b));
+  transition: opacity 0.35s ease; }
+.cd14-jam[data-fade] .cd14-jam-board { opacity: 0; }
+.cd14-jam[data-asleep] .cd14-jam-board { content-visibility: hidden; }
+.cd14-jam-title { position: absolute; left: 0; right: 0; top: calc(4 * var(--b)); text-align: center; font: 400 calc(20 * var(--b))/1 'Season Mix', var(--serif, Georgia), serif; letter-spacing: -0.01em; }
+.cd14-jam-title em { font-style: normal; color: #9a9a95; }
+.cd14-jam-count { position: absolute; left: 0; right: 0; top: calc(30 * var(--b)); text-align: center; font-size: calc(9 * var(--b)); color: #6f6f6b; font-variant-numeric: tabular-nums; }
+.cd14-jam-count span { color: #1e1e1e; font-weight: 500; }
+.cd14-jam-count em { font-style: normal; }
+.cd14-jam-count .is-kept, .cd14-jam[data-beat='keep'] .cd14-jam-count .is-all { display: none; }
+.cd14-jam[data-beat='keep'] .cd14-jam-count .is-kept { display: inline; color: #14ae5c; }
+
+.cd14-jam-sec { position: absolute; border-radius: calc(6 * var(--b)); }
+.cd14-jam-sec span { position: absolute; left: calc(8 * var(--b)); top: calc(7 * var(--b)); padding: calc(1.5 * var(--b)) calc(5 * var(--b)); border-radius: calc(3 * var(--b));
+  background: #fff; font-size: calc(8 * var(--b)); font-weight: 500; color: #3b3b3b; white-space: nowrap; }
+
+/* the stickies: one font-size, every length in em off it */
+.cd14-jam-note { position: absolute; font-size: var(--b); width: 46em; height: 46em; box-sizing: border-box; padding: 4.5em 4em;
+  border-radius: 1.4em; display: flex; flex-direction: column; justify-content: space-between;
+  opacity: 0; scale: 0.7; transition: opacity 0.3s ease, scale 0.45s cubic-bezier(0.34, 1.4, 0.64, 1), translate 0.5s cubic-bezier(0.2, 0, 0, 1), background-color 0.4s;
+  transition-delay: var(--d), var(--d), 0s, 0s; }
+.cd14-jam-text { font-size: 6.3em; line-height: 1.2; letter-spacing: -0.01em; color: #262626; }
+.cd14-jam-note small { font-size: 4.2em; color: rgb(0 0 0 / 0.42); }
+.cd14-jam:is([data-beat='fill'], [data-beat='vote'], [data-beat='cut'], [data-beat='keep']) .cd14-jam-note { opacity: 1; scale: 1; }
+/* cut: grey paper over it, and through a few a pen line */
+.cd14-jam-note::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #ececea; opacity: 0; transition: opacity 0.4s ease; transition-delay: calc(var(--d) * 0.45); }
+.cd14-jam-note.is-struck::before { content: ''; position: absolute; z-index: 1; left: 3em; right: 3em; top: 47%; height: 0.9em; border-radius: 1em;
+  background: #e0573f; scale: 0 1; transform-origin: left; transition: scale 0.25s ease; transition-delay: calc(0.3s + var(--d) * 0.45); }
+.cd14-jam:is([data-beat='cut'], [data-beat='keep']) .cd14-jam-note:not(.is-kept)::after { opacity: 0.74; }
+.cd14-jam:is([data-beat='cut'], [data-beat='keep']) .cd14-jam-note.is-struck::before { scale: 1 1; }
+/* kept: lifted, green, last of all */
+.cd14-jam-note.is-kept { z-index: 3; }
+.cd14-jam[data-beat='keep'] .cd14-jam-note.is-kept { scale: 1.22; background-color: #a9e2a2 !important; }
+.cd14-jam[data-beat='keep'] .cd14-jam-note.is-kept .cd14-jam-text { color: #0f3d22; }
+
+/* the votes: dots at a note's top, in the voters' colours */
+.cd14-jam-dots { position: absolute; z-index: 2; right: 2.5em; top: -2.6em; display: flex; gap: 1.2em; opacity: 0; scale: 0.4;
+  transition: opacity 0.2s ease, scale 0.35s cubic-bezier(0.34, 1.5, 0.64, 1); transition-delay: var(--dd); }
+.cd14-jam-dots b { width: 5.6em; height: 5.6em; border-radius: 50%; border: 0.9em solid #fff; }
+.cd14-jam:is([data-beat='vote'], [data-beat='cut'], [data-beat='keep']) .cd14-jam-dots { opacity: 1; scale: 1; }
+.cd14-jam:is([data-beat='cut'], [data-beat='keep']) .cd14-jam-note:not(.is-kept) .cd14-jam-dots { opacity: 0.3; }
+
+/* the launch card and the wires to it */
+.cd14-jam-wires { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cd14-jam-wires path { fill: none; stroke: #14ae5c; stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-dasharray: 1 2; stroke-dashoffset: 1; transition: stroke-dashoffset 0.15s; }
+.cd14-jam[data-beat='keep'] .cd14-jam-wires path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.7s cubic-bezier(0.2, 0, 0, 1); }
+.cd14-jam-card { position: absolute; z-index: 4; box-sizing: border-box; padding: calc(12 * var(--b)) calc(14 * var(--b)); border-radius: calc(7 * var(--b));
+  background: #14ae5c; color: #fff; opacity: 0; scale: 0.6; transition: opacity 0.3s ease, scale 0.6s cubic-bezier(0.2, 0, 0, 1); }
+.cd14-jam[data-beat='keep'] .cd14-jam-card { opacity: 1; scale: 1; transition-delay: 0.2s; }
+.cd14-jam-card p { font-size: calc(9 * var(--b)); color: rgb(255 255 255 / 0.8); margin-bottom: calc(8 * var(--b)); }
+.cd14-jam-card ol { list-style: none; display: grid; gap: calc(6 * var(--b)); }
+.cd14-jam-card li { display: flex; align-items: center; gap: calc(6 * var(--b)); font-size: calc(11.5 * var(--b)); font-weight: 500; white-space: nowrap;
+  opacity: 0; translate: calc(-6 * var(--b)) 0; transition: opacity 0.35s ease, translate 0.5s cubic-bezier(0.05, 0.7, 0.1, 1); }
+.cd14-jam[data-beat='keep'] .cd14-jam-card li { opacity: 1; translate: 0 0; }
+.cd14-jam-card li b { flex: none; width: calc(14 * var(--b)); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: rgb(255 255 255 / 0.22); font-size: calc(8 * var(--b)); font-weight: 500; }
+
+/* the people: cursors with their names, moved by Cd14Jam (transform; its time set each move) */
+.cd14-jam-cursor { position: absolute; left: 0; top: 0; z-index: 6; display: flex; align-items: flex-start; pointer-events: none;
+  transition-property: transform; transition-timing-function: cubic-bezier(0.2, 0, 0, 1); will-change: transform; }
+.cd14-jam-cursor svg { width: calc(16 * var(--b)); height: calc(16 * var(--b)); fill: var(--c); stroke: #fff; stroke-width: 1.2; }
+.cd14-jam-cursor span { margin: calc(12 * var(--b)) 0 0 calc(-2 * var(--b)); padding: calc(2 * var(--b)) calc(6 * var(--b)); border-radius: calc(5 * var(--b));
+  background: var(--c); color: #fff; font-size: calc(8.5 * var(--b)); white-space: nowrap; }
+.cd14-jam-chat { position: absolute; left: calc(14 * var(--b)); top: calc(28 * var(--b)); padding: calc(4 * var(--b)) calc(8 * var(--b)); border-radius: 0 calc(9 * var(--b)) calc(9 * var(--b));
+  background: var(--c); color: #fff; font-size: calc(9 * var(--b)); white-space: nowrap; quotes: none; opacity: 0; scale: 0.8; transform-origin: top left;
+  transition: opacity 0.2s ease, scale 0.3s cubic-bezier(0.34, 1.4, 0.64, 1); }
+.cd14-jam-chat[data-on] { opacity: 1; scale: 1; }
+
+/* the toolbar at the foot */
+.cd14-jam-tools { position: absolute; left: 50%; bottom: calc(1.2 * var(--k)); translate: -50% 0; display: flex; align-items: center; gap: calc(0.35 * var(--k));
+  padding: calc(0.4 * var(--k)) calc(0.6 * var(--k)); border-radius: calc(1 * var(--k)); background: #fff; border: 1px solid #e3e3e3; }
+.cd14-jam-tools svg { width: calc(1.9 * var(--k)); height: calc(1.9 * var(--k)); padding: calc(0.4 * var(--k)); border-radius: calc(0.45 * var(--k)); fill: none; stroke: #2c2c2c; stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; box-sizing: border-box; }
+.cd14-jam-tools svg.is-on { background: #e5f4ff; stroke: #0d99ff; }
+.cd14-jam-papers { display: flex; gap: calc(0.2 * var(--k)); margin-left: calc(0.3 * var(--k)); }
+.cd14-jam-papers i { width: calc(1 * var(--k)); height: calc(1 * var(--k)); border-radius: calc(0.18 * var(--k)); }
+
+/* the loop's start: everything cleared at once, no transitions */
+.cd14-jam[data-snap] *, .cd14-jam[data-snap] *::before, .cd14-jam[data-snap] *::after { transition: none !important; }
+
+/* (2026-12-22) the paper drawn on one canvas (Cd14Jam paint), the board's whole box */
+.cd14-jam-paper { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cd14-jam-title, .cd14-jam-count, .cd14-jam-card, .cd14-jam-cursor { z-index: 5; }

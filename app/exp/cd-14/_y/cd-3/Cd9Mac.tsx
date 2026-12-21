@@ -80,8 +80,12 @@ const NOTES: Note[] = [
    cleared, the board framed as ever, the launch card without the last line). What each arrow points at, as NOTES:
    the clock; the message's side; the video's views; the wire joining the two, over the cards; the launch's film */
 const BESIDE: Pick<Note, 'screen' | 'board'>[] = [
-  { screen: [2150, 40] }, { screen: [1694, 150] }, { screen: [720, 1086] }, { board: [2420, 508] }, { board: [4232, 600] },
+  // (/exp/cd-14, 2026-12-21, the user: the Slack note no circle, its arrow on to the notification: to the thumbnail's right edge; it was [1694, 150], circled)
+  // (/exp/cd-14, 2026-12-21, the user: the 2am circle not on the clock) on "2:14 AM" (it was [2150, 40], over "Sat 12 Dec"), and smaller, the time's size: RING_SIZE
+  { screen: [2306, 34] }, { screen: [1662, 150] }, { screen: [720, 1086] }, { board: [2420, 508] }, { board: [4232, 600] },
 ];
+// each beside note's circle, as a share of the usual size (the clock's is only round the time)
+const RING_SIZE = [0.6, 1, 1, 1, 1];
 const FITS: [number, number, number][] = [[0, 380, 1440], [8.7, 560, 1440], [13.7, 130, 1166], [21.8, 430, 1440], [26.4, 185, 1415]];
 
 const at = (x: number, y: number, w: number, h: number) => ({ '--x': x, '--y': y, '--w': w, '--h': h }) as CSSProperties;
@@ -133,7 +137,7 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
     const arrows = notes.map((_, k) => [...el.querySelectorAll<SVGPathElement>(`.cd9-m-arrows > path[data-k='${k}']`)]);
     let drawn = '';
     const sides = [...el.querySelectorAll<HTMLElement>('.cd9-m-side')].map((node) => ({ node, from: Number(node.dataset.t), to: Number(node.dataset.u) }));
-    const sideArrows = [...el.querySelectorAll<SVGPathElement>('.cd9-m-side-arrows > path.is-arrow')], sideRings = [...el.querySelectorAll<SVGPathElement>('.cd9-m-side-arrows > path.is-ring')], sideSvg = el.querySelector<SVGSVGElement>('.cd9-m-side-arrows');
+    const sideArrows = [...el.querySelectorAll<SVGPathElement>('.cd9-m-side-arrows > path.is-arrow')], sideRings = [...el.querySelectorAll<SVGPathElement>('.cd9-m-side-arrows > path.is-ring')], sideHeads = [...el.querySelectorAll<SVGPathElement>('.cd9-m-side-arrows > path.is-head')], sideSvg = el.querySelector<SVGSVGElement>('.cd9-m-side-arrows');
     let sided = '';
     /* (/exp/cd-13, 2026-12-19, the user: the section lagged and the laptop sat stuck) the layout is read once per note
        and again only on a resize or late fonts, no longer every tick: each tick wrote styles and then read the page's
@@ -220,11 +224,11 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
            about circled by hand in red (a loop a little open, its end past its start), and the arrow short: from the
            words' left toward the loop, a hand's gentle bow, at most a fifth of the screen long, stopping short of it */
         // (/exp/cd-14, 2026-12-21, the user: the circle highlighted more) a little bigger
-        const rr = Math.max(16, g.sw * 0.04), rx = rr * 1.35, ry = rr;
+        const rr = Math.max(16, g.sw * 0.04 * RING_SIZE[j]), rx = rr * 1.35, ry = rr;
         /* (/exp/cd-14, 2026-12-21, the user: an arrow on every note; the last two, the lineup idea and the launch, no circle,
            just an arrow to the laptop) those two point into the laptop, level with their words */
-        const frame = j >= 3, rg = sideRings[j];
-        if (rg && rg.hasAttribute('data-none') !== frame) rg.toggleAttribute('data-none', frame);
+        const frame = j >= 3, bare = frame || j === 1, rg = sideRings[j];
+        if (rg && rg.hasAttribute('data-none') !== bare) rg.toggleAttribute('data-none', bare);
         const ring = `M${(ex + rx * 0.95).toFixed(1)} ${(ey - ry * 0.35).toFixed(1)}C${(ex + rx * 0.9).toFixed(1)} ${(ey - ry * 1.15).toFixed(1)} ${(ex - rx * 1.05).toFixed(1)} ${(ey - ry * 1.1).toFixed(1)} ${(ex - rx).toFixed(1)} ${(ey + ry * 0.05).toFixed(1)}C${(ex - rx * 0.95).toFixed(1)} ${(ey + ry * 1.1).toFixed(1)} ${(ex + rx * 1.1).toFixed(1)} ${(ey + ry * 1.05).toFixed(1)} ${(ex + rx * 1.02).toFixed(1)} ${(ey - ry * 0.1).toFixed(1)}C${(ex + rx * 0.98).toFixed(1)} ${(ey - ry * 0.55).toFixed(1)} ${(ex + rx * 0.6).toFixed(1)} ${(ey - ry * 0.95).toFixed(1)} ${(ex + rx * 0.2).toFixed(1)} ${(ey - ry * 1.12).toFixed(1)}`;
         sideRings[j]?.setAttribute('d', ring);
         const sx = g.nl[j] - 12, sy = top + Math.min(nh / 2, 16);
@@ -234,13 +238,25 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
         const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
         /* (/exp/cd-14, 2026-12-21, the user: the arrows all the way to their circle; and where the circle is in the screen's
            right part, near the words, the circle alone, no arrow) to the loop's edge, less a small gap */
-        const edge = frame ? 4 : 1 / Math.sqrt((ux / rx) ** 2 + (uy / ry) ** 2) + 6, reach = Math.max(24, len - edge);
+        const edge = bare ? 4 : 1 / Math.sqrt((ux / rx) ** 2 + (uy / ry) ** 2) + 6, reach = Math.max(24, len - edge);
         dx = ux * reach; dy = uy * reach;
         const fx = sx + dx, fy = sy + dy, bow = 0.14 * Math.sign(dy || 1);
         const d = `M${sx.toFixed(1)} ${sy.toFixed(1)}C${(sx + dx * 0.35 - dy * bow).toFixed(1)} ${(sy + dy * 0.35 + dx * bow).toFixed(1)} ${(sx + dx * 0.75 - dy * bow * 0.6).toFixed(1)} ${(sy + dy * 0.75 + dx * bow * 0.6).toFixed(1)} ${fx.toFixed(1)} ${fy.toFixed(1)}`;
         const vb = `0 0 ${W} ${H}`;
         if (sideSvg.getAttribute('viewBox') !== vb) sideSvg.setAttribute('viewBox', vb);
-        if (d !== sided) { sided = d; sideArrows[j]?.setAttribute('d', d); }
+        if (d !== sided) {
+          sided = d; sideArrows[j]?.setAttribute('d', d);
+          /* (/exp/cd-14, 2026-12-22, the user: the arrow's draw not smooth, sometimes very fast and snappy) every line had
+             0.45s whatever its length, so a long one flew; now the time grows with its length (about 650px a second of
+             the laptop's own px, 0.55s to 1.1s), and its head waits for it: --dur on both */
+          const dur = `${Math.min(1.1, Math.max(0.55, 0.35 + reach / 650)).toFixed(2)}s`;
+          sideArrows[j]?.style.setProperty('--dur', dur); sideHeads[j]?.style.setProperty('--dur', dur);
+          // the head: two short strokes back from the tip, along the line's last direction (from its last control point)
+          const lx = fx - (sx + dx * 0.75 - dy * bow * 0.6), ly = fy - (sy + dy * 0.75 + dx * bow * 0.6), ll = Math.hypot(lx, ly) || 1;
+          const hx = lx / ll, hy = ly / ll, a = 10, c = Math.cos(0.5), sn = Math.sin(0.5);
+          const p1 = [fx - a * (hx * c - hy * sn), fy - a * (hy * c + hx * sn)], p2 = [fx - a * (hx * c + hy * sn), fy - a * (hy * c - hx * sn)];
+          sideHeads[j]?.setAttribute('d', `M${p1[0].toFixed(1)} ${p1[1].toFixed(1)}L${fx.toFixed(1)} ${fy.toFixed(1)}L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`);
+        }
       }
       const [, px, py] = POINTER.findLast(([s]) => t >= warp(s))!;
       pointer.style.setProperty('--x', String(px)); pointer.style.setProperty('--y', String(py));
@@ -396,8 +412,9 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
       {lines && (
         <>
           <svg className="cd9-m-side-arrows" aria-hidden="true">
-            <defs><marker id="cd9-m-side-head" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6" markerHeight="6" markerUnits="strokeWidth" orient="auto"><path d="M2 1.5L10 6L2.4 10.6" /></marker></defs>
-            {lines.map(([from, to]) => <path key={from} className="is-arrow" data-t={from} data-u={to} pathLength={1} markerEnd="url(#cd9-m-side-head)" />)}
+            {/* (/exp/cd-14, 2026-12-22, the user: first the arrow's line drawn, then its head) the head its own stroke, drawn after the line, no longer a marker */}
+            {lines.map(([from, to]) => <path key={from} className="is-arrow" data-t={from} data-u={to} pathLength={1} />)}
+            {lines.map(([from, to]) => <path key={`h${from}`} className="is-head" data-t={from} data-u={to} pathLength={1} />)}
             {lines.map(([from, to]) => <path key={`r${from}`} className="is-ring" data-t={from} data-u={to} pathLength={1} />)}
           </svg>
           {lines.map(([from, to, text]) => <p key={from} className="cd9-m-side" data-t={from} data-u={to} aria-hidden="true">{text}</p>)}

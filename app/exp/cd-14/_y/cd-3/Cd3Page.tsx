@@ -20,6 +20,7 @@ import Cd10Stack, { EditCut, OnSet, Room, Table, Wall, type YearPoint } from './
 import { Aside, Mark, Ring } from './Cd10Notes';
 import Cd9Rejects from './Cd9Rejects';
 import Cd12Ideas from './Cd12Ideas';
+import Cd14Jam from './Cd14Jam';
 import Cd12Ads from './Cd12Ads';
 import Cd12Calm from './Cd12Calm';
 import Cd12Credits from './Cd12Credits';
@@ -372,7 +373,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
           /* (2026-12-18, the client: "stick to what I have written in the Notion, don't add or change anything") each
              card's words are its Notion bullet as written; no handwritten notes. (/exp/cd-13, 2026-12-19, the user: no
              longer split between the line over the card and the words beneath it: all of it over the card, in two lines as needed) */
-          { say: <Line n={0} text="You’re *rejecting 400+* product and design features, visuals, storyboard ideas, hooks before arriving at the 3-4 that the whole launch gets built around" />, node: <Cd12Ideas />, hold: 0.55 },
+          { say: <Line n={0} text="You’re *rejecting 400+* product and design features, visuals, storyboard ideas, hooks before arriving at the 3-4 that the whole launch gets built around" />, node: new URLSearchParams(location.search).get('ideas') === 'board' ? <Cd12Ideas /> : <Cd14Jam /> /* (/exp/cd-14, 2026-12-22, the user) the FigJam session (Cd14Jam) by default, the old board at ?ideas=board; Cd3Page mounts on the client only (Cd5Page), so location is there */, hold: 0.55 },
           { say: <Line n={1} text="*Ideas in the room* range from “let’s get {Charlie Puth} to make a beat live with the product” to “what if we got {Messi} to explain multi-agent AI using a passing move?”" />, node: <Wall /> },
           { say: <Line n={2} text="You’re on call with the founder telling them the demo link needs to be in the first tweet. *Second tweet performs 400% worse*." />, node: call },
           { say: <Line n={3} text="You find inspiration in *unexpected* places." />, node: <Room>{laptop}</Room>, hold: 0.7 },

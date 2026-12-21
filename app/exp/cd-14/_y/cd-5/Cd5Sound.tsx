@@ -41,7 +41,10 @@ const BACKTRACK = '/assets/cd12/backtrack-loop.wav', BACKTRACK_LEVEL = 0.1, UNDE
 const BLIPS = 8, SLOT = 0.4; // tv-blips.wav
 const GALLERY_SOUND = false; // (/exp/cd-13, 2026-12-21) the gallery clips' own audio, off and unloaded (toGallery)
 // (/exp/cd-14) the WAVs heard by default, played from their M4A twins (made by ffmpeg -c:a aac, 128k mono, 160k stereo)
-const M4A = new Set(['/assets/cd5/rc/start.wav', '/assets/cd5/tv-blips.wav', '/assets/cd5/rc/bed-blue-smooth.wav', '/assets/cd5/rc/glitch-choppy.wav', '/assets/cd5/rc/glitch-tracking.wav', '/assets/cd12/backtrack-loop.wav']);
+/* (2026-12-22, the user: a strange constant hiss or glitch all over) the two loops back to WAV: as AAC, decoded in Chrome,
+   the backtrack came out at 30dB SNR (its coding noise a faint swish under it the whole page long) and its loop's seam
+   jumped twice as far (a click every 7.2s); the bed at 15dB. The one-shots stay AAC */
+const M4A = new Set(['/assets/cd5/rc/start.wav', '/assets/cd5/tv-blips.wav', '/assets/cd5/rc/glitch-choppy.wav', '/assets/cd5/rc/glitch-tracking.wav']);
 // each blip's silence before it starts, s: skipped, so a blip sounds the moment it is played
 const LEAD = [0.054, 0.009, 0.009, 0.009, 0.009, 0.009, 0.004, 0.009];
 const SECTIONS = '.cd3 section'; // cd-3's sections

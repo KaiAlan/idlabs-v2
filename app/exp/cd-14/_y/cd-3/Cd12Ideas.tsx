@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react';
 import './cd12-ideas.css';
+import { lineInk, startNotes, type Note } from './cd14-notes';
 
 /* /exp/cd-12 (2026-12-15, the user: the cutting mat's pieces looked bad): the first card, "You're rejecting
    400+ ideas". Then (the user's layout and a moodboard for reference): black, a Figma screen in the middle,
@@ -67,13 +68,25 @@ const TOOLS = [
   'M3 3h10v7H7l-3 3v-3H3z',
 ];
 
+/* /exp/cd-14 (2026-12-22): the cut notes and their crosses, for the canvas (cd14-notes.ts); the same places and timings
+   the elements had: --d the note's delay, --g its cover's, and its cross's when it has one */
+const NOTES: Note[] = SECS.flatMap((s, k) => Array.from({ length: s.cols * s.rows }, (_, i) => {
+  if (s.keep?.[0] === i) return null;
+  const [x, y] = noteAt(s, i);
+  return { x, y, c: s.c, ink: lineInk(s.c), l: (i * 7 + k) % 3, d: 150 + k * 70 + i * 12,
+    g: Math.round((1 - Math.hypot(x + 10 - MID[0], y + 10 - MID[1]) / FAR) * 900),
+    cross: crossed(k, i) ? Math.round((1 - Math.hypot(x + 10 - MID[0], y + 10 - MID[1]) / FAR) * 900 + 120 + ((i * 37) % 9) * 15) : null };
+})).filter((n): n is Note => n !== null);
+
 export default function Cd12Ideas() {
   const root = useRef<HTMLDivElement>(null);
   const count = useRef<HTMLSpanElement>(null);
+  const paper = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const el = root.current, num = count.current;
-    if (!el || !num) return;
+    const el = root.current, num = count.current, cv = paper.current;
+    if (!el || !num || !cv) return;
+    const notes = startNotes(cv, NOTES);
     el.closest('.cd10-card')?.classList.add('is-ideas'); // (/exp/cd-14, cd12-ideas.css: in place of .cd10-card:has(> .cd12-i))
     // the counter, run from where it stands to n
     let n = 0, raf = 0;
@@ -88,13 +101,14 @@ export default function Cd12Ideas() {
       raf = requestAnimationFrame(tick);
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el.dataset.still = ''; el.dataset.in = el.dataset.cut = el.dataset.keep = ''; n = KEPT; num.textContent = String(KEPT); return;
+      el.dataset.still = ''; el.dataset.in = el.dataset.cut = el.dataset.keep = ''; n = KEPT; num.textContent = String(KEPT); notes.set(true, true, true); return () => notes.stop();
     }
     // the beats in order, each no sooner than its spacing after the one before; back out, all undone
     let stage = 0, at = 0, timer = 0, want = 0;
     const to = (k: number) => {
       stage = k; at = performance.now();
       el.toggleAttribute('data-in', k >= 1); el.toggleAttribute('data-cut', k >= 2); el.toggleAttribute('data-keep', k >= 3);
+      notes.set(k >= 1, k >= 2);
       if (k === 1) run(TOTAL, FILL_MS); else if (k === 2) run(KEPT, CUT_MS); else if (k === 0) run(0, 300);
     };
     const step = () => {
@@ -124,7 +138,7 @@ export default function Cd12Ideas() {
     mo?.observe(deck!, { subtree: true, attributes: true, attributeFilter: ['data-now'] });
     const move = (e: Event) => { const { c } = (e as CustomEvent<{ c: number }>).detail; const w = c > SHOW ? 0 : c > CUT ? 1 : 3; if (w !== want) { want = w; step(); } };
     el.addEventListener('cd9-strip', move);
-    return () => { io.disconnect(); mo?.disconnect(); el.removeAttribute('data-asleep'); el.removeEventListener('cd9-strip', move); clearTimeout(timer); cancelAnimationFrame(raf); };
+    return () => { io.disconnect(); mo?.disconnect(); el.removeAttribute('data-asleep'); el.removeEventListener('cd9-strip', move); clearTimeout(timer); cancelAnimationFrame(raf); notes.stop(); };
   }, []);
 
   return (
@@ -169,12 +183,15 @@ export default function Cd12Ideas() {
               <p><span>{s.t}</span></p>
             </div>
           ))}
-          {SECS.flatMap((s, k) => Array.from({ length: s.cols * s.rows }, (_, i) => {
-            const [x, y] = noteAt(s, i), kept = s.keep?.[0] === i;
+          {/* (/exp/cd-14) the cut notes, their covers and crosses on one canvas (cd14-notes.ts); the four kept ones elements, over it */}
+          <canvas ref={paper} className="cd12-i-paper" aria-hidden="true" />
+          {SECS.map((s, k) => {
+            if (!s.keep) return null;
+            const i = s.keep[0], [x, y] = noteAt(s, i);
             const g = (1 - Math.hypot(x + 10 - MID[0], y + 10 - MID[1]) / FAR) * 900;
-            return <i key={`${k}-${i}`} className={`cd12-i-st${kept ? ' is-kept' : ''}`} data-l={(i * 7 + k) % 3}
+            return <i key={`${k}-${i}`} className="cd12-i-st is-kept" data-l={(i * 7 + k) % 3}
               style={{ '--x': x, '--y': y, '--c': s.c, '--d': `${(150 + k * 70 + i * 12).toFixed(0)}ms`, '--g': `${g.toFixed(0)}ms` } as CSSProperties} />;
-          }))}
+          })}
 
           {/* the question in the middle, opening into the card the launch is built around */}
           <p className="cd12-i-ask">What is this launch about?</p>
@@ -190,11 +207,6 @@ export default function Cd12Ideas() {
               <path key={k} className="is-strike" style={{ '--g': `${((1 - Math.hypot(s.x - MID[0], s.y - MID[1]) / FAR) * 900 + 150).toFixed(0)}ms` } as CSSProperties}
                 d={`M${s.x + 5} ${s.y + 12.5}c${s.t.length * 2.2} -1.6 ${s.t.length * 4} -0.6 ${s.t.length * 5.2 + 6} 0.4`} pathLength={1} />
             ))}
-            {SECS.flatMap((s, k) => Array.from({ length: s.cols * s.rows }, (_, i) => {
-              if (s.keep?.[0] === i || !crossed(k, i)) return null;
-              const [x, y] = noteAt(s, i), g = (1 - Math.hypot(x + 10 - MID[0], y + 10 - MID[1]) / FAR) * 900 + 120 + ((i * 37) % 9) * 15;
-              return <path key={`${k}-${i}`} className="is-cross" style={{ '--g': `${g.toFixed(0)}ms` } as CSSProperties} d={`M${x + 3} ${y + 4}L${x + 17} ${y + 16}M${x + 16} ${y + 3}L${x + 4} ${y + 17}`} pathLength={1} />;
-            }))}
             {SECS.map((s) => {
               if (!s.keep) return null;
               const [x, y] = noteAt(s, s.keep[0]), [px, py] = PLUG[s.keep[1]], right = px > MID[0];

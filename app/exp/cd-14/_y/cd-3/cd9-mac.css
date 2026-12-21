@@ -198,7 +198,11 @@
 .cd9-m[data-beside] .cd9-m-side-arrows { stroke-width: 1.8; }
 .cd9-m-side-arrows > path.is-ring { stroke-width: 1.6; }
 .cd9-m-side-arrows > path.is-ring[data-on] { transition: stroke-dashoffset 0.55s cubic-bezier(0.5, 0, 0.3, 1) 0.3s, opacity 0s 0.3s; }
-.cd9-m-side-arrows > path.is-arrow[data-on] { transition: stroke-dashoffset 0.45s cubic-bezier(0.3, 0, 0.2, 1) 0.8s, opacity 0s 0.8s; }
+/* (/exp/cd-14, 2026-12-22, the user: not smooth, sometimes snappy) its time from its length (--dur, set by Cd9Mac), a hand's even ease in and out; it was 0.45s cubic-bezier(0.3, 0, 0.2, 1) */
+.cd9-m-side-arrows > path.is-arrow[data-on] { transition: stroke-dashoffset var(--dur, 0.7s) cubic-bezier(0.45, 0.05, 0.35, 1) 0.8s, opacity 0s 0.8s; }
+/* (/exp/cd-14, 2026-12-22, the user: the line first, then the head) the head drawn once the line is (0.8s + 0.45s) */
+.cd9-m-side-arrows > path.is-head { stroke-linejoin: round; }
+.cd9-m-side-arrows > path.is-head[data-on] { transition: stroke-dashoffset 0.22s cubic-bezier(0.3, 0, 0.3, 1) calc(0.85s + var(--dur, 0.7s)), opacity 0s calc(0.85s + var(--dur, 0.7s)); }
 
 /* /exp/cd-14 (2026-12-21, the user): the arrow only where its circle is away from the words (Cd9Mac: none for a circle in the
    screen's right part); the circle stronger: thicker, a brighter red (no glow, the user) */

@@ -297,8 +297,12 @@ html[data-cd10-dark] .cd10[data-jolt='r'] :is(.cd10-say, .cd10-under) { margin-l
 @property --soft { syntax: '<color>'; inherits: true; initial-value: #9b9b9b; }
 @property --label { syntax: '<color>'; inherits: true; initial-value: #8a8a8a; }
 @property --cd-fill { syntax: '<color>'; inherits: true; initial-value: #f4f4f4; }
-html[data-cd12-fade] .cd.cd3 { transition: --ink 0.9s ease, --soft 0.9s ease, --label 0.9s ease, --cd-fill 0.9s ease, background-color 0.9s ease; }
-html[data-cd12-fade], html[data-cd12-fade] .tv-pic-in { transition: background-color 0.9s ease; }
+/* /exp/cd-14 (2026-12-22, the user: the switch to dark lags): not the colour variables eased on the page (inherited, so
+   all its ~1,400 shown elements were styled again and repainted every frame of the 0.9s, at 4 to 8 frames a second), but
+   the variables changed at once and only what shows at that moment eased: the page's ground, Scene 2's frame and its
+   time, the deck's lines (their words and marks take their colour from them) */
+html[data-cd12-fade], html[data-cd12-fade] :is(.cd.cd3, .tv-pic-in, .cd-frame) { transition: background-color 0.9s ease, color 0.9s ease; }
+html[data-cd12-fade] :is(.cd3-ph, .cd3-ph *, .cd10-say) { transition: color 0.9s ease; }
 
 /* (2026-12-17, the user) the creative director's candid shots behind each card, peeking out left and right on hover */
 .cd12-peek { position: absolute; left: 50%; top: var(--mid); width: var(--cw); height: var(--ch); transform: translate(-50%, -50%); visibility: hidden; pointer-events: none; }

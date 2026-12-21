@@ -142,12 +142,11 @@ type CandWay = 'flip' | 'slide';
 // cards in order, then the launch. (2026-12-19, the user: each cropped to its man, him in the middle) the crop: the
 // middle of what is shown, across and down, and how much of the photo's width it shows (the photos are 3:4, the board
 // 16:9, so a band ~0.42 of its height at the full width)
-const CANDID: [string, number, number, number][] = [
-  ['cd-00', 0.44, 0.39, 0.8], ['cd-05', 0.43, 0.33, 0.8], ['cd-08', 0.38, 0.4, 0.8], ['cd-06', 0.66, 0.47, 0.62],
-  ['cd-01', 0.35, 0.43, 0.75], ['cd-19', 0.68, 0.4, 0.66], ['cd-11', 0.45, 0.52, 1], ['cd-18', 0.6, 0.49, 0.8],
-  ['cd-13', 0.42, 0.49, 0.7], ['cd-16', 0.52, 0.34, 0.85], ['cd-15', 0.4, 0.42, 0.9], ['cd-09', 0.42, 0.52, 0.9],
-];
-const PHOTO = 3 / 4, BOARD = 16 / 9;
+/* (/exp/cd-14, 2026-12-21, the user) the twelve shots as the user cropped them, 16:9 already (public/assets/cd12/candid/shot-NN),
+   whole, no crop; numbered as they read on the board, left to right a row at a time: by each board's place on the board
+   (measured: board 0 top left, 5 and 9 the rest of the top row, …). (cd-13's 3:4 photos and their crops: cd-00…, PHOTO 3 / 4) */
+const CANDID: [string, number, number, number][] = [1, 4, 5, 7, 8, 2, 6, 9, 10, 3, 11, 12].map((k) => [`shot-${String(k).padStart(2, '0')}`, 0.5, 0.5, 1]);
+const PHOTO = 16 / 9, BOARD = 16 / 9;
 // the photo placed in its board for the crop: its width, left and top as shares of the board's
 const crop = ([, cx, cy, w]: [string, number, number, number]) => {
   const h = (w * PHOTO) / BOARD; // the share of the photo's height shown
