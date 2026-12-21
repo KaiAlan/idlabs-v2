@@ -148,3 +148,10 @@
   .cd12-i-dots b { width: 5px; }
   .cd12-i-share { padding: 1px 5px; }
 }
+
+/* /exp/cd-13 (2026-12-21, the user: the board doesn't play, sticks often): ~500 notes, ~200 pencil crosses and 18 sections
+   change at once in each beat, inside a moving card, under the set's full-screen bend. The board kept apart from the page
+   (contain: its changes repaint it alone) and on its own layer while it plays, so the card and the page aren't redrawn
+   with it every frame */
+.cd12-i-board { contain: layout paint style; }
+.cd10-card[data-now] .cd12-i-board { will-change: transform; }

@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { startStatic } from './cd9-static';
-import OptionTabs, { useOption } from '../../../../../components/flow/OptionTabs';
+import { useOption } from '../../../../../components/flow/OptionTabs';
 /* (2026-12-18, the user: the two years' words as lines on the curve, coming one by one with the scroll, in place of
    the launches: the founders' faces with the second, the products' logos with the third) a line on the curve; the
    last, at the turn. m: its height on the curve (a log scale, as the launches' views were) */
@@ -137,7 +137,6 @@ const REST = 0.45, SMALL = 3.4, STAY2 = 0.35;
    perspective, in boards' widths (more: flatter) */
 const CAND = 1, CAND_AT = 0.06, FLIP_MS = 420, FLIP_SPREAD = 360, SLIDE_MS = 850, DEPTH = 4;
 type CandWay = 'flip' | 'slide';
-const CAND_WAYS: [CandWay, string][] = [['flip', 'Flip'], ['slide', 'Slide']];
 // each board's shot, by the board's index (STEPS): the meeting, the 'aha' card, the shot plan, then the deck's eight
 // cards in order, then the launch. (2026-12-19, the user: each cropped to its man, him in the middle) the crop: the
 // middle of what is shown, across and down, and how much of the photo's width it shows (the photos are 3:4, the board
@@ -201,7 +200,9 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
   // the candid shots: apart, wholly beside the card (the default, 2026-12-17, the user), or tucked behind its edge (?peek=…, the tabs at the bottom)
   const [peek, pickPeek] = useOption<Peek>('peek', PEEK_WAYS, 'sideall');
   // (2026-12-18, the user) the 2am laptop's notes: on its screen, or beside it (Cd9Mac)
-  const [notes, pickNotes] = useOption<NotesWay>('notes', NOTES_WAYS, 'screen'); // (/exp/cd-13, 2026-12-19, the user: on screen the default again, its notes placed as drawn; it was beside)
+  // (2026-12-21, the user: beside the one, the words out of the screen; the tabs gone)
+  const notes: NotesWay = 'beside'; void NOTES_WAYS;
+  // (before:) useOption<NotesWay>('notes', NOTES_WAYS, 'screen'); // (/exp/cd-13, 2026-12-19, the user: on screen the default again, its notes placed as drawn; it was beside)
   useEffect(() => { root.current?.toggleAttribute('data-notes-beside', notes === 'beside'); }, [notes]);
   useEffect(() => {
     root.current?.toggleAttribute('data-peek-apart', peek !== 'behind' && peek !== 'side' && peek !== 'sideall');
@@ -212,7 +213,8 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
     window.dispatchEvent(new Event('scroll'));
   }, [peek]);
   // (/exp/cd-13) the board's candid shots: turned over, or slid in (CAND)
-  const [cand, pickCand] = useOption<CandWay>('candid', CAND_WAYS, 'flip');
+  // (2026-12-21, the user: the flip the way, the slide and its tab gone)
+  const cand: CandWay = 'flip';
   const candWay = useRef<CandWay>(cand);
   useEffect(() => { candWay.current = cand; window.dispatchEvent(new Event('scroll')); }, [cand]);
   const hiss = useRef<HTMLCanvasElement>(null);
@@ -961,7 +963,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         <div className="cd10-years" aria-hidden={ending === 'ring' || undefined}>{years}</div>
         <canvas className="cd10-hiss" ref={hiss} aria-hidden="true" />
       </div>
-      <OptionTabs groups={[/* (/exp/cd-13: no shots, so no Shots tab) */ { label: 'Notes', options: NOTES_WAYS, value: notes, onChange: (x) => pickNotes(x as NotesWay) }, { label: 'Candid', options: CAND_WAYS, value: cand, onChange: (x) => pickCand(x as CandWay) }]} selector=".cd10" when={decked} label="Shot options" dark />
+      {/* (2026-12-21: no tabs left: the notes beside, the shots flipped) */}
     </section>
   );
 }
@@ -1024,6 +1026,18 @@ export function Ads() {
   );
 }
 
+/* (/exp/cd-13, 2026-12-21, the user: the 2am card back to its version before the night picture) our cut in Resolve, the
+   recording itself, three cues flagged on its timeline (as cd-12 before 2026-12-15, d1b3d55) */
+const CUES: [string, number][] = [['0:03', 0.41], ['0:08', 0.57], ['0:22', 0.91]]; // where across the card
+export function EditCut() {
+  return (
+    <div className="cd10-edit" role="img" aria-label="A launch film being cut, with three cues flagged: 0:03, 0:08 and 0:22">
+      {/* (the stretch on the timeline; the rest goes to the grade and the sound) */}
+      <Reel name="idlabs-edit-cut" from={9.6} to={12.2} />
+      {CUES.map(([t, x]) => <span key={t} className="cd10-cue" style={{ '--at': x } as CSSProperties}><b>{t}</b></span>)}
+    </div>
+  );
+}
 // the edit (/exp/cd-12, 2026-12-15, the user: their picture of the edit suite at night, our cut on its screen):
 // the picture with its screen cut out (public/assets/cd12/edit-room.webp: the hand, the shoulder, the lamp,
 // the note and the flower kept in front), and our clip in Resolve behind it, put into the screen's

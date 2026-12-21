@@ -39,6 +39,7 @@ const FILES = { on: '/assets/cd5/tv-on.mp3', blips: '/assets/cd5/tv-blips.wav', 
 const MUSIC_GAP = 4; // s of static alone between the track's plays
 const BACKTRACK = '/assets/cd12/backtrack-loop.wav', BACKTRACK_LEVEL = 0.1, UNDER_FILM = 1; // (2026-12-16, the user: the backtrack under the opening's film too, not lowered)
 const BLIPS = 8, SLOT = 0.4; // tv-blips.wav
+const GALLERY_SOUND = false; // (/exp/cd-13, 2026-12-21) the gallery clips' own audio, off and unloaded (toGallery)
 // each blip's silence before it starts, s: skipped, so a blip sounds the moment it is played
 const LEAD = [0.054, 0.009, 0.009, 0.009, 0.009, 0.009, 0.004, 0.009];
 const SECTIONS = '.cd3 section'; // cd-3's sections
@@ -64,7 +65,8 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
     master.connect(ctx.destination);
     /* the set's hiss (2026-12-17, the user): the loader's switching on, the bed and the whispers, off by default, on by
        its own button (HISS_KEY kept); the backtrack, the films, the applause and the shutter go on as they are */
-    let hissWant = localStorage.getItem(HISS_KEY) === 'on';
+    // (/exp/cd-13, 2026-12-21, the user: the old TV's static noise gone, its button hidden for now, cd5.css) never on, whatever was kept
+    let hissWant = false && localStorage.getItem(HISS_KEY) === 'on';
     setHissOn(hissWant);
     const tvg = ctx.createGain();
     tvg.gain.value = hissWant ? 1 : 0;
@@ -247,8 +249,17 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
         avg = avg ? avg + (rms - avg) * 0.02 : rms;
         return rms / (avg * 0.85); // the average sits a little over the usual, lifted by the crackles
       };
-      if (!musicing) { musicing = true; music(t + 1.2); if (here) toGallery(true); }
+      startMusic(t + 1.2);
     };
+    /* (/exp/cd-13, 2026-12-21, the user: the backtrack began before the film) held while the opening waits to be played
+       (html[data-cd12-wait], Cd12Open): in with the film, or as soon as the opening is scrolled away unplayed */
+    const startMusic = (at: number) => {
+      if (musicing || !alive) return;
+      if ('cd12Wait' in root.dataset) return;
+      musicing = true; music(Math.max(at, ctx.currentTime + 0.05)); if (here) toGallery(true);
+    };
+    const waitMo = new MutationObserver(() => { if (bedding && !('cd12Wait' in root.dataset)) startMusic(ctx.currentTime + 0.05); });
+    waitMo.observe(root, { attributes: true, attributeFilter: ['data-cd12-wait'] });
 
     /* the gallery's screen (Cd3Stage: .cd3-work[data-here] as its claim comes in): the channel changed,
        the page's music cut under the glitch; scrolled back up, changed back, the music in again */
@@ -325,6 +336,9 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
     };
 
     const toGallery = (into: boolean) => {
+      // (/exp/cd-13, 2026-12-21, the user: the gallery's sound removed, its clips' audio not even loaded) never: the
+      // page's music plays on through the gallery; nothing fetched, nothing crossfaded
+      if (!GALLERY_SOUND) return;
       if (!musicing || !alive || into === inGallery) return;
       inGallery = into;
       const t = ctx.currentTime + 0.02;
@@ -349,23 +363,40 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
     /* the glitch of the set switched off or on (Cd5Switch): the recorded glitch; the set's sound out
        under it, or back after it */
     const glitch = (ev: Event) => {
-      const { tv, ms, short, soft } = (ev as CustomEvent<{ tv: boolean; ms: number; short?: boolean; soft?: boolean }>).detail;
+      const { tv, ms, short, soft, chan } = (ev as CustomEvent<{ tv: boolean; ms: number; short?: boolean; soft?: boolean; chan?: boolean }>).detail;
       // the switch's click may be the page's first: the sound then starts with it (unlock)
-      if (ctx.state !== 'running') { if (want) ctx.resume().then(() => alive && play(tv, ms, short, soft)); return; }
-      play(tv, ms, short, soft);
+      if (ctx.state !== 'running') { if (want) ctx.resume().then(() => alive && play(tv, ms, short, soft, chan)); return; }
+      play(tv, ms, short, soft, chan);
     };
-    const play = (tv: boolean, ms: number, short = false, soft = false) => {
+    /* (/exp/cd-13, 2026-12-21, the user: the switch's sound too much; a channel change's: the sections' old blip, then the
+       'aha' glitch's last burst, then: the blip was better, only a little sharp) the blip (tv-blips.wav, the next of
+       the eight, as blip(LEVEL.blip) on 'cd3-move' before 2026-12-16), softened: its top rolled off (low-pass 2.8kHz,
+       gentle), its first 12ms eased in (the click's edge), a touch slower and lower (0.92x), ~2dB down */
+    const chanClick = () => {
+      if (!buf.blips || !live()) return;
+      const t = ctx.currentTime, n = next++ % BLIPS, rate = 0.92, len = (SLOT - LEAD[n]) / rate, lvl = LEVEL.blip * 0.8;
+      const s = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = buf.blips; s.playbackRate.value = rate;
+      lp.type = 'lowpass'; lp.frequency.value = 2800; lp.Q.value = 0.4;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lvl, t + 0.012);
+      g.gain.setValueAtTime(lvl, t + len - 0.04); g.gain.linearRampToValueAtTime(0, t + len);
+      s.connect(lp); lp.connect(g); g.connect(master);
+      s.start(t, n * SLOT + LEAD[n], SLOT - LEAD[n]); s.stop(t + len + 0.01);
+    };
+    const play = (tv: boolean, ms: number, short = false, soft = false, chan = false) => {
       const t = ctx.currentTime, len = ms / 1000;
-      if (!short) { // (a short one, /exp/cd-10's dark: over the set's sound, which goes on)
+      if (!short || (chan && !soft)) { // (the 'aha's, soft: the set's sound goes on under it) // (a short one, /exp/cd-10's dark: over the set's sound, which goes on)
       set.gain.cancelScheduledValues(t);
       set.gain.setValueAtTime(set.gain.value, t);
       if (tv) { set.gain.setValueAtTime(0, t + len * 0.75); set.gain.linearRampToValueAtTime(1, t + len + 0.8); }
       else set.gain.linearRampToValueAtTime(0, t + 0.12);
+      /* (/exp/cd-13, 2026-12-21, the user: the TV off turns off only the TV's sounds; the music and every other sound
+         stay) the music dips under the switch's glitch either way and comes back, never left out */
       mset.gain.cancelScheduledValues(t);
       mset.gain.setValueAtTime(mset.gain.value, t);
-      if (tv) { mset.gain.setValueAtTime(0, t + len * 0.75); mset.gain.linearRampToValueAtTime(1, t + len + 0.8); }
-      else mset.gain.linearRampToValueAtTime(0, t + 0.12);
+      mset.gain.linearRampToValueAtTime(0.25, t + 0.12); mset.gain.setValueAtTime(0.25, t + len * 0.75); mset.gain.linearRampToValueAtTime(1, t + len + 0.8);
       }
+      if (chan) { chanClick(); return; }
       // one sound: the recorded glitch alone (2026-12-04, the user: with the chopped static and the blips
       // it was three sounds, not one glitch)
       if (!buf.glitch || !live()) return;
@@ -527,7 +558,7 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       window.clearInterval(clipTimer);
       window.removeEventListener('cd3-move', sectionBlip);
       window.removeEventListener('cd11-watch', watch);
-      window.removeEventListener('cd5-switch', glitch);
+      window.removeEventListener('cd5-switch', glitch); waitMo.disconnect();
       window.removeEventListener('cd5-up-at', onUpAt);
       api.current = null;
       ctx.close();

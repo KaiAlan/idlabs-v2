@@ -251,3 +251,48 @@ html:has(.cd12-open[data-on]) .cd.cd3 .cd-mark { mix-blend-mode: normal; color: 
 .cd-js .cd12-open-ahaw-ink path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
 .cd-js .cd12-open[data-note] .cd12-open-ahaw-ink path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.5s cubic-bezier(0.5, 0, 0.2, 1) calc(1.05s + var(--i, 0) * 60ms), opacity 0s linear calc(1.05s + var(--i, 0) * 60ms); }
 .cd12-open[data-skip] .cd12-open-ahaw-ink path { transition: none !important; }
+
+/* (/exp/cd-13, 2026-12-21, the user) held on the film's first frame until clicked: "Click to play" in the middle, subtle,
+   once the set is on (html[data-tv-up]); the whole screen takes the click; Skip hidden till it plays */
+.cd12-open-play { display: none; }
+.cd.cd3 .cd12-open[data-mode='note'] .cd12-open-play {
+  display: grid; place-items: center; position: absolute; inset: 0; z-index: 5; padding: 0; border: 0; background: none;
+  cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.5s ease;
+}
+.cd.cd3 .cd12-open[data-mode='note'] .cd12-open-play span {
+  padding: 10px 18px; font: 400 12px/1 var(--sans); letter-spacing: 0.18em; text-transform: uppercase;
+  color: rgb(244 242 236 / 0.7); animation: cd12-play-breathe 2.4s ease-in-out infinite alternate; transition: color 0.2s ease;
+}
+.cd.cd3 .cd12-open[data-mode='note'] .cd12-open-play:is(:hover, :focus-visible) span { color: rgb(244 242 236 / 0.95); }
+html[data-tv-up] .cd.cd3 .cd12-open[data-mode='note'][data-wait] .cd12-open-play { opacity: 1; pointer-events: auto; transition-delay: 0.4s; }
+.cd.cd3 .cd12-open[data-mode='note'][data-wait] .cd12-open-skip { opacity: 0; pointer-events: none; }
+@keyframes cd12-play-breathe { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* (/exp/cd-13, 2026-12-21, the user: the zoom laggy, not smooth as the film) from the stop on (html[data-cd12-still], Cd12Open)
+   the set's bend alone (#tv-barrel-calm, the deck's), not its full form with the tear; and the colour inside the box its
+   own layer, so its clip, moved every frame, redraws only it, not the whole zooming frame under it */
+html[data-cd12-still]:not([data-tv-clean]) .tv-bulge { -webkit-backdrop-filter: url(#tv-barrel-calm); backdrop-filter: url(#tv-barrel-calm); }
+.cd12-open[data-mode='note'][data-zooming] .cd12-open-frame > .cd12-open-hue { will-change: transform; } /* (only while it moves, as the frame: else it stays drawn at its first size, blurred once zoomed) */
+
+/* /exp/cd-13 (2026-12-21, the user: the word "aha" should look like a hyperlink, so people know to click it; no arrow;
+   its warm yellow kept; then, of four ways, a plain link's underline): a straight underline in its yellow, in place of
+   the hand-drawn one, thicker and brighter under the pointer; the pointer's hand. It shows once the note is up */
+.cd.cd3 .cd12-open-aha-link { cursor: pointer; }
+.cd.cd3 .cd12-open-ahaw-ink { display: none; }
+.cd.cd3 .cd12-open-aha-link em {
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.16em;
+  text-decoration-color: rgb(255 230 194 / 0); transition: color 0.2s, text-decoration-color 0.4s ease, text-decoration-thickness 0.2s;
+}
+.cd.cd3 .cd12-open[data-note] .cd12-open-aha-link em { text-decoration-color: rgb(255 230 194 / 0.85); transition-delay: 0s, 1.05s, 0s; }
+.cd.cd3 .cd12-open[data-skip] .cd12-open-aha-link em { transition: none; }
+.cd.cd3 .cd12-open-aha-link:is(:hover, :focus-visible) em { color: #fff3e2; text-decoration-color: #fff3e2; text-decoration-thickness: 2.5px; transition-delay: 0s; }
+
+/* /exp/cd-13 (2026-12-21, the user): under the 'aha' note, a subtle line of description: small, the body face, dimmer,
+   coming up softly once the note's words are in (its height counted in the note's, so the pair sits over the arrow) */
+.cd.cd3 .cd12-open-note .cd13-open-sub {
+  margin: 0.25em 0 0; white-space: nowrap; font: 400 clamp(13px, 0.95vw, 15px)/1.45 var(--sans); letter-spacing: 0.005em; /* (the user: one line; then closer under the note: 0.7em to 0.25em) */
+  color: rgb(246 244 238 / 0.62); text-shadow: 0 1px 14px rgb(0 0 0 / 0.6);
+  opacity: 0; translate: 0 0.4em; transition: opacity 0.6s ease, translate 0.8s cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+.cd.cd3 .cd12-open[data-note] .cd12-open-note .cd13-open-sub { opacity: 1; translate: 0 0; transition-delay: 1.5s; }
+.cd.cd3 .cd12-open[data-skip] .cd12-open-note .cd13-open-sub { transition: none; }

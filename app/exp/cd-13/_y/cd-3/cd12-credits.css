@@ -11,7 +11,7 @@
 .cd12-cr-label, .cd12-cr-list dt, .cd12-cr-sub { font: 400 11px/1.6 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: #8d8c87; }
 .cd12-cr-note { margin: 44px auto 0; max-width: 34em; display: grid; gap: 1.1em; font: 400 clamp(17px, 1.45vw, 22px)/1.6 var(--cd-serif); letter-spacing: -0.005em; }
 .cd12-cr-note p:first-child { font-size: 1.25em; line-height: 1.35; }
-.cd12-cr-sign { margin-top: 56px !important; font: 400 clamp(24px, 2.2vw, 32px)/1.2 'Nothing You Could Do', cursive; }
+.cd12-cr-sign { margin-top: 56px !important; font: 400 clamp(22px, 2vw, 28px)/1.2 var(--cd-serif); } /* (2026-12-21, the user: the names in normal font, not handwritten) */
 .cd12-cr-sign + .cd12-cr-sub { margin-top: 10px; }
 
 /* the credits: the roles to the left of the middle, the names to its right */

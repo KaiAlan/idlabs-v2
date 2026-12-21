@@ -29,8 +29,10 @@ import './cd12-pull.css';
 type Pull = 'dome' | 'tape' | 'cd' | 'vinyl' | 'reel' | 'clapper'; // (2026-12-18, the user: the grip taken out)
 // (2026-12-18, the user: more ways, a CD case, an old camera's film reel)
 // (2026-12-19, the user) the film reel the primary: first, and the default
+// (2026-12-21, the user) the CD final: /exp/cd-13 has it alone; /exp/cd-12-end keeps every way by its tabs, CD first
 // (2026-12-19, the user: the clapperboard we made, as another way, working as the others)
-const PULLS: [Pull, string][] = [['reel', 'Film reel'], ['clapper', 'Clapper'], ['dome', 'Dome'], ['tape', 'Tape'], ['cd', 'CD'], ['vinyl', 'Vinyl']];
+const PULLS: [Pull, string][] = [['cd', 'CD'], ['reel', 'Film reel'], ['clapper', 'Clapper'], ['dome', 'Dome'], ['tape', 'Tape'], ['vinyl', 'Vinyl']];
+const FINAL: Pull = 'cd';
 // (then, the user: the CD without its case, turning slowly; a vinyl record too)
 // how much of each handle shows while it waits at the screen's foot
 // (2026-12-18, the user: not visible at all at the foot; more than half of it, its "Pull up" within)
@@ -438,11 +440,12 @@ function ReelStrip() {
   return <canvas className="cd12-reelstrip" ref={ref} aria-hidden="true" />;
 }
 
-export default function Cd12Pull({ href }: { href: string }) {
+export default function Cd12Pull({ href, options = false }: { href: string; options?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [flow, setFlow] = useState(false);
-  const [pull, pickPull] = useOption<Pull>('pull', PULLS, 'reel');
+  const [picked, pickPull] = useOption<Pull>('pull', PULLS, FINAL);
+  const pull = options ? picked : FINAL;
   const api = useRef<{ present: () => void; moved: () => boolean; measure: () => void } | null>(null);
   const when = useCallback(atEnd, []);
 
@@ -679,11 +682,11 @@ export default function Cd12Pull({ href }: { href: string }) {
         <span>click to join</span>
         <svg viewBox="0 0 60 40"><path d="M3 8C20 4 40 10 50 30" /><path d="M41 26 50 31 53 21" /></svg>
       </span>
-      <div className="cd12-pull-opts">
+      {options && <div className="cd12-pull-opts">
         <OptionTabs groups={[
           { label: 'Pull', options: PULLS, value: pull, onChange: (x) => pickPull(x as Pull) },
         ]} selector=".cd12-pull" when={when} label="End options" dark />
-      </div>
+      </div>}
     </div>
   );
 }

@@ -77,7 +77,7 @@ void main() {
   e /= 7.;
   vec3 silver = vec3(0.87, 0.92, 0.93); // (the user: some slight colour) a cool, faintly teal silver, as a real disc's
   // and a faint hue that wanders with the angle you see it at, as thin coatings do
-  silver *= 1. + 0.07 * cos(6.2832 * (dot(V, g) * 1.6 + r * 0.8 + vec3(0., 0.33, 0.67)));
+  silver *= 1. + 0.1 * cos(6.2832 * (dot(V, g) * 1.6 + r * 0.8 + vec3(0., 0.33, 0.67))); // (cd-13, 2026-12-21: 0.07 to 0.1: the colour now mostly here, a tint, not rings)
   // the data area a shade darker, uneven, the unevenness turning with it
   float grain = noise(vec2(ang * 18., r * 60.)) * 0.5 + noise(vec2(ang * 60., r * 9.)) * 0.5;
   float tone = mix(1., 0.86 + grain * 0.1, data);
@@ -95,14 +95,18 @@ void main() {
 
   vec3 S = L + V;
   float across = dot(S, T);
-  float cone = exp(-across * across / (2. * 0.085 * 0.085)); // a little wide: the light is not a point
+  /* (/exp/cd-13, 2026-12-21, the user: "not a rainbow", after how real ones look) a real disc under one light shows its
+     colours as a narrow streak, centre to rim through the highlight, the hue changing along it, the rest bare silver:
+     the cone narrowed (0.085 to 0.035), two orders not three (the third repeated the bands), softened toward white */
+  float cone = exp(-across * across / (2. * 0.035 * 0.035));
   float w = abs(dot(S, g)) * 1600.;        // nm
   vec3 rain = vec3(0.);
-  for (int m = 1; m <= 3; m++) {
+  for (int m = 1; m <= 2; m++) {
     float lam = w / float(m);
     rain += spectral(lam) * smoothstep(380., 430., lam) * (1. - smoothstep(660., 740., lam)) / float(m); // faded at the ends, no hard edge
   }
-  col += rain * cone * data * NL * fall * 3.2;
+  rain = mix(vec3(dot(rain, vec3(0.333))), rain, 0.75);
+  col += rain * cone * data * NL * fall * 2.4;
   // (the user: "slight colour distortion", after a photo of a disc fanned with colour, "not this much") a second, wide and
   // faint lobe: the colours spread in broad fans round the sharp ones
   float wide = exp(-across * across / (2. * 0.32 * 0.32));
@@ -111,7 +115,8 @@ void main() {
     float lam = w / float(m);
     rain2 += spectral(lam) * smoothstep(380., 450., lam) * (1. - smoothstep(640., 740., lam));
   }
-  col += rain2 * wide * data * (0.3 + NL * fall * 0.5) * 0.17;
+  // (cd-13, 2026-12-21, the user: the broad fans read as a painted rainbow: off)
+  col += rain2 * wide * data * (0.3 + NL * fall * 0.5) * 0.;
 
   // the printed code round the hub, and the stacking ring in the clear plastic
   float code = step(0.5, fract(ang * 7.5 / PI + 0.25 * step(0.7, hash(vec2(floor(ang * 7.5 / PI), 3.))))) * step(0.6, hash(vec2(floor(ang * 30. / PI), 1.)));

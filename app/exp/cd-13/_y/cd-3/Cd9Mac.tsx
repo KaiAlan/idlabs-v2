@@ -133,7 +133,7 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
     const arrows = notes.map((_, k) => [...el.querySelectorAll<SVGPathElement>(`.cd9-m-arrows > path[data-k='${k}']`)]);
     let drawn = '';
     const sides = [...el.querySelectorAll<HTMLElement>('.cd9-m-side')].map((node) => ({ node, from: Number(node.dataset.t), to: Number(node.dataset.u) }));
-    const sideArrows = [...el.querySelectorAll<SVGPathElement>('.cd9-m-side-arrows > path')], sideSvg = el.querySelector<SVGSVGElement>('.cd9-m-side-arrows');
+    const sideArrows = [...el.querySelectorAll<SVGPathElement>('.cd9-m-side-arrows > path.is-arrow')], sideRings = [...el.querySelectorAll<SVGPathElement>('.cd9-m-side-arrows > path.is-ring')], sideSvg = el.querySelector<SVGSVGElement>('.cd9-m-side-arrows');
     let sided = '';
     /* (/exp/cd-13, 2026-12-19, the user: the section lagged and the laptop sat stuck) the layout is read once per note
        and again only on a resize or late fonts, no longer every tick: each tick wrote styles and then read the page's
@@ -216,9 +216,20 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
         const ex = g.sx + (bx / 2380) * g.sw, ey = g.sy + (by / 1548) * g.sh;
         const top = Math.max(0, Math.min(H - nh, ey - nh * 0.35));
         if (note.style.top !== `${top.toFixed(0)}px`) note.style.top = `${top.toFixed(0)}px`;
-        const sx = g.nl[j] - 10, sy = top + Math.min(nh / 2, 14);
-        const dx = ex - sx, dy = ey - sy, mx = (sx + ex) / 2, my = (sy + ey) / 2;
-        const d = `M${sx.toFixed(1)} ${sy.toFixed(1)}Q${(mx + dy * 0.25).toFixed(1)} ${(my - dx * 0.25).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+        /* (/exp/cd-13, 2026-12-21, the user: the beside way the one, but its arrows very long and badly drawn) what it is
+           about circled by hand in red (a loop a little open, its end past its start), and the arrow short: from the
+           words' left toward the loop, a hand's gentle bow, at most a fifth of the screen long, stopping short of it */
+        const rr = Math.max(14, g.sw * 0.034), rx = rr * 1.35, ry = rr;
+        const ring = `M${(ex + rx * 0.95).toFixed(1)} ${(ey - ry * 0.35).toFixed(1)}C${(ex + rx * 0.9).toFixed(1)} ${(ey - ry * 1.15).toFixed(1)} ${(ex - rx * 1.05).toFixed(1)} ${(ey - ry * 1.1).toFixed(1)} ${(ex - rx).toFixed(1)} ${(ey + ry * 0.05).toFixed(1)}C${(ex - rx * 0.95).toFixed(1)} ${(ey + ry * 1.1).toFixed(1)} ${(ex + rx * 1.1).toFixed(1)} ${(ey + ry * 1.05).toFixed(1)} ${(ex + rx * 1.02).toFixed(1)} ${(ey - ry * 0.1).toFixed(1)}C${(ex + rx * 0.98).toFixed(1)} ${(ey - ry * 0.55).toFixed(1)} ${(ex + rx * 0.6).toFixed(1)} ${(ey - ry * 0.95).toFixed(1)} ${(ex + rx * 0.2).toFixed(1)} ${(ey - ry * 1.12).toFixed(1)}`;
+        sideRings[j]?.setAttribute('d', ring);
+        const sx = g.nl[j] - 12, sy = top + Math.min(nh / 2, 16);
+        let dx = ex - sx, dy = ey - sy;
+        const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+        // to the loop's edge (its ellipse along the way in), less a little gap, and never longer than a fifth of the screen
+        const edge = 1 / Math.sqrt((ux / rx) ** 2 + (uy / ry) ** 2) + 8, reach = Math.max(24, Math.min(len - edge, g.sw * 0.2));
+        dx = ux * reach; dy = uy * reach;
+        const fx = sx + dx, fy = sy + dy, bow = 0.14 * Math.sign(dy || 1);
+        const d = `M${sx.toFixed(1)} ${sy.toFixed(1)}C${(sx + dx * 0.35 - dy * bow).toFixed(1)} ${(sy + dy * 0.35 + dx * bow).toFixed(1)} ${(sx + dx * 0.75 - dy * bow * 0.6).toFixed(1)} ${(sy + dy * 0.75 + dx * bow * 0.6).toFixed(1)} ${fx.toFixed(1)} ${fy.toFixed(1)}`;
         const vb = `0 0 ${W} ${H}`;
         if (sideSvg.getAttribute('viewBox') !== vb) sideSvg.setAttribute('viewBox', vb);
         if (d !== sided) { sided = d; sideArrows[j]?.setAttribute('d', d); }
@@ -378,7 +389,8 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
         <>
           <svg className="cd9-m-side-arrows" aria-hidden="true">
             <defs><marker id="cd9-m-side-head" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6" markerHeight="6" markerUnits="strokeWidth" orient="auto"><path d="M2 1.5L10 6L2.4 10.6" /></marker></defs>
-            {lines.map(([from, to]) => <path key={from} data-t={from} data-u={to} pathLength={1} markerEnd="url(#cd9-m-side-head)" />)}
+            {lines.map(([from, to]) => <path key={from} className="is-arrow" data-t={from} data-u={to} pathLength={1} markerEnd="url(#cd9-m-side-head)" />)}
+            {lines.map(([from, to]) => <path key={`r${from}`} className="is-ring" data-t={from} data-u={to} pathLength={1} />)}
           </svg>
           {lines.map(([from, to, text]) => <p key={from} className="cd9-m-side" data-t={from} data-u={to} aria-hidden="true">{text}</p>)}
         </>

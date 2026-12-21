@@ -46,7 +46,10 @@ const HIT = '/assets/cd12/aha-hit.mp3';
    one shape, its loudness the zoom's own speed (2026-12-19: its top at 0.775s, out as it stops); at 1.25s, as the box lands, the
    user's own swoosh (2026-12-19, in place of the paper and finger snaps; makoto-ae-swoosh-1), its peak on the landing,
    the loudest thing in it (-10dBFS); then the pencil with the arrow's line and two flicks with its head. The whoosh alone at ?shutter=whoosh */
-const SHUTTER = '/assets/cd12/zoom-glide.m4a', SHUTTER_VOL = 1;
+/* (/exp/cd-13, 2026-12-21, the user: the whoosh too much, the zoom a little faster, the sound in step) zoom-glide-13.m4a
+   (scripts/bake-cd13-zoom-sound.py): the same sound for a 1.0s zoom, the air ~6dB and the swoosh ~7dB quieter, the
+   swoosh's peak where the move is seen to stop (93%) */
+const SHUTTER = '/assets/cd12/zoom-glide-13.m4a', SHUTTER_VOL = 1;
 /* (the user: then the box shut to nothing and open again with the click, quick, a shutter's blink; the click quicker)
    the click sped up 1.7x (its pitch kept), at CLICK_AT in the sound; the box's blink (data-snap, cd12-open.css, 0.25s)
    started so it is shut on it */
@@ -68,7 +71,7 @@ const CHEER = '/assets/cd12/cheer.m4a', CHEER_AT = 7.4, CHEER_VOL = 0.55, CHEER_
    (2026-12-16, the user), it all starts again: the film from its start. */
 const STOP = 264.5 / (30000 / 1001); // frame 264 of the clip (0:30.8 of the keynote film), the envelope still flying on the screen
 const ON = { x: 355 / 1920, y: 832 / 1080, h: 0.3 }; // his middle, and his height, in fractions of the frame
-const PRE = 1.6, ZOOM_AT = 200, ZOOM_MS = 1250, NOTE_AT = ZOOM_AT + ZOOM_MS; // the box drawn faint over the film's last 1.6s; the blackout at the stop; the zoom after it, the box closing in with it; the arrow and the note once it has landed (2026-12-16, the user)
+const PRE = 1.6, ZOOM_AT = 200, ZOOM_MS = 1000, /* (cd-13, 2026-12-21: 1.25s to 1.0s) */ NOTE_AT = ZOOM_AT + ZOOM_MS; // the box drawn faint over the film's last 1.6s; the blackout at the stop; the zoom after it, the box closing in with it; the arrow and the note once it has landed (2026-12-16, the user)
 const WEAVE = { f: 12, px: 2, ef: 14, stops: 0.2, from: 1000 }; // the flicker from when the grey has settled
 /* the box, in the 1920x1080 frame's px (2026-12-16, the user): drawn round Steve on the stage PRE s before the stop,
    the film still playing; held there; zooming, it closes in to the laptop in his hand, the colour with it */
@@ -145,6 +148,10 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     let raf = 0, mx = 0, my = 0, sx = 0, sy = 0, up = html.hasAttribute('data-tv-up'), near = true, heard = false;
+    /* (/exp/cd-13, 2026-12-21, the user) once the set is on, the film held on its first frame, "Click to play" in the
+       middle and Skip hidden, till the visitor clicks: that click plays it, and turns the page's sound on with it */
+    let waiting = !glitchy;
+    if (waiting) { el.dataset.wait = ''; html.dataset.cd12Wait = ''; } // (html's: the page's backtrack held till then, Cd5Sound)
     let phase: 'play' | 'aha' | 'pre' | 'held' = 'play', hold = 0, quiet: (() => void) | null = null;
     const timers: number[] = [];
     const hit = new Audio(HIT); hit.preload = 'auto'; hit.volume = 0.9;
@@ -179,7 +186,10 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     // each frame: started when it can be, its level (the sound's button, the block's fade, settled after the note)
     const cheerTick = (op: number, heardNow: boolean) => {
       // (made and decoded as soon as sound is let, ahead of its cue, so it starts on it)
-      if (!actx && heardNow) { try { actx = new AudioContext(); } catch { return; } }
+      /* (cd-13, 2026-12-21, the user: the sound out of step) made once the visitor has interacted, sound on or not, so the
+         zoom's sound is decoded before the stop; it had been made only with the sound on, and the sound turned on late
+         fell back to the <audio> element, started 50-150ms late */
+      if (!actx && (heardNow || active())) { try { actx = new AudioContext(); } catch { return; } }
       if (actx && !cbuf && !decoding) { decoding = true; cheerBytes.then((b) => (b && actx ? actx.decodeAudioData(b) : null)).then((d) => { cbuf = d; }).catch(() => {}); }
       if (actx && zoomBytes && !zbuf && !zdecoding) { zdecoding = true; zoomBytes.then((b) => (b && actx ? actx.decodeAudioData(b) : null)).then((d) => { zbuf = d; }).catch(() => {}); }
       if (!cheerOn) return;
@@ -195,7 +205,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       const lv = heardNow ? CHEER_VOL * op * duck * fadeIn * (restAt && nowT > restAt ? CHEER_REST : 1) : 0;
       if (Math.abs(lv - cheerLevel) > 0.01) { cheerLevel = lv; cgain.gain.setTargetAtTime(lv, actx.currentTime, landAt && Math.abs(nowT - landAt) < 900 ? 0.07 : lv > 0 ? 0.25 : 0.12); }
     };
-    const soundOn = () => !!document.querySelector('.tv-sound-btn[aria-pressed="true"]') && !html.hasAttribute('data-tv-off');
+    const soundOn = () => !!document.querySelector('.tv-sound-btn[aria-pressed="true"]'); // (cd-13, 2026-12-21, the user: heard with the TV off too)
     const active = () => (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? false;
     // playing while the picture is up and the block is there (Cd3Stage hides it once it has gone)
     const want = () => {
@@ -213,7 +223,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       v.volume = op * (phase === 'play' && v.currentTime < 1 ? 1 : tail);
       if (tailAt && !v.paused) v.pause();
       cheerTick(op, on && soundOn() && active());
-      if (on && v.paused && phase === 'play' && !v.ended) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+      if (on && !waiting && v.paused && phase === 'play' && !v.ended) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
       else if (!on && !v.paused) v.pause();
       // heard: only while the film's sound really is (playing, not muted, not yet eased out at the stop): once it is out, the page's sound back (2026-12-16)
       const now = on && !v.muted && (glitchy || (!v.paused && v.volume > 0.01));
@@ -248,6 +258,9 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     const fr = f.querySelector<HTMLElement>('.cd12-open-frame')!, inner = f.querySelector<HTMLElement>('.cd12-open-in')!;
     const over = el.querySelector<HTMLElement>('.cd12-open-over')!, boxEl = el.querySelector<HTMLElement>('.cd12-open-box')!;
     const noteEl = el.querySelector<HTMLElement>('.cd12-open-note')!;
+    // (cd-13) the note measured again whenever its size changes (fonts in, the line under it laid out)
+    const noteRO = new ResizeObserver(() => { nw = 0; });
+    noteRO.observe(el.querySelector<HTMLElement>('.cd12-open-note')!);
     const [shaft, headA, headB] = Array.from(el.querySelectorAll<SVGPathElement>('.cd12-open-arrow path'));
     let G = { W: 0, H: 0, Fw: 0, Fh: 0, hx: 0, tx: 0, ty: 0, S: 1 }, preAt = 0, heldAt = 0, zoomAt = 0, nw = 0, nh = 0, narrow = false;
     const hue = el.querySelector<HTMLElement>('.cd12-open-hue')!, flick = el.querySelector<HTMLElement>('.cd12-open-flick')!;
@@ -296,7 +309,8 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       // (each written only when it changes: a write each frame, of the same, is work for nothing)
       set(fr, 'transform', `translate(${ox.toFixed(2)}px, ${oy.toFixed(2)}px) scale(${sc.toFixed(4)})`);
       // the zoom on its own layer while it moves (so it is only scaled, not redrawn); off when it lands, redrawn sharp once
-      const moving = z > 0 && z < 1;
+      // (cd-13, 2026-12-21, the user: the zoom laggy) its layer made when it is held, 0.2s before it moves, not on its first frame
+      const moving = zoomAt > 0 && z < 1;
       if (moving !== 'zooming' in el.dataset) { if (moving) el.dataset.zooming = ''; else delete el.dataset.zooming; }
       // the weave: the film's frame off by a pixel or two (and what is drawn over it, so the box keeps to the laptop)
       const k = still ? (WEAVE.px * Fh) / 1080 : 0, gx = wig(t, WEAVE.f, 1) * k, gy = wig(t, WEAVE.f, 2) * k;
@@ -332,7 +346,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
         narrow = W / 2 + tx + S * (BOX.x1 / 1920 - 0.5) * Fw + 16 + nw > W - 16;
       }
       let tipX = bx + bw + 9, tipY = by + bh * 0.55, sx0 = tipX + ARROW.w, sy0 = tipY - ARROW.h;
-      let nx = Math.max(sx0 - nw * 0.3, bx + bw + 16), ny = sy0 - 12;
+      let nx = Math.max(sx0 - nw * 0.3, bx + bw + 16) + 28, ny = sy0 - 12; // (/exp/cd-13, 2026-12-21, the user: the lines further from the box: 28px more)
       if (narrow) {
         nx = Math.min(Math.max(16, bx), W - 16 - nw); ny = Math.max(nh + 64, by - 16);
         tipY = by + Math.min(bh * 0.4, 46); sx0 = Math.min(W - 14, Math.max(tipX + 24, nx + nw * 0.8)); sy0 = ny + 10;
@@ -342,7 +356,9 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
          pointer; the note on its own, so carried here) */
       const dk = fine ? DRIFT.scale : 1, ddx = fine ? sx * DRIFT.move * W : 0, ddy = fine ? sy * DRIFT.move * H : 0;
       const qx = W / 2 + dk * (nx - W / 2) + ddx, qy = H / 2 + dk * (ny - H / 2) + ddy;
-      noteEl.style.transform = `translate(${(qx + gx).toFixed(1)}px, ${(qy - nh).toFixed(1)}px)`;
+      // (/exp/cd-13, 2026-12-21, the user: the line under the note ran into the arrow) its foot set by the browser
+      // (-100% of its own height), not by a height read once, which missed the second line
+      noteEl.style.transform = `translate(${(qx + gx).toFixed(1)}px, ${qy.toFixed(1)}px) translateY(-100%)`;
       // the arrow's line: a hand's curve, down from the tail and round into the tip; its open head, along its end
       const aw = sx0 - tipX, ah = tipY - sy0;
       const c1x = sx0 + 2, c1y = sy0 + ah * 0.62, c2x = tipX + aw * 0.42, c2y = tipY + 3;
@@ -371,7 +387,9 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       // the zoom's sound: scheduled (Web Audio) where it can be, the zoom then started when it is heard; else as before
       let lag = 0; // ms the zoom (and all after it) waits so it starts with the sound as heard
       const hear = soundOn() && active() && near;
-      if (hear && actx && actx.state === 'running' && zbuf) {
+      // (cd-13) a context still suspended (the tab's sound not yet let through) woken here and used, not skipped
+      if (hear && actx && actx.state === 'suspended') actx.resume().catch(() => {});
+      if (hear && actx && actx.state !== 'closed' && zbuf) {
         const c = actx, at = c.currentTime + ZOOM_AT / 1000;
         zsrc?.stop(); zsrc = c.createBufferSource(); zsrc.buffer = zbuf;
         const g = c.createGain(); g.gain.value = SHUTTER_VOL; zsrc.connect(g); g.connect(c.destination);
@@ -389,6 +407,10 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       if (clicks) timers.push(window.setTimeout(() => { el.dataset.snap = ''; }, ZOOM_AT + CLICK_AT - SNAP_SHUT));
       track(heldAt);
       el.dataset.held = '';
+      /* (cd-13, 2026-12-21, the user: the zoom not smooth as the film) the set's bend lightened from the stop on, as in the
+         deck's quiet (#tv-barrel-calm: the bend alone, no tear): the whole screen goes through it every frame the zoom
+         changes, 60 a second, where the film changed it at its own ~30 */
+      html.dataset.cd12Still = '';
       timers.push(window.setTimeout(() => { el.dataset.note = ''; }, NOTE_AT + lag));
       timers.push(window.setTimeout(() => { el.dataset.zoom = ''; }, ZOOM_AT + lag));
     };
@@ -402,6 +424,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       place();
       const now = performance.now();
       preAt = now - 10000; heldAt = now - (ZOOM_AT + ZOOM_MS + 50); zoomAt = heldAt;
+      html.dataset.cd12Still = '';
       el.dataset.skip = ''; el.dataset.pre = ''; el.dataset.held = ''; el.dataset.note = ''; el.dataset.zoom = '';
       track(now);
     };
@@ -419,12 +442,23 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     const onVF = (_n: number, m: { mediaTime: number }) => { cue(m.mediaTime); vfh = vv.requestVideoFrameCallback!(onVF); };
     if (!glitchy && vv.requestVideoFrameCallback) vfh = vv.requestVideoFrameCallback(onVF);
     const skipBtn = el.querySelector<HTMLButtonElement>('.cd12-open-skip')!;
+    const playBtn = el.querySelector<HTMLButtonElement>('.cd12-open-play')!;
+    const play = () => {
+      if (!waiting) return;
+      waiting = false; delete el.dataset.wait; delete html.dataset.cd12Wait;
+      // the sound on: this click lets the browser play it, and Cd5Sound turns it on at a first click unless it was
+      // turned off before (kept, 'cd5-sound'): then its button pressed for it
+      if (localStorage.getItem('cd5-sound') === 'off') document.querySelector<HTMLButtonElement>('.tv-sound-btn')?.click();
+      window.setTimeout(want, 0);
+    };
+    playBtn.addEventListener('click', play);
     if (!glitchy) skipBtn.addEventListener('click', skip);
     const onResize = () => { if (phase === 'held') place(); };
     // gone (scrolled past, Cd3Stage hiding it): back to the start, unseen, for when it comes back
     let gone = false;
     const reset = () => {
       timers.forEach(window.clearTimeout); timers.length = 0;
+      delete html.dataset.cd12Still;
       cheerStop(); cheered = false; tailAt = 0; restAt = 0; clickAt = 0; landAt = 0;
       zoomAt = 0; try { zsrc?.stop(); } catch {} zsrc = null;
       delete el.dataset.snap; delete el.dataset.skip; delete el.dataset.pre; delete el.dataset.held; delete el.dataset.note; delete el.dataset.zoom; delete el.dataset.weave;
@@ -459,6 +493,8 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
       near = e.isIntersecting;
       // (the page's hiss let back in as soon as the opening is off the screen: frame() no longer runs then to say so)
       if (!near && !glitchy) delete html.dataset.cd12Open;
+      // (scrolled away unplayed: the page's backtrack let in all the same; the film still waits for its click)
+      if (!near) delete html.dataset.cd12Wait;
       cancelAnimationFrame(raf);
       if (near) raf = requestAnimationFrame(frame);
       want();
@@ -466,7 +502,7 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
     io.observe(el);
     if (fine) window.addEventListener('pointermove', move, { passive: true });
     document.addEventListener('visibilitychange', want);
-    return () => { shot.pause(); try { zsrc?.stop(); } catch {} delete html.dataset.cd12Open; cheerStop(); actx?.close().catch(() => {}); if (vfh) vv.cancelVideoFrameCallback?.(vfh); skipBtn.removeEventListener('click', skip); timers.forEach(window.clearTimeout); window.removeEventListener('resize', onResize); v.removeEventListener('ended', ended); window.clearTimeout(hold); quiet?.(); hit.pause(); btn.disconnect(); for (const g of ['pointerdown', 'keydown', 'touchend']) window.removeEventListener(g, touched); if (heard) window.dispatchEvent(new CustomEvent('cd11-watch', { detail: false })); mo.disconnect(); io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); document.removeEventListener('visibilitychange', want); };
+    return () => { noteRO.disconnect(); delete html.dataset.cd12Still; delete html.dataset.cd12Wait; shot.pause(); try { zsrc?.stop(); } catch {} delete html.dataset.cd12Open; cheerStop(); actx?.close().catch(() => {}); if (vfh) vv.cancelVideoFrameCallback?.(vfh); skipBtn.removeEventListener('click', skip); playBtn.removeEventListener('click', play); timers.forEach(window.clearTimeout); window.removeEventListener('resize', onResize); v.removeEventListener('ended', ended); window.clearTimeout(hold); quiet?.(); hit.pause(); btn.disconnect(); for (const g of ['pointerdown', 'keydown', 'touchend']) window.removeEventListener(g, touched); if (heard) window.dispatchEvent(new CustomEvent('cd11-watch', { detail: false })); mo.disconnect(); io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); document.removeEventListener('visibilitychange', want); };
   }, []);
 
   return (
@@ -525,7 +561,11 @@ export default function Cd12Open({ src, still, cut, stop, line, aha, note, label
             ? <button type="button" className="cd9-aha-link cd12-open-aha-link" onClick={() => { document.documentElement.dataset.cd9AhaDark = ''; ahaGlitch(true); }}><em className="cd12-open-ahaw">{w}{/* (/exp/cd-13, 2026-12-19, the user) underlined by hand, as the deck's words, and boiling as the 'aha' moments do (cd12-open.css) */}<svg className="cd12-open-ahaw-ink" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6.5C30 4.2 68 3 98 3.4C70 4.6 40 6 22 8.6" pathLength={1} /></svg></em></button>
             : w}{' '}</span>
         ))}</p>
+        {/* (/exp/cd-13, 2026-12-21, the user) under the note, subtle: a line of description, the note still the line */}
+        <p className="cd13-open-sub">The single most undeniable thing about product.</p>
       </div>
+      {/* (/exp/cd-13, 2026-12-21) held on the first frame till clicked: the whole screen the button, its words in the middle */}
+      <button type="button" className="cd12-open-play" aria-label="Play the film, with sound"><span>Click to play</span></button>
       <button type="button" className="cd12-open-skip">Skip</button>
       {/* once it has all played, the cue to go on (2026-12-16, the user: subtle, as Skip) */}
       <p className="cd12-open-scroll" aria-hidden="true">Scroll</p>

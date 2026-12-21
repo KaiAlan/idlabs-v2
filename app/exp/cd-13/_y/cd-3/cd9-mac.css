@@ -190,3 +190,12 @@
 .cd9-m-ring path { vector-effect: non-scaling-stroke; stroke-dasharray: 1 2; stroke-dashoffset: 1; transition: stroke-dashoffset 0.15s; }
 .cd9-m-note-hand[data-on] .cd9-m-ring path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.45s cubic-bezier(0.5, 0, 0.3, 1) 1.25s; }
 @media (prefers-reduced-motion: reduce) { .cd9-m-ring path { stroke-dashoffset: 0; } }
+
+/* /exp/cd-13 (2026-12-21, the user: point 9, the beside way the one; its words better and bigger, its arrows not long and
+   better drawn): the words a size up and a little wider; the arrow finer, short, a hand's bow (Cd9Mac), drawn after the
+   words; what it is about circled by hand in red, drawn first */
+.cd.cd3 .cd9-m[data-beside] .cd9-m-side { width: calc(230 * var(--k)); font: 400 max(16px, calc(24 * var(--k)))/1.25 var(--sans); letter-spacing: -0.015em; }
+.cd9-m[data-beside] .cd9-m-side-arrows { stroke-width: 1.8; }
+.cd9-m-side-arrows > path.is-ring { stroke-width: 1.6; }
+.cd9-m-side-arrows > path.is-ring[data-on] { transition: stroke-dashoffset 0.55s cubic-bezier(0.5, 0, 0.3, 1) 0.3s, opacity 0s 0.3s; }
+.cd9-m-side-arrows > path.is-arrow[data-on] { transition: stroke-dashoffset 0.45s cubic-bezier(0.3, 0, 0.2, 1) 0.8s, opacity 0s 0.8s; }

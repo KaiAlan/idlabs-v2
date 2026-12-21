@@ -26,7 +26,7 @@ export default function LoopVideo({ src, poster, label, className }: { src: stri
           v.pause();
         }
       },
-      { rootMargin: '200px 0px' },
+      { rootMargin: '100% 0px' }, // (/exp/cd-13, 2026-12-21, the user: the gallery's clips late after the words) loaded a screen ahead, not 200px
     );
     io.observe(v);
     return () => { io.disconnect(); mo.disconnect(); };

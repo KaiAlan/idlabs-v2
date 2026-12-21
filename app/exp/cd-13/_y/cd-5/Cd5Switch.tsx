@@ -32,6 +32,10 @@ const RES = 2;
    lines alone, thickening over the page once, covering it for a moment (the change), and thinning out */
 const SHORT = 340;
 const SHORT_FLIP = 0.45;
+/* (/exp/cd-13, 2026-12-21, the user: the switch's and the 'aha' click's glitch shorter and subtler, matched to their
+   sound, the channel-change blip: a flat ~0.2s burst cut off sharp, tv-blips.wav at 0.92x) the lines as the blip: in at
+   once, held thin through it (covering only round the turn, to hide the change), out as it cuts */
+const CHAN = 220, CHAN_FLIP = 0.42;
 
 /* auto (/exp/cd-8, 2026-12-08, the user: the gallery plain, the set switched off through the glitch
    before it comes in and on again once it is done): a selector; the set off while that element is on the
@@ -83,7 +87,13 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
   // light (/exp/cd-12, 2026-12-15, the user): the short one in the page's white, not black, where the page is
   // white: the same lines, their tones turned over
   const flip = (target?: boolean, apply?: () => void, short = false, light = false, soft = false) => {
-    const dur = short ? SHORT : DUR, turn = short ? SHORT_FLIP : FLIP;
+    /* (/exp/cd-13, 2026-12-21, the user: the TV's on/off glitch too strong and too long, its sound too much) the switch
+       itself (by hand or auto, not another's glitch through it) the short one, ~0.3s, and a channel change's sound (chan) */
+    /* (then, 2026-12-21, the user: the 'aha' click's glitch (soft) subtler and shorter, its sound the switch's) the same
+       short one, and the switch's channel-change blip with it */
+    const chan = !apply || soft;
+    if (chan) short = true;
+    const dur = chan ? CHAN : short ? SHORT : DUR, turn = chan ? CHAN_FLIP : short ? SHORT_FLIP : FLIP;
     if (busy.current) return false;
     const root = document.documentElement;
     if (!('tvDone' in root.dataset)) return false;
@@ -96,7 +106,7 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
       setTv(to);
     });
     // its sound: the set's hiss drops and comes back after, as switching on (it stays on)
-    window.dispatchEvent(new CustomEvent('cd5-switch', { detail: { tv: apply ? true : to, ms: dur, short, soft } }));
+    window.dispatchEvent(new CustomEvent('cd5-switch', { detail: { tv: apply ? true : to, ms: dur, short, soft, chan } }));
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { set(); return true; }
 
     busy.current = true;
@@ -184,6 +194,14 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
       }
       requestAnimationFrame(tick);
       if (!flipped && t >= turn) { flipped = true; set(); }
+      if (chan) {
+        const k = t < 0.1 ? t / 0.1 : t > 0.88 ? (1 - t) / 0.12 : 1;
+        const cover = t > 0.3 && t < 0.52 ? 1 : 0.55 * k;
+        lines(cover, cover >= 1 ? (soft ? 0.12 : 0.22) : 0.1);
+        if (light) for (let i = 0; i < px.length; i++) if (px[i]) px[i] = 0xff000000 | (~px[i] & 0xffffff);
+        x.putImageData(img, 0, 0);
+        return;
+      }
       if (short) {
         const k = t < 0.35 ? t / 0.35 : t < 0.55 ? 1 : (1 - t) / 0.45;
         lines(k >= 1 ? 1 : k * 0.75, k >= 1 ? 0.3 : 0.15);

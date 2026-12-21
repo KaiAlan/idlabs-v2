@@ -31,7 +31,7 @@ const GLIDE = 1; // seconds from one block to the next
 const IDLE = 180; // ms without scrolling after which a page left part way finishes the move
 
 const staged = () => document.documentElement.classList.contains('cd3-staged');
-const CLIPS_AT = 0.4; // the share of LEAD after which the clips show
+const CLIPS_AT = 0.1; // the share of LEAD after which the clips show (/exp/cd-13, 2026-12-21, the user: they came late: 0.4 to 0.1)
 const SOLO = 0.9; // the joined reel (.cd3-solo): screens more, over which the claim leaves and the band comes
 /** px of scroll the gallery holds still for, while the claim comes in (solo: and goes out again) */
 export const leadIn = (solo = false) => (staged() ? (LEAD + (solo ? SOLO : 0)) * window.innerHeight : 0);
@@ -142,6 +142,9 @@ export default function Cd3Stage() {
       work.toggleAttribute('data-here', e > 0.85);
       work.style.setProperty('--gl', easeOut(solo() ? clamp((s - 0.35) / 0.6) : clamp((l - CLIPS_AT) / (1 - CLIPS_AT))).toFixed(3));
       if (!claim) return;
+      /* (/exp/cd-13, 2026-12-21) on the screen or not: its ink boils only while it is (cd3.css), its filter otherwise off,
+         so it can't blank the long page below (the reason it had been off, 2026-12-09) */
+      { const cr = claim.getBoundingClientRect(); claim.toggleAttribute('data-seen', cr.bottom > 0 && cr.top < H); }
       block(claim, e, x, 0.5 * DRIFT * (1 - easeOut(e)) - DRIFT * s);
       wave(claimParts, e, x, claimK);
       claim.style.pointerEvents = x > 0.15 ? 'none' : '';

@@ -15,7 +15,7 @@ import './cd12-ideas.css';
 
 const SHOW = 0.36, CUT = 0.1;
 // (/exp/cd-13) the three beats' least spacing: the wall filled before it is cut, cut before the four are kept
-const FILL_MS = 1500, CUT_MS = 1500, KEPT = 4;
+const FILL_MS = 1000, CUT_MS = 1000, KEPT = 4; // (2026-12-21, the user: it seemed stuck before it played out: 1.5s each to 1s)
 
 /* /exp/cd-13 (2026-12-19, the user: "make something around this", their reference three FigJam boards, every idea in
    sections, most crossed, a few kept and wired to one result; "but better"): one board, the three beats played in place.
@@ -140,7 +140,7 @@ export default function Cd12Ideas() {
           <div className="cd12-i-sel">
             <span className="cd12-i-name">Ideas, round 1</span>
         <div className="cd12-i-board">
-          <p className="cd12-i-title">Exploring ideas <em>· Wispr Flow</em></p>
+          <p className="cd12-i-title">WisprFlow storyboard workshop <em>v3.2</em></p>{/* (2026-12-21, the user: the title) */}
           <p className="cd12-i-count"><span ref={count}>0</span> <em className="is-all">ideas</em><em className="is-kept">kept</em></p>
 
           {/* the sections, their notes in them */}

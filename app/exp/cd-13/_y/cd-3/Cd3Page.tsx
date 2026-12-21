@@ -16,7 +16,7 @@ import Cd3Gallery from './Cd3Gallery';
 import Cd3Beats from './Cd3Beats';
 import Cd9Strip from './Cd9Strip';
 import Cd9Meet from './Cd9Meet';
-import Cd10Stack, { Edit, OnSet, Room, Table, Wall, type YearPoint } from './Cd10Stack';
+import Cd10Stack, { EditCut, OnSet, Room, Table, Wall, type YearPoint } from './Cd10Stack';
 import { Aside, Mark } from './Cd10Notes';
 import Cd9Rejects from './Cd9Rejects';
 import Cd12Ideas from './Cd12Ideas';
@@ -134,7 +134,8 @@ function Line({ text, note, n }: { text: string; note?: string; n: number }) {
         if (!t) return null;
         const at = from;
         from += t.split(' ').length;
-        return <Fragment key={k}>{at > 0 && ' '}{k % 2 ? <Mark n={n}><T text={t} from={at} /></Mark> : <T text={t} from={at} />}</Fragment>;
+        // (2026-12-21) no space before a mark's following punctuation ("…*400% worse*.")
+        return <Fragment key={k}>{at > 0 && !/^[.,;:!?…]/.test(t) && ' '}{k % 2 ? <Mark n={n}><T text={t} from={at} /></Mark> : <T text={t} from={at} />}</Fragment>;
       })}
     </p>
   );
@@ -210,7 +211,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
       <section className="cd3-grid cd3-process" aria-label="Our creative process">
         <Cd9Voices label="Alex, Jonathan and Mehul on our creative process" people={['Alex', 'Jonathan', 'Mehul']} />
       </section>
-      <Cd12Pull href="/careers/creative-director" />
+      <Cd12Pull href="/careers/creative-director" options />
     </main>
   );
   const cp = pics ? CLAIM_PICS : undefined;
@@ -267,6 +268,22 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
         note="We call this the “aha” moment"
       />
 
+      {/* (/exp/cd-13, 2026-12-21, the user) a screen of its own between the opening and the clients: the line, its words
+          coming and going as the others' (Cd3Stage's .cd3-say), "aha moments" and "10 million people" in ink */}
+      <section className="cd3-grid cd3-say cd13-aha-say" aria-label="What our creative directors do" data-step="">
+        <p className="cd3-lead cd3-span">
+          {/* (2026-12-21, the user: the breaks odd; then five lines, not four; then a better shape) five lines, 31-35-31-25-15 characters: the
+              widest second, tapering to a short last line, each break between phrases, each kept whole on a wide screen; "aha moments" opening
+              the second, "10 million people" the last */}
+          {/* (2026-12-21, the user picked B: five lines, a short lead) */}
+          <span className="cd13-l"><T text="Our Creative directors" /></span>{' '}<br className="cd13-br" />
+          <span className="cd13-l"><T text="identify" from={3} />{' '}<T text="aha moments" from={4} tone="ink" />{' '}<T text="for" from={6} /></span>{' '}<br className="cd13-br" />
+          <span className="cd13-l"><T text="products that shape this decade," from={7} /></span>{' '}<br className="cd13-br" />
+          <span className="cd13-l"><T text="and work backwards to make" from={12} /></span>{' '}<br className="cd13-br" />
+          <span className="cd13-l"><T text="10 million people" from={17} tone="ink" />{' '}<T text="want to see it." from={20} /></span>
+        </p>
+      </section>
+
       {/* 2. the clients */}
       <section className={`cd3-grid cd3-clients${noteApart ? ' cd3-clients-mid' : ''}`} aria-labelledby="cd3-clients-label" data-step="">
         {/* /exp/cd-12 (2026-12-15, the user): cd-10's, the label and the names */}
@@ -293,12 +310,16 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
             clips={noteApart ? CLIPS_BTS : CLIPS}
             head={
               <p className="cd3-lead" data-reveal="" style={d0(120, 48)} data-p="0.8 0.3">
+                {/* (/exp/cd-13, 2026-12-21, the user) the claim its own block, held mid-screen; the heading under it stays by the gallery */}
+                <span className="cd13-claim">
                 <T text="We’re the only company in the world" pics={cp} />{' '}
                 <T text="with the ability and track record to" from={7} />{' '}
                 <T text="guarantee" from={14} /><br className="cd12-br" />{' '}
                 <a href="/launches"><T text="10M views on any launch we do" from={15} tone="ink" pics={cp} /></a>
-                <T text=". Our creative process is" from={22} />{' '}
-                <T text="downstream of this." from={27} />
+                <T text="." from={22} />
+                </span>
+                {/* (/exp/cd-13, 2026-12-21, the user) its last sentence apart, on its own line under the claim: the gallery's heading */}
+                <span className="cd13-gal-h"><T text="Our creative process is downstream of this." from={23} /></span>
               </p>
             }
           />
@@ -327,8 +348,9 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
             the scroll (Cd3Scene, placeholders until they land); the stills are placeholders too. */}
         {/* /exp/cd-9 (2026-12-09, the user: the caption as cd-5's): with the film, "Our Creative Process"
             above it and the step's own line on the film as a subtitle, over its last stretch (60-98%) */}
-        <Step text={office ? 'Our Creative Process' : SCENE1_LINE} />
-        <Cd3Scene name="Scene 1" label="An office: the creative director and the founder in conversation" frames={office} over={office && { text: SCENE1_LINE, from: 0.6, to: 0.98 }} />
+        {/* (/exp/cd-13, 2026-12-21, the user) "Our Creative Process" gone: the section opens on the scene's own line, then the film (no subtitle on it now) */}
+        <Step text={SCENE1_LINE} />
+        <Cd3Scene name="Scene 1" label="An office: the creative director and the founder in conversation" frames={office} />
 
         {/* /exp/cd-9 (2026-12-12, the user): a size down, the 'aha' moments picked out in ink */}
         <Step text="Then it’s back to the drawing board to find the product’s" ink="‘aha’ moments™" small /> {/* (/exp/cd-13, 2026-12-19, the user) no longer a link to the 'aha' x-ray */}
@@ -349,14 +371,14 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
           /* (2026-12-18, the client: "stick to what I have written in the Notion, don't add or change anything") each
              card's words are its Notion bullet as written; no handwritten notes. (/exp/cd-13, 2026-12-19, the user: no
              longer split between the line over the card and the words beneath it: all of it over the card, in two lines as needed) */
-          { say: <Line n={0} text="You’re rejecting *400+* product and design features, visuals, storyboard ideas, hooks before arriving at the 3-4 that the whole launch gets built around" />, node: <Cd12Ideas />, hold: 0.55 },
-          { say: <Line n={1} text="Ideas in the *room* range from “let’s get Charlie Puth to make a beat live with the product” to “what if we got Messi to explain multi-agent AI using a passing move?”" />, node: <Wall /> },
-          { say: <Line n={2} text="You’re on call with the *founder* telling them the demo link needs to be in the first tweet. Second tweet performs 400% worse." />, node: call },
+          { say: <Line n={0} text="You’re rejecting 400+ product and design features, visuals, storyboard ideas, hooks before arriving at *the 3-4* that the whole launch gets built around" />, node: <Cd12Ideas />, hold: 0.55 },
+          { say: <Line n={1} text="Ideas in the room range from “let’s get *Charlie Puth* to make a beat live with the product” to “what if we got *Messi* to explain multi-agent AI using a passing move?”" />, node: <Wall /> },
+          { say: <Line n={2} text="You’re on call with the founder telling them the demo link needs to be in the *first tweet*. Second tweet performs *400% worse*." />, node: call },
           { say: <Line n={3} text="You find inspiration in *unexpected* places." />, node: <Room>{laptop}</Room>, hold: 0.7 },
-          { say: <Line n={4} text="You build the whole second by second storyboard *from scratch* that will tell the story of a product an entire company has bet its success on" />, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
-          { say: <Line n={5} text="You’re on set working *hands on* with the production team to bring the storyboard to life" />, node: <OnSet />, hold: 3.2, immerse: true /* (/exp/cd-13, 2026-12-19, the user: long and smooth: three screens of the page's own scroll, up to the whole screen, staying, back down, Cd10Stack IMM_*; it was 0.55) */ },
-          { say: <Line n={6} text="You’re in the Meta *Ads Library* pulling every ad a client has ever run, cross-referencing with their top-performing organic posts, finding which narratives actually converted — and turning those into 40 new assets." />, node: <Cd12Ads /> },
-          { say: <Line n={7} text="You’re up at *2am* briefing the editing team the founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22." />, node: <Edit />, hold: 0.55 },
+          { say: <Line n={4} text="You build the whole *second by second storyboard* from scratch that will tell the story of a product an entire company has bet its success on" />, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
+          { say: <Line n={5} text="You’re on set working hands on with the production team to *bring the storyboard to life*" />, node: <OnSet />, hold: 3.2, immerse: true /* (/exp/cd-13, 2026-12-19, the user: long and smooth: three screens of the page's own scroll, up to the whole screen, staying, back down, Cd10Stack IMM_*; it was 0.55) */ },
+          { say: <Line n={6} text="You’re in the Meta Ads Library pulling every ad a client has ever run, cross-referencing with their top-performing organic posts, finding *which narratives actually converted* — and turning those into 40 new assets." />, node: <Cd12Ads /> },
+          { say: <Line n={7} text="You’re up at 2am briefing the editing team the founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to *land on the beat drop* at 0:22." />, node: <EditCut />, hold: 0.55 }, // (2026-12-21, the user: the Resolve recording again, not the night picture)
         ]} />
         ) : (
         <Cd9Strip label="From the idea to the launch"

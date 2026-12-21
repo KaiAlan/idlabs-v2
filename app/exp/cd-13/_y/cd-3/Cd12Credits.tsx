@@ -217,29 +217,20 @@ export default function Cd12Credits({ open, end: endAt = END, from: start0, flow
     <>
           <p className="cd12-cr-label">A note from the founders</p>
           <div className="cd12-cr-note">
-            <p>We didn&rsquo;t start Identity Labs to make ads.</p>
-            <p>We started it because the best products we knew were launching to silence, and the worst ones were launching to millions. The difference was never the product. It was the story, and the person who found it.</p>
-            <p>That person is a creative director. Not a title on a slide: the one who sits with a founder until the product makes sense, throws away four hundred ideas without flinching, and stays up until the cut is right.</p>
-            <p>Every launch on this page started with someone like that. The next one starts with you.</p>
+            {/* (2026-12-21, the user: the real note, in place of the stand-in) */}
+            <p>In your 30-year professional career, you will do many jobs. Some for money, growth, or experience. While you will get money, growth, and experience, the reason to take up this role is that you <em>can&rsquo;t not do it</em>.</p>
+            <p>You get to work directly with some of the coolest founders and forge the story of a product their company has bet its entire success on, with 100% creative freedom. You are the one standing between a generational product and the attention it deserves. I don&rsquo;t see this role as just a job &ndash; it&rsquo;s an opportunity to compress 10 years of craft into 2. By the time you leave, you&rsquo;ll have a decorated portfolio of 20+ launches for some of the most exciting companies on earth, and an undeniable skill: getting 10M views for any product.</p>
+            <p>If a product marketer and a film director had a child, you&rsquo;d probably get a Creative Director at Identity Labs.</p>
           </div>
           <p className="cd12-cr-sign">Ruchir &amp; Vedika</p>{/* (2026-12-18, the user: the founders' names; their full names as components/about/content.ts has them) */}
           <p className="cd12-cr-sub">Co-founders, Identity Labs</p>
 
-          <dl className="cd12-cr-list">
-            <Row role="Written by">Ruchir Jajoo<br />Vedika Bhaia</Row>
-            <Row role="For">The next Creative Director</Row>
-          </dl>
+          {/* (2026-12-21, the user) Written by / For, the ideas-rejected rows and Starring You removed; a Team after Launches */}
           <dl className="cd12-cr-list">
             <Row role="Launches">Wispr Flow<br />Matic<br />PlayerZero<br />Fish Audio<br />Pocket FM<br />PolyAI<br />Cartesia<br />Gamma</Row>
           </dl>
           <dl className="cd12-cr-list">
-            <Row role="Ideas rejected">400+ a launch</Row>
-            <Row role="Storyboards">Every frame, by hand</Row>
-            <Row role="Briefings">Mostly at 2am</Row>
-            <Row role="Views">Billions</Row>
-          </dl>
-          <dl className="cd12-cr-list">
-            <Row role="Starring">You</Row>
+            <Row role="Team">Shimona<br />Aarav Mehta<br />Priya Nair<br />Daniel Okafor<br />Meera Iyer</Row>
           </dl>
 
           {FOOT.map((g, i) => (

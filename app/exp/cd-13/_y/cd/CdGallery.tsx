@@ -82,7 +82,9 @@ export default function CdGallery({ clips }: { clips: Clip[] }) {
       // a card goes once its slot is a fifth of the screen up from the foot (/exp/cd-9, 2026-12-11): the
       // first row sits there at the claim's stop, so it flies in from its corner in view, not while the
       // clips are still faded out under the claim coming in (the user: all three only rising)
-      }, { threshold: 0, rootMargin: '0px 0px -20% 0px' });
+      // (/exp/cd-13, 2026-12-21, the user: the clips came only on a second scroll: the gallery now rests lower, its first
+      // row under that line) once a slot shows at all, a sliver above the screen's foot (4%), not a fifth up
+      }, { threshold: 0, rootMargin: '0px 0px 30% 0px' }); // (then: still late) set off while a third of a screen under it, so they rise in with the words
       io.observe(c.parentElement ?? c);
       offs.push(() => io.disconnect());
     }

@@ -635,3 +635,48 @@ html:is([data-cd9-aha], [data-cd10-dark]) .tv-roll { background: linear-gradient
 .cd.cd3 .cd3-c5 .cd3-beat, .cd3-c5 .cd3-beat { font-size: clamp(24px, calc(30 * var(--u)), 40px); }
 .cd3-c5 :is(.cd3-beat, .cd3-step.cd9-step-s) .cd3-line { max-width: 22em; }
 
+
+/* /exp/cd-13 (2026-12-21): the line before the clients, "aha moments" opening its second line, never split */
+.cd.cd3 .cd13-aha-say .cd3-lead { max-width: none; }
+.cd13-aha-say .cd13-l { white-space: nowrap; }
+/* (a phone: the lines too long to keep whole, so the words wrap as they come, the set breaks dropped) */
+@media (max-width: 640px) { .cd13-aha-say .cd13-l { white-space: normal; } .cd13-aha-say .cd13-br { display: none; } .cd.cd3 .cd13-aha-say .cd3-lead { max-width: 16em; } }
+/* /exp/cd-13 (2026-12-21, the user): "Our creative process is downstream of this." apart from the claim, its own line
+   under it, the gallery's heading: in ink, a breath of space above */
+.cd13-gal-h { display: block; margin-top: 0.9em; color: var(--ink); }
+/* (2026-12-21, the user) in IBM Plex Mono, its single-storey forms kept (ss01, ss02) */
+.cd.cd3 .cd13-gal-h { font-family: var(--mono); font-feature-settings: 'ss01', 'ss02'; letter-spacing: 0.1em; text-transform: uppercase; } /* (then, the user: all caps; opened up a little, as the page's mono labels) */
+/* (2026-12-21, the user) the claim as big as the line before the clients (.cd3-say's), in balanced lines, in the middle
+   of the screen; the gallery where it was (low), and the heading just over it. The sticky line itself is now the
+   heading alone, placed where the gallery's top was less its own height (old: the line's top at 55svh, ~130px of
+   claim and heading, 8svh to the gallery); the claim taken out of its flow and held at the screen's middle, from
+   the line's own top (which is at --cd9-at when it rests) */
+@media (min-width: 761px) {
+  html.cd3-staged .cd.cd3 .cd3-flat.cd3-mid { --cd9-at: calc(70svh + 101px); } /* (2026-12-21, the user: the heading and the gallery lower: 10svh down) */
+  html.cd3-staged .cd.cd3 .cd3-mid .cd3-reel-head > .cd3-lead .cd13-claim {
+    position: absolute; left: 50%; width: min(22em, 92vw); top: calc(50svh - var(--cd9-at, 50svh)); translate: -50% -50%; /* (the user: at the screen's middle) */
+    white-space: normal; text-wrap: balance; font-size: clamp(30px, 5.4svh, 48px); line-height: 1.3;
+  }
+  html.cd3-staged .cd.cd3 .cd3-mid .cd3-reel-head > .cd3-lead .cd13-gal-h { margin-top: 0; font-size: 15px; } /* (the user: smaller still; then in mono; then 12px; then 15px) */
+  html.cd3-staged .cd3-flat.cd3-mid .cd3-reel-flat { padding-top: 3svh; }
+}
+/* /exp/cd-13 (2026-12-21, the user): the claim's "10M views on any launch we do" boiling, as the page's other ink words
+   (cd-boil), at rest and only while it is on the screen (Cd3Stage's data-seen: the filter off below it, where it had
+   blanked the long page, 2026-12-09); still while the claim moves in or out */
+.cd-js .cd3 .cd3-reel-head > [data-seen] .cd13-claim .cd3-ink { animation: cd-boil 480ms steps(1, end) infinite; }
+html.cd3-staged .cd3 .cd3-reel-head [data-moving] .cd13-claim .cd3-ink, html.cd3-staged .cd3 .cd3-reel-head > [data-moving] .cd13-claim .cd3-ink { animation: none; }
+
+/* /exp/cd-13 (2026-12-21, the user: feedback, the 'aha' x-ray's words not readable; the effects down): the page under it
+   nearly hidden (its ghost words had read through the text), the static and its bursts under the words, not over them,
+   and fainter; the bursts' colour split and jolt halved; the body a size up, brighter, a little more open; the set's
+   grain fainter over it */
+.cd9-aha { background: rgb(4 5 6 / 0.86); }
+html[data-cd9-aha-dark] .cd9-aha { background: rgb(4 5 6 / 0.9); }
+.cd9-aha-scroll { position: relative; z-index: 2; }
+.cd9-aha-glitch { opacity: 0.55; }
+.cd9-aha-p { font-size: 15px; line-height: 1.85; letter-spacing: 0.05em; color: #f1f1ee; }
+@media (max-width: 640px) { .cd9-aha-p { font-size: 14px; } }
+.cd9-aha[data-jolt] .cd9-aha-col { filter: drop-shadow(1px 0 0 rgb(255 40 60 / 0.3)) drop-shadow(-1px 0 0 rgb(40 160 255 / 0.3)); }
+.cd9-aha[data-jolt='l'] .cd9-aha-col { translate: -2px 0; }
+.cd9-aha[data-jolt='r'] .cd9-aha-col { translate: 2px 0; }
+html[data-cd9-aha] .tv-grain { opacity: 0.07; }

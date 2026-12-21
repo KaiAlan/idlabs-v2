@@ -241,11 +241,10 @@ html[data-tv][data-tv-off] .cd.cd3 { text-shadow: none; }
 html[data-tv-done] .tv-switch { opacity: 1; pointer-events: auto; transition: opacity 0.6s ease-out; }
 @media (prefers-reduced-motion: reduce) { .tv-switch { opacity: 1; pointer-events: auto; } }
 /* the plain site has no set to hear: the sound's switch goes with it */
-html[data-tv-off] .tv-sound { display: none; }
+/* (/exp/cd-13, 2026-12-21, the user: with the TV off only the TV's sounds go; the sound's button stays) */
 /* /exp/cd-12: the sound's button, the power button's twin just left of it (Cd5Sound); gone with the set too */
 .tv-switch.tv-sound-btn { right: 72px; }
 .tv-sound-btn .tv-switch-cap svg { stroke-linejoin: round; }
-html[data-tv-off] .tv-sound-btn { display: none; }
 /* (2026-12-17) the hiss's button, the sound's twin just left of it (Cd5Sound) */
 .tv-switch.tv-hiss-btn { right: 116px; }
 .tv-hiss-btn .tv-switch-cap svg { stroke-linejoin: round; stroke-width: 1.6; }
@@ -255,3 +254,6 @@ html[data-tv-off] .tv-hiss-btn { display: none; }
   position: fixed; inset: 0; z-index: 70; width: 100%; height: 100%; display: none;
   pointer-events: none; image-rendering: pixelated;
 }
+
+/* /exp/cd-13 (2026-12-21, the user): the old TV's static noise button hidden for now (Cd5Sound keeps the hiss off) */
+.tv-switch.tv-hiss-btn { display: none; }

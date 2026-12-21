@@ -49,7 +49,7 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
    middle, most in the corners (SPLIT px each way), growing with the square of the distance. Green stays
    where it is, so nothing moves and links are where they show. One map for both, red the sideways shift,
    green the vertical (as Cd5Tv barrel()'s), used at +scale and -scale; at a quarter of the window. */
-const SPLIT = 9; // at 1400px wide and up; less on narrower windows, whose text runs to the sides
+const SPLIT = 4; // at 1400px wide and up; less on narrower windows, whose text runs to the sides (/exp/cd-13, 2026-12-21, the user: the words not readable: 9 to 4)
 function splitMap(W: number, H: number) {
   const c = document.createElement('canvas');
   const w = (c.width = Math.ceil(W / 4)), h = (c.height = Math.ceil(H / 4));
@@ -116,8 +116,10 @@ export default function Cd9Aha() {
       raf = 0;
       const H = window.innerHeight;
       for (const p of paras) {
-        const t = clamp((H * 0.92 - p.getBoundingClientRect().top) / (H * 0.3));
-        p.style.opacity = (0.16 + 0.84 * t).toFixed(3);
+        // (/exp/cd-13, 2026-12-21, the user: not readable) lit sooner (from the screen's foot, over a fifth of it) and never
+        // below 0.4 (was 0.16, lit from 92% over 30%: the lower half of the screen read as ghosts)
+        const t = clamp((H * 1.0 - p.getBoundingClientRect().top) / (H * 0.2));
+        p.style.opacity = (0.4 + 0.6 * t).toFixed(3);
       }
     };
     const ask = () => { if (!raf) raf = requestAnimationFrame(draw); };

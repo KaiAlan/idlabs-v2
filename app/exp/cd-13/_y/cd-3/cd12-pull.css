@@ -143,7 +143,7 @@
 .cd12-cd-metal { mix-blend-mode: multiply;
   background: conic-gradient(from var(--la), #fff 0deg, #c5cad1 28deg, #8e949c 90deg, #c5cad1 152deg, #fff 180deg, #c5cad1 208deg, #8e949c 270deg, #c5cad1 332deg, #fff 360deg); }
 /* the rainbow: two wedges on the light's line, the spectrum running out from the middle, nearer the hub the nearer the light */
-.cd12-h-cd .cd12-h-disc-shine > .cd12-cd-rain { opacity: 0.6; mix-blend-mode: hard-light;
+.cd12-h-cd .cd12-h-disc-shine > .cd12-cd-rain { opacity: 0.28; /* (cd-13, 2026-12-21: the no-WebGL fallback's rainbow down too) */ mix-blend-mode: hard-light;
   background: radial-gradient(circle, transparent calc(14% + var(--ld) * 6%), #7a5cff calc(22% + var(--ld) * 8%), #3fa9ff calc(32% + var(--ld) * 9%), #39e0c8 calc(42% + var(--ld) * 9%), #9cf05a calc(52% + var(--ld) * 9%), #ffe14d calc(62% + var(--ld) * 8%), #ff9a3c calc(72% + var(--ld) * 7%), #ff4f7a calc(82% + var(--ld) * 6%), transparent calc(94% + var(--ld) * 4%));
   -webkit-mask: conic-gradient(from calc(var(--la) - 26deg), transparent 0deg, #000 18deg, #000 34deg, transparent 52deg, transparent 180deg, #000 198deg, #000 214deg, transparent 232deg), var(--hole);
   mask: conic-gradient(from calc(var(--la) - 26deg), transparent 0deg, #000 18deg, #000 34deg, transparent 52deg, transparent 180deg, #000 198deg, #000 214deg, transparent 232deg), var(--hole);
@@ -319,3 +319,6 @@ html:not([data-theme]) :is(.opt-tabs[aria-label='End options'], .opt-tabs-open[a
 .cd12-h-reel[data-gl] .cd12-reel-say { display: none; }
 .cd12-h-reel[data-gl] .cd12-reel-say-gl { display: inline; font-size: 6.8px; letter-spacing: 0.24em; fill: #000; } /* (the user: still not visible: 5.4 was ~7px on screen, lost under the TV; ~10 to 16px now) */
 .cd12-pull[data-corner] .cd12-reel-say-gl { display: none; }
+
+/* /exp/cd-13 (2026-12-21, the user): the CD a little smaller at rest, about four fifths (was clamp(560px, 68vw, 1300px)) */
+.cd12-h-disc.cd12-h-cd { --w: clamp(460px, 55vw, 1050px); }
