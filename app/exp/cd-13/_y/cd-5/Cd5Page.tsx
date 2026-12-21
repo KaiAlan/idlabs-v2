@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Cd3Page, { BEFORE_PAINT } from '../cd-3/Cd3Page';
 import Cd5Tv from './Cd5Tv';
-import Cd6Film from '../../../cd-6/Cd6Film';
+import Cd6Film from '../cd-6/Cd6Film';
 import Cd5Sound from './Cd5Sound';
 import Cd5Switch from './Cd5Switch';
 
