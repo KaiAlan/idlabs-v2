@@ -18,6 +18,10 @@ import HtmlMark from '../components/HtmlMark';
 import { HOME_JSON_LD, SITE_URL, ldJson } from '../components/seo';
 import PhoneSettle from '../components/flow/PhoneSettle';
 // phone layout for this page, last so it wins (2026-11-17)
+import { preload } from 'react-dom';
+
+// (2026-12-21, the user) the hero's face first: Season Mix preloaded here, not site-wide (most pages never show it)
+const SEASON_MIX = '/experiment/fonts/season-mix-regular.otf';
 import '../components/flow/mobile.css';
 
 /* The home page: /home-4 with its picks made and no option tabs (2026-11-14). The "Video first" loader
@@ -48,6 +52,7 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
+  preload(SEASON_MIX, { as: 'font', type: 'font/otf', crossOrigin: '' });
   return (
     <>
       {/* who we are, for search and answer engines: the organization and the website (components/seo.ts) */}

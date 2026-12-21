@@ -24,7 +24,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preload" href="/assets/texture.webp" as="image" type="image/webp" fetchPriority="high" />
-        <link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
+        {/* (2026-12-21, the user: no Instrument Serif preload; it is no page's first screen, so it loads as its text needs it.
+            Season Mix, the heroes' face, is preloaded by the pages that open on it: the home page and /exp/cd-14) */}
         <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
       <body><SmoothScroll />{children}<Analytics /></body>
