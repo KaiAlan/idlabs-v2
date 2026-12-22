@@ -429,3 +429,19 @@ html[data-cd10-dark][data-tv-calm] .cd10[data-jolt] :is(.cd10-say, .cd10-under) 
     var(--cd10-bg, #0a0b0c);
   background-origin: border-box;
 }
+/* (2026-12-22, the user: the corners closer) on the 2 months' board, the ticks drawn in from the frame's edge, most of
+   the way to the boards (the frame's pad is 3vw, 14px on a phone) */
+.cd10 .cd10-frame {
+  --ti: 1.9vw;
+  background:
+    linear-gradient(var(--tk), var(--tk)) left var(--ti) top var(--ti) / var(--tl) 1px no-repeat,
+    linear-gradient(var(--tk), var(--tk)) left var(--ti) top var(--ti) / 1px var(--tl) no-repeat,
+    linear-gradient(var(--tk), var(--tk)) right var(--ti) top var(--ti) / var(--tl) 1px no-repeat,
+    linear-gradient(var(--tk), var(--tk)) right var(--ti) top var(--ti) / 1px var(--tl) no-repeat,
+    linear-gradient(var(--tk), var(--tk)) left var(--ti) bottom var(--ti) / var(--tl) 1px no-repeat,
+    linear-gradient(var(--tk), var(--tk)) left var(--ti) bottom var(--ti) / 1px var(--tl) no-repeat,
+    linear-gradient(var(--tk), var(--tk)) right var(--ti) bottom var(--ti) / var(--tl) 1px no-repeat,
+    linear-gradient(var(--tk), var(--tk)) right var(--ti) bottom var(--ti) / 1px var(--tl) no-repeat,
+    var(--cd10-bg, #0a0b0c);
+}
+@media (max-width: 760px) { .cd10 .cd10-frame { --ti: 7px; } }
