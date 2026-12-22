@@ -85,3 +85,4 @@ html[data-cd10-dark]:not([data-cd10-board]) .cd14-ds { opacity: 1; visibility: v
 .cd14-ds .r-tl { left: 28px; top: 28px; } .cd14-ds .r-tr { right: 28px; top: 28px; }
 .cd14-ds .r-bl { left: 28px; bottom: 30px; }
 .cd14-ds .r-star { right: 28px; top: 50px; left: auto; }
+.cd10-frame[data-small] .cd14-d { display: none; }

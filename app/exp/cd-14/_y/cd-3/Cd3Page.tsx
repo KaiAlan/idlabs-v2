@@ -202,7 +202,7 @@ const YEARS = 'In 2 years of working at identity labs you will be working with t
 const SCENE1_LINE = 'Every launch begins with you and the founder going deep into the product';
 
 // stack: the sideways strip as a deck of cards (/exp/cd-10)
-export default function Cd3Page({ script = true, noteApart = false, names = 'center', pics = false, office, stack = false, endOnly = false }: { script?: boolean; noteApart?: boolean; names?: 'left' | 'center'; pics?: boolean; stack?: boolean; endOnly?: boolean; office?: { dir: string; count: number; poster: string; glitch?: [number, number][] } }) {
+export default function Cd3Page({ script = true, noteApart = false, names = 'center', pics = false, office, stack = false, endOnly = false, darkOnly = false }: { darkOnly?: boolean; script?: boolean; noteApart?: boolean; names?: 'left' | 'center'; pics?: boolean; stack?: boolean; endOnly?: boolean; office?: { dir: string; count: number; poster: string; glitch?: [number, number][] } }) {
   /* endOnly (/exp/cd-12-end, 2026-12-18, the user: to try the ending without scrolling all the way down): the page's
      dark end alone, the last of the videos and then the pull (Cd12Pull) */
   if (endOnly) return (
@@ -237,6 +237,49 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
     // eslint-disable-next-line @next/next/no-img-element
     stack ? <img key="board" src="/assets/careers/cd/wispr-storyboard.webp" alt="" loading="lazy" draggable={false} /> : <div key="board" className="cd3-ph"><p className="cd3-ph-name">Scene 2 · video to come</p></div>,
   ];
+  // the deck, from the ideas to the launch and the two years after it (also /exp/cd-14-dark-outlines, alone)
+  const deck = (
+        /* /exp/cd-10 (2026-12-12, the user): the same as a deck of cards, each section's line over its picture */
+        <Cd10Stack outlines={darkOnly} label="From the idea to the launch" words={MONTHS_LINE} before={earlier} points={YEAR_POINTS}
+          /* (/exp/cd-14, 2026-12-22, the user: the old endings back by tabs) the Ring ending's two years: cd-9's graph */
+          timeline={<Cd9Timeline say={<p className="cd9-t-say" data-reveal="" style={d0(0, 22)}><T text={YEARS} /></p>} launches={LAUNCHES} />}
+          yearsLine={<p data-reveal="" style={d0(0, 14)}><T text={YEARS} /></p> /* (the Boards and Reel endings' words over the two years, as cd-10's) */}
+          /* /exp/cd-12 (2026-12-15, the user): cd-10's growth ending, the two years' line up its curve (Cd10Stack) */
+          years={null /* (2026-12-18, the user) the words on the curve now (YEAR_POINTS), not over it */}
+          // eslint-disable-next-line @next/next/no-img-element
+          launch={<img src="/assets/launches/hd/wispr-flow-feature-release.webp" alt="" loading="lazy" draggable={false} />}
+          cards={[
+          /* (2026-12-18, the client: "stick to what I have written in the Notion, don't add or change anything") each
+             card's words are its Notion bullet as written; no handwritten notes. (/exp/cd-13, 2026-12-19, the user: no
+             longer split between the line over the card and the words beneath it: all of it over the card, in two lines as needed) */
+          { say: <Line n={0} text="You’re *rejecting 400+ features* to arrive at 3 that the launch gets built around" />, node: new URLSearchParams(location.search).get('ideas') === 'board' ? <Cd12Ideas /> : <Cd14Jam /> /* (/exp/cd-14, 2026-12-22, the user) the FigJam session (Cd14Jam) by default, the old board at ?ideas=board; Cd3Page mounts on the client only (Cd5Page), so location is there */, hold: 0.55 },
+          { say: <Line n={1} text="Ideas in the room range from “let’s get Charlie Puth to make a beat live with the product” to “what if we got Messi to explain multi-agent AI using a passing move?”" />, node: <Wall /> },
+          { say: <Line n={2} text="*You’re on call with the founder* telling them the demo link needs to be in the 1st tweet. 2nd tweet performs 400% worse." />, node: call },
+          { say: <Line n={3} text="You find inspiration in *unexpected* places." />, node: <Room>{laptop}</Room>, hold: 0.7 },
+          { say: <Line n={4} text="You build the second by second storyboard for *a product a company has bet everything on*" />, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
+          { say: <Line n={5} text="*You’re on set working hands on* with the production team to bring the storyboard to life" />, node: <OnSet />, hold: 3.2, immerse: true /* (/exp/cd-13, 2026-12-19, the user: long and smooth: three screens of the page's own scroll, up to the whole screen, staying, back down, Cd10Stack IMM_*; it was 0.55) */ },
+          { say: <Line n={6} text="You’re in the Meta Ads Library pulling every ad a client has ever run, and *turning the narratives that converted into 40 new assets*" />, node: <Cd12Ads /> },
+          { say: <Line n={7} text="You’re up at *2am briefing the editing team* - the founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22." />, node: <EditCut />, hold: 0.55 }, // (2026-12-21, the user: the Resolve recording again, not the night picture)
+        ]} />
+  );
+  /* darkOnly (/exp/cd-14-dark-outlines, 2026-12-22, the user: cd-14 kept clean; the page's dark part alone, the deck to
+     the end, with the drawing details' tabs, to judge them): the deck, the videos, the pull */
+  if (darkOnly) return (
+    <main className={`cd cd3${noteApart ? ' cd3-c5' : ''}`}>
+      {script && <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT }} />}
+      <CdReveal />
+      <Cd3Scroll />
+      <Cd12EndDark />
+      <Cd9Aha />
+      <Cd12Calm />
+      <a className="wordmark cd-mark" href="/" aria-label="Identity Labs home"><span>Identity</span><span className="wm-space"> </span><em>Labs</em></a>
+      <section className="cd3-grid cd3-process" aria-label="Our creative process">
+        {deck}
+        <Cd9Voices label="Alex, Jonathan and Mehul on our creative process" people={['Alex', 'Jonathan', 'Mehul']} />
+      </section>
+      <Cd12Pull href="/careers/creative-director" />
+    </main>
+  );
   return (
     <main className={`cd cd3${noteApart ? ' cd3-c5' : ''}`}>
       {script && <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT }} />}
@@ -364,28 +407,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
         {/* at its end it all draws back into one board round the words (Cd9Strip's pull back): `before`, what came
             ahead of the strip */}
         {stack ? (
-        /* /exp/cd-10 (2026-12-12, the user): the same as a deck of cards, each section's line over its picture */
-        <Cd10Stack label="From the idea to the launch" words={MONTHS_LINE} before={earlier} points={YEAR_POINTS}
-          /* (/exp/cd-14, 2026-12-22, the user: the old endings back by tabs) the Ring ending's two years: cd-9's graph */
-          timeline={<Cd9Timeline say={<p className="cd9-t-say" data-reveal="" style={d0(0, 22)}><T text={YEARS} /></p>} launches={LAUNCHES} />}
-          yearsLine={<p data-reveal="" style={d0(0, 14)}><T text={YEARS} /></p> /* (the Boards and Reel endings' words over the two years, as cd-10's) */}
-          /* /exp/cd-12 (2026-12-15, the user): cd-10's growth ending, the two years' line up its curve (Cd10Stack) */
-          years={null /* (2026-12-18, the user) the words on the curve now (YEAR_POINTS), not over it */}
-          // eslint-disable-next-line @next/next/no-img-element
-          launch={<img src="/assets/launches/hd/wispr-flow-feature-release.webp" alt="" loading="lazy" draggable={false} />}
-          cards={[
-          /* (2026-12-18, the client: "stick to what I have written in the Notion, don't add or change anything") each
-             card's words are its Notion bullet as written; no handwritten notes. (/exp/cd-13, 2026-12-19, the user: no
-             longer split between the line over the card and the words beneath it: all of it over the card, in two lines as needed) */
-          { say: <Line n={0} text="You’re *rejecting 400+ features* to arrive at 3 that the launch gets built around" />, node: new URLSearchParams(location.search).get('ideas') === 'board' ? <Cd12Ideas /> : <Cd14Jam /> /* (/exp/cd-14, 2026-12-22, the user) the FigJam session (Cd14Jam) by default, the old board at ?ideas=board; Cd3Page mounts on the client only (Cd5Page), so location is there */, hold: 0.55 },
-          { say: <Line n={1} text="Ideas in the room range from “let’s get Charlie Puth to make a beat live with the product” to “what if we got Messi to explain multi-agent AI using a passing move?”" />, node: <Wall /> },
-          { say: <Line n={2} text="*You’re on call with the founder* telling them the demo link needs to be in the 1st tweet. 2nd tweet performs 400% worse." />, node: call },
-          { say: <Line n={3} text="You find inspiration in *unexpected* places." />, node: <Room>{laptop}</Room>, hold: 0.7 },
-          { say: <Line n={4} text="You build the second by second storyboard for *a product a company has bet everything on*" />, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
-          { say: <Line n={5} text="*You’re on set working hands on* with the production team to bring the storyboard to life" />, node: <OnSet />, hold: 3.2, immerse: true /* (/exp/cd-13, 2026-12-19, the user: long and smooth: three screens of the page's own scroll, up to the whole screen, staying, back down, Cd10Stack IMM_*; it was 0.55) */ },
-          { say: <Line n={6} text="You’re in the Meta Ads Library pulling every ad a client has ever run, and *turning the narratives that converted into 40 new assets*" />, node: <Cd12Ads /> },
-          { say: <Line n={7} text="You’re up at *2am briefing the editing team* - the founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22." />, node: <EditCut />, hold: 0.55 }, // (2026-12-21, the user: the Resolve recording again, not the night picture)
-        ]} />
+        deck
         ) : (
         <Cd9Strip label="From the idea to the launch"
           say={MONTHS_LINE} before={earlier}>

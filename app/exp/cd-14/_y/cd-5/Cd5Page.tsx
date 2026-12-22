@@ -26,7 +26,7 @@ const UP = 850; // ms from load: the streak drawn out (cd5.css)
 // film: the set showing old film in place of the tube's own texture (/exp/cd-7: cd-6's grain, dust, hairs
 // and scratches, under the bulge so they bend with the picture)
 // plainGallery: the set switched off through its glitch for the gallery, on again after it (/exp/cd-8)
-export default function Cd5Page({ film = false, plainGallery = false, office, stack = false, endOnly = false }: { stack?: boolean; endOnly?: boolean; film?: boolean; plainGallery?: boolean; office?: { dir: string; count: number; poster: string; glitch?: [number, number][] } }) {
+export default function Cd5Page({ film = false, plainGallery = false, office, stack = false, endOnly = false, darkOnly = false }: { stack?: boolean; endOnly?: boolean; darkOnly?: boolean; film?: boolean; plainGallery?: boolean; office?: { dir: string; count: number; poster: string; glitch?: [number, number][] } }) {
   const [on, setOn] = useState(false);
   const pic = useRef<HTMLDivElement>(null);
 
@@ -105,7 +105,7 @@ export default function Cd5Page({ film = false, plainGallery = false, office, st
       <div className="tv-dark" aria-hidden="true" />
       <div className="tv-pic">
         <div ref={pic} className="tv-pic-in">
-          {on && <Cd3Page script={false} noteApart office={office} stack={stack} endOnly={endOnly} />}
+          {on && <Cd3Page script={false} noteApart office={office} stack={stack} endOnly={endOnly} darkOnly={darkOnly} />}
           {/* no footer (2026-12-17, the user): its links and the rest are in the end credits (Cd12Credits) */}
         </div>
       </div>

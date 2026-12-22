@@ -211,9 +211,11 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 // (/exp/cd-14, 2026-12-21, the user: the gallery laggy) the page's scroll as Lenis holds it: reading window.scrollY makes the browser
 // restyle and lay out the page there and then if anything has changed; Lenis's own number costs nothing (window.scrollY without it)
 const scrollAt = () => (window as unknown as { __lenis?: { animatedScroll: number } }).__lenis?.animatedScroll ?? window.scrollY;
-export default function Cd10Stack({ label, cards, before, words, launch, years, points, timeline, yearsLine, end: endFirst = 'growth' }: { label: string; cards: Card[]; before: ReactNode[]; words: ReactNode; launch: ReactNode; years: ReactNode; points: YearPoint[]; timeline?: ReactNode; yearsLine?: ReactNode; end?: End }) {
+export default function Cd10Stack({ outlines = false, label, cards, before, words, launch, years, points, timeline, yearsLine, end: endFirst = 'growth' }: { outlines?: boolean; label: string; cards: Card[]; before: ReactNode[]; words: ReactNode; launch: ReactNode; years: ReactNode; points: YearPoint[]; timeline?: ReactNode; yearsLine?: ReactNode; end?: End }) {
   const [ending, pickEnd] = useOption<End>('end', ENDS, endFirst);
-  const [deco, pickDeco] = useOption<Deco>('deco', DECOS, 'none');
+  // (2026-12-22, the user: cd-14 kept clean) the details only on /exp/cd-14-dark-outlines (`outlines`)
+  const [decoPicked, pickDeco] = useOption<Deco>('deco', DECOS, 'schematic');
+  const deco: Deco = outlines ? decoPicked : 'none';
   const [body, setBody] = useState<HTMLElement | null>(null);
   useEffect(() => setBody(document.body), []);
   const launches = points.slice(0, -1), turn = points[points.length - 1];
@@ -442,7 +444,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       const v = o.toFixed(3);
       if (shown.get(n) === v) return;
       shown.set(n, v);
-      if (n === frame1) html.toggleAttribute('data-cd10-board', o > 0.02); // (Cd14DecoScreen gives way to the board's own)
+      if (n === frame1 && outlines) html.toggleAttribute('data-cd10-board', o > 0.02 && !frame1.hasAttribute('data-small')); // (Cd14DecoScreen gives way to the board's own)
       n.style.opacity = v; n.style.visibility = o > 0 ? 'visible' : 'hidden';
     };
 
@@ -736,6 +738,8 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
         const box = (n: HTMLElement, x: number, y: number, w: number, h: number) => { n.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px, ${(y - h / 2).toFixed(1)}px, 0)`; n.style.width = `${w.toFixed(1)}px`; n.style.height = `${h.toFixed(1)}px`; };
         box(frame1, bx, by, b1.w * K, b1.h * K);
         show(frame1, smooth(clamp((z - 0.5) / 0.2)));
+        // (/exp/cd-14-dark-outlines: the board's own details only while it is full size; small, the screen's again)
+        if (outlines) { const sm = K < 0.9; frame1.toggleAttribute('data-small', sm); html.toggleAttribute('data-cd10-board', !sm && +(frame1.style.opacity || 0) > 0.02); }
         // the bigger frame, drawn in from past the screen's edges by the same zoom
         const f = K / b1.k, [sx, sy0] = b1.slot(0);
         box(frame2, bx - sx * f, by + (b1.ftop + b1.fh / 2 - sy0) * f, b1.fw * f, b1.fh * f);
@@ -993,11 +997,11 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       </div>
       {/* (2026-12-21: no tabs left: the notes beside, the shots flipped) (2026-12-22: the endings' tabs back, on the body, as Cd10End's) */}
       {body && createPortal(
-        <OptionTabs dark selector=".cd10" when={endHere} label="Ending options" groups={[{ label: 'Ending', options: ENDS, value: ending, onChange: (v) => {
+        <OptionTabs dark selector=".cd10" when={outlines ? () => true : endHere} label="Ending options" groups={[{ label: 'Ending', options: ENDS, value: ending, onChange: (v) => {
           pickEnd(v as End);
           // to where it starts, to be seen from there
           window.dispatchEvent(new Event('cd10-replay'));
-        } }, { label: 'Details', options: DECOS, value: deco, onChange: (v) => pickDeco(v as Deco) }]} />, body)}
+        } }, ...(outlines ? [{ label: 'Details', options: DECOS, value: deco, onChange: (v: string) => pickDeco(v as Deco) }] : [])]} />, body)}
       {body && deco !== 'none' && createPortal(<Cd14DecoScreen look={deco} />, body)}
     </section>
     {ending === 'ring' && timeline}
