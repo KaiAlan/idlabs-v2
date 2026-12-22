@@ -53,7 +53,7 @@ const TEXTS = [
   'Ideas are flying around the *room*',
   'You’re on call with the *founder*',
   'You find inspiration in *unexpected* places.',
-  'You build the whole second by second storyboard *from scratch*',
+  'You build the second by second *storyboard*',
   'You’re on set working *hands on* with the production team',
   'You’re in the Meta *Ads Library*',
   'You’re up at *2am* briefing the editing team',

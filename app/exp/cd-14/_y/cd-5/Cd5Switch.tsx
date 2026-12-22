@@ -50,7 +50,19 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
   const tvRef = useRef(true); // the set as it is now, for the auto switch's listeners
   const want = useRef<boolean | null>(null); // what the auto switch asked for, if not yet played
 
-  useEffect(() => () => { delete document.documentElement.dataset.tvOff; }, []);
+  useEffect(() => () => { delete document.documentElement.dataset.tvOff; delete document.documentElement.dataset.tvKeep; }, []);
+
+  /* /exp/cd-14 (2026-12-22, the user: the TV only over the hero's film, then the button back to turn it on if one wants):
+     past the hero (html[data-tv-beyond], Cd12Calm) the set is off unless kept on by hand (html[data-tv-keep]); the button
+     shows and flips that there, and the plain on/off (html[data-tv-off]) over the film */
+  const beyond = () => 'tvBeyond' in document.documentElement.dataset;
+  const shown = () => { const d = document.documentElement.dataset; return beyond() ? 'tvKeep' in d : !('tvOff' in d); };
+  useEffect(() => {
+    const mo = new MutationObserver(() => setTv(shown()));
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tv-beyond', 'data-tv-keep', 'data-tv-off'] });
+    return () => mo.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const settle = () => {
     if (want.current === null || busy.current) return;
@@ -97,9 +109,10 @@ export default function Cd5Switch({ auto }: { auto?: string } = {}) {
     if (busy.current) return false;
     const root = document.documentElement;
     if (!('tvDone' in root.dataset)) return false;
-    const to = apply ? tvRef.current : target ?? !tvRef.current;
+    const keepIt = !apply && target === undefined && beyond(); // by hand, past the hero
+    const to = apply ? tvRef.current : keepIt ? !('tvKeep' in root.dataset) : target ?? !tvRef.current;
     if (target === undefined && !apply) want.current = null; // by hand: the auto switch waits for its next edge
-    const set = apply ?? (() => {
+    const set = apply ?? (keepIt ? () => { root.toggleAttribute('data-tv-keep', to); if (to) { delete root.dataset.tvOff; tvRef.current = true; } setTv(shown()); } : () => {
       if (to) delete root.dataset.tvOff;
       else root.dataset.tvOff = '';
       tvRef.current = to;

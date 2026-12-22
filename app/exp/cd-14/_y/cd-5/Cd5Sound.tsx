@@ -146,7 +146,7 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
     // blip n (of the eight), at a level, a speed, for at most len seconds (faded off at the end)
     let next = 0;
     const blip = (level: number, rate = 1, len = SLOT, n = next++ % BLIPS) => {
-      if (!buf.blips || !live() || tvOff()) return;
+      if (!buf.blips || !live() || tvOff() || 'tvPast' in root.dataset) return;
       const t = ctx.currentTime;
       const s = ctx.createBufferSource(), g = ctx.createGain();
       s.buffer = buf.blips; s.playbackRate.value = rate;
@@ -244,9 +244,9 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       const watch = new MutationObserver(() => hush());
       /* (2026-12-16, the user: no hiss over the opening; after it, on the scroll, the hiss, lower, the backtrack over it)
          none while the opening is on screen (html[data-cd12-open], Cd12Open), and LEVEL.bed lowered (0.8 to 0.45) */
-      const hush = () => { if (!alive) { watch.disconnect(); return; } quiet.gain.setTargetAtTime('cd12Open' in root.dataset ? 0 : 'tvCalm' in root.dataset ? 0.25 : 0.6 /* (/exp/cd-13, 2026-12-19, the user: the usual subtler; it was 1) */, ctx.currentTime, 'tvCalm' in root.dataset ? 0.5 : 1.4); }; // (2026-12-16, the user: 10% was lost; a quarter, very subtle but there) // (up slowly, never a sudden rise) // (2026-12-16, the user: quiet, the hiss at 10%)
+      const hush = () => { if (!alive) { watch.disconnect(); return; } quiet.gain.setTargetAtTime('cd12Open' in root.dataset || 'tvPast' in root.dataset /* (/exp/cd-14: none past the hero) */ ? 0 : 'tvCalm' in root.dataset ? 0.25 : 0.6 /* (/exp/cd-13, 2026-12-19, the user: the usual subtler; it was 1) */, ctx.currentTime, 'tvCalm' in root.dataset ? 0.5 : 1.4); }; // (2026-12-16, the user: 10% was lost; a quarter, very subtle but there) // (up slowly, never a sudden rise) // (2026-12-16, the user: quiet, the hiss at 10%)
       hush();
-      watch.observe(root, { attributes: true, attributeFilter: ['data-tv-calm', 'data-cd12-open'] });
+      watch.observe(root, { attributes: true, attributeFilter: ['data-tv-calm', 'data-cd12-open', 'data-tv-past'] });
       // (2026-12-16, the user: no swell of the hiss between the page's two kinds any more; Cd12Calm no longer asks)
       s.connect(g); g.connect(quiet); quiet.connect(tvg);
       s.start(t, Math.random() * 5);
@@ -258,7 +258,7 @@ export default function Cd5Sound({ channel = true }: { channel?: boolean } = {})
       const data = new Float32Array(an.fftSize);
       let avg = 0;
       hiss.read = () => {
-        if (!live() || !hissWant || 'tvOff' in root.dataset) return NaN;
+        if (!live() || !hissWant || 'tvOff' in root.dataset || 'tvPast' in root.dataset) return NaN;
         an.getFloatTimeDomainData(data);
         let e = 0;
         for (let i = 0; i < data.length; i++) e += data[i] * data[i];

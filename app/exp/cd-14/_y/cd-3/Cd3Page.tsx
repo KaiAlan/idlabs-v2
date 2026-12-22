@@ -266,8 +266,8 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
         src="/assets/cd12/macbook-air-2008-sm.mp4" webm="/assets/cd12/macbook-air-2008.webm" cut="/assets/cd12/macbook-air-2008-laptop.webp" stop="/assets/cd12/macbook-air-2008-stop.webp" still="https://i.ytimg.com/vi/ffnspcID1lQ/maxresdefault.jpg"
         label="Steve Jobs unveils the first MacBook Air, 2008"
         line={<p data-reveal="" style={d0(1100, 22)}><T text="Watch Steve Jobs unveil the first MacBook Air." /></p>}
-        aha={<p>We call this the <em>“aha”</em> moment.</p>}
-        note="We call this the “aha” moment"
+        aha={<p>This is what we call the <em>‘aha’</em> moment</p>}
+        note="This is what we call the ‘aha’ moment"
       />
 
       {/* (/exp/cd-13, 2026-12-21, the user) a screen of its own between the opening and the clients: the line, its words
@@ -376,25 +376,25 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
           /* (2026-12-18, the client: "stick to what I have written in the Notion, don't add or change anything") each
              card's words are its Notion bullet as written; no handwritten notes. (/exp/cd-13, 2026-12-19, the user: no
              longer split between the line over the card and the words beneath it: all of it over the card, in two lines as needed) */
-          { say: <Line n={0} text="You’re *rejecting 400+* product and design features, visuals, storyboard ideas, hooks before arriving at the 3-4 that the whole launch gets built around" />, node: new URLSearchParams(location.search).get('ideas') === 'board' ? <Cd12Ideas /> : <Cd14Jam /> /* (/exp/cd-14, 2026-12-22, the user) the FigJam session (Cd14Jam) by default, the old board at ?ideas=board; Cd3Page mounts on the client only (Cd5Page), so location is there */, hold: 0.55 },
+          { say: <Line n={0} text="You’re *rejecting 400+* features to arrive at 3 that the launch gets built around" />, node: new URLSearchParams(location.search).get('ideas') === 'board' ? <Cd12Ideas /> : <Cd14Jam /> /* (/exp/cd-14, 2026-12-22, the user) the FigJam session (Cd14Jam) by default, the old board at ?ideas=board; Cd3Page mounts on the client only (Cd5Page), so location is there */, hold: 0.55 },
           { say: <Line n={1} text="*Ideas in the room* range from “let’s get Charlie Puth to make a beat live with the product” to “what if we got Messi to explain multi-agent AI using a passing move?”" />, node: <Wall /> },
-          { say: <Line n={2} text="You’re on call with the founder telling them the demo link needs to be in the first tweet. *Second tweet performs 400% worse*." />, node: call },
+          { say: <Line n={2} text="*You’re on call with the founder* telling them the demo link needs to be in the 1st tweet. 2nd tweet performs 400% worse." />, node: call },
           { say: <Line n={3} text="You find inspiration in *unexpected* places." />, node: <Room>{laptop}</Room>, hold: 0.7 },
-          { say: <Line n={4} text="You build the whole *second by second storyboard* from scratch that will tell the story of a product an entire company has bet its success on" />, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
+          { say: <Line n={4} text="You build the *second by second storyboard* for a product a company has bet everything on" />, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
           { say: <Line n={5} text="You’re on set working hands on with the production team to *bring the storyboard to life*" />, node: <OnSet />, hold: 3.2, immerse: true /* (/exp/cd-13, 2026-12-19, the user: long and smooth: three screens of the page's own scroll, up to the whole screen, staying, back down, Cd10Stack IMM_*; it was 0.55) */ },
-          { say: <Line n={6} text="You’re in the Meta Ads Library pulling every ad a client has ever run, cross-referencing with their top-performing organic posts, finding *which narratives actually converted* — and turning those into 40 new assets." />, node: <Cd12Ads /> },
-          { say: <Line n={7} text="You’re up at *2am briefing the editing team* the founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22." />, node: <EditCut />, hold: 0.55 }, // (2026-12-21, the user: the Resolve recording again, not the night picture)
+          { say: <Line n={6} text="You’re in the Meta Ads Library pulling every ad a client has ever run, and turning the *narratives that converted* into 40 new assets" />, node: <Cd12Ads /> },
+          { say: <Line n={7} text="You’re up at *2am briefing the editing team* - the founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22." />, node: <EditCut />, hold: 0.55 }, // (2026-12-21, the user: the Resolve recording again, not the night picture)
         ]} />
         ) : (
         <Cd9Strip label="From the idea to the launch"
           say={MONTHS_LINE} before={earlier}>
           {/* the rejected ideas scattered round their line, crossed out by the scroll (Cd9Rejects) */}
           <Cd9Rejects>
-            <p className="cd9-h-line"><T text="You’re rejecting 400+ product and design features, visuals, storyboard ideas, hooks before arriving at the 3-4 that the whole launch gets built around" tone="ink" /></p>
+            <p className="cd9-h-line"><T text="You’re rejecting 400+ features to arrive at 3 that the launch gets built around" tone="ink" /></p>
           </Cd9Rejects>
           <HText text="Ideas in the room range from “let’s get Charlie Puth to make a beat live with the product” to “what if we got Messi to explain multi-agent AI using a passing move?”" />
           <HMedia kind="grid" note="Image: the ideas in the room" />
-          <HText text="You’re on call with the founder telling them the demo link needs to be in the first tweet." ink="Second tweet performs 400% worse." />
+          <HText text="You’re on call with the founder telling them the demo link needs to be in the 1st tweet." ink="2nd tweet performs 400% worse." />
           {/* the call itself, a Google Meet with the captions on (Cd9Meet) */}
           {call}
           <HText text="You find inspiration in unexpected places." story={STORY} />
@@ -402,11 +402,11 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
           {laptop}
           {/* the storyboard's sheets, dealt one by one out of a deck standing in depth (Cd9Board) */}
           <Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">
-            <p className="cd9-h-line"><T text="You build the whole second by second storyboard from scratch that will tell the story of a product an entire company has bet its success on" tone="ink" /></p>
+            <p className="cd9-h-line"><T text="You build the second by second storyboard for a product a company has bet everything on" tone="ink" /></p>
           </Cd9Board>
           <HText text="You’re on set working hands on with the production team to bring the storyboard to life" />
           {set}
-          <HText text="You’re in the Meta Ads Library pulling every ad a client has ever run, cross-referencing with their top-performing organic posts, finding which narratives actually converted — and turning those into 40 new assets." />
+          <HText text="You’re in the Meta Ads Library pulling every ad a client has ever run, and turning the narratives that converted into 40 new assets" />
           <HText text="You’re up at 2am briefing the editing team - the founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22." />
         </Cd9Strip>
         )}

@@ -128,7 +128,8 @@ export default function Cd3Stage() {
         if (el.classList.contains('cd12-open') && e > 0 && x < 1) {
           el.style.filter = 'none';
           el.style.opacity = (1 - easeOut(x)).toFixed(3);
-          el.style.transform = x > 0 ? `scale(${(1 - 0.06 * easeOut(x)).toFixed(4)})` : 'none';
+          // (/exp/cd-14, 2026-12-22, the user: the film going small as it left looked bad) full size, only fading; it was scaled to 94%
+          el.style.transform = 'none';
         }
         if (e <= 0 || x >= 1) return;
         wave(parts, e, x);

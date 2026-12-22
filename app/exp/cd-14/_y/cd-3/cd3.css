@@ -602,6 +602,8 @@ html[data-cd9-aha-dark] .cd9-aha {
 /* the body in caps, as the site's mono is elsewhere (the user, 2026-12-12), opened up a touch */
 .cd9-aha-p { margin: 0 0 20px; font-size: 14px; line-height: 1.8; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.16; transition: opacity 0.12s linear; }
 .cd9-aha-list { margin: 0 0 20px; padding-left: 1.6em; }
+/* (/exp/cd-14, 2026-12-22, the doc) 'Aha' moment is an Identity Labs invented term: underlined, in medium */
+.cd9-aha-term { font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .cd9-aha-list .cd9-aha-p { margin-bottom: 14px; padding-left: 0.3em; }
 .cd9-aha em { font-style: italic; }
 /* the doc's highlights: a warm marker, as in the doc */

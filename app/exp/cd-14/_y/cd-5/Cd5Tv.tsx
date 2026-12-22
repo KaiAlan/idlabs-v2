@@ -207,6 +207,39 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
     let tearing = false;
     const tear = (on: boolean) => { if (on !== tearing) { tearing = on; root.toggleAttribute('data-tv-tear', on); } };
     K = Number.isFinite(k) ? Math.min(0.4, Math.max(0, k)) : K0;
+    /* /exp/cd-14 (2026-12-22, the user: the TV's going off and on snappy): the bend's strength (bf, 0 flat … 1 full) eased
+       over PAST_T as html[data-tv-past] comes and goes (Cd12Calm), on the rim's curve (cd5.css --tv-past-e); every bend's
+       displacement at full × bf, so the picture unwinds to flat and winds back, never jumping */
+    // cubic-bezier(0.45, 0, 0.2, 1), the CSS's: x(u) solved by Newton's method, then y(u)
+    const PAST_T = 1100, bz = (a: number, b: number, u: number) => 3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u;
+    const ease = (t: number) => { let u = t; for (let n = 0; n < 8; n++) { const d = (bz(0.45, 0.2, u + 1e-4) - bz(0.45, 0.2, u)) / 1e-4; if (!d) break; u -= (bz(0.45, 0.2, u) - t) / d; u = Math.min(1, Math.max(0, u)); } return bz(0, 1, u); };
+    let full = 0, bf = 'tvPast' in root.dataset ? 0 : 1, bfRaf = 0;
+    const setBend = () => {
+      const v = `${(full * bf).toFixed(2)}`;
+      // the rim's corners and its hair of black on the same clock (cd5.css .tv-edge, --bf), set on the rim alone (on the
+      // root every element would restyle); html[data-tv-flat] once flat: the set's layers no longer painted
+      (document.querySelector('.tv-edge') as HTMLElement | null)?.style.setProperty('--bf', bf.toFixed(4));
+      if ((bf === 0) !== ('tvFlat' in root.dataset)) root.toggleAttribute('data-tv-flat', bf === 0);
+      mapDisp.current?.setAttribute('scale', v);
+      calmF.current?.querySelector('feDisplacementMap')?.setAttribute('scale', v);
+      clean.current?.querySelectorAll('feDisplacementMap').forEach((n) => n.setAttribute('scale', v));
+    };
+    const bendTo = () => {
+      cancelAnimationFrame(bfRaf);
+      const to = 'tvPast' in root.dataset ? 0 : 1, from = bf;
+      if (from === to) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { bf = to; setBend(); return; }
+      const t0 = performance.now(), T = PAST_T * Math.abs(to - from);
+      const step = (now: number) => {
+        const t = Math.min(1, (now - t0) / T);
+        bf = from + (to - from) * ease(t);
+        setBend();
+        if (t < 1) bfRaf = requestAnimationFrame(step);
+      };
+      bfRaf = requestAnimationFrame(step);
+    };
+    const pastMo = new MutationObserver(bendTo);
+    pastMo.observe(root, { attributes: true, attributeFilter: ['data-tv-past'] });
     const size = () => {
       // the bulge's map, for this window's size
       const W = window.innerWidth, H = window.innerHeight, m = barrel(W, H);
@@ -214,23 +247,22 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
       // the filter's region and the map: the window
       for (const el of [fe, fe.parentElement!]) for (const [k, v] of [['x', '0'], ['y', '0'], ['width', `${W}`], ['height', `${H}`]]) el.setAttribute(k, v);
       fe.setAttribute('href', m.map);
-      mapDisp.current!.setAttribute('scale', `${m.scale}`);
+      full = m.scale;
       // (/exp/cd-13) the quiet's bend: the same map, once, no tear (none shows there), the same softness
       const qf = calmF.current!;
       for (const el of [qf, ...qf.querySelectorAll('feImage')]) for (const [k, v] of [['x', '0'], ['y', '0'], ['width', `${W}`], ['height', `${H}`]]) el.setAttribute(k, v);
       qf.querySelector('feImage')!.setAttribute('href', m.map);
-      qf.querySelector('feDisplacementMap')!.setAttribute('scale', `${m.scale}`);
       // the clean bend's (cd-12's gallery): the same map, read twice, AA px either way along the diagonal
       const cf = clean.current!;
       for (const [k, v] of [['x', '0'], ['y', '0'], ['width', `${W}`], ['height', `${H}`]]) cf.setAttribute(k, v);
       cf.querySelectorAll('feImage').forEach((n) => { for (const [k, v] of [['x', '0'], ['y', '0'], ['width', `${W}`], ['height', `${H}`]]) n.setAttribute(k, v); n.setAttribute('href', m.map); });
-      cf.querySelectorAll('feDisplacementMap').forEach((n) => n.setAttribute('scale', `${m.scale}`));
       // (/exp/cd-14) two reads along the diagonal, 2/3 of AA either way: a bent edge in two shades, not a step (cd-13
       // read it four times, -AA to AA: twelve passes over the whole screen, now six)
       cf.querySelectorAll('feColorMatrix').forEach((n, k) => {
         const v = (((k * 2 - 1) * (2 / 3)) * AA / m.scale).toFixed(5);
         n.setAttribute('values', `1 0 0 0 ${v}  0 1 0 0 ${v}  0 0 1 0 0  0 0 0 1 0`);
       });
+      setBend();
       rollImg.current!.setAttribute('width', `${W}`);
       rollImg.current!.setAttribute('height', `${TALL * H}`);
       gc.width = Math.ceil(window.innerWidth / 2.5);
@@ -329,7 +361,7 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
     let last = 0;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      if ('tvOff' in root.dataset) return; // switched off (Cd5Switch): nothing drawn
+      if ('tvOff' in root.dataset || 'tvPast' in root.dataset) return; // switched off (Cd5Switch), or past the hero (Cd12Calm): nothing drawn
       frame++;
       /* the texture played to the base hiss (2026-12-04, the user: the look matched to the sound;
          hiss.ts): calm at its usual, on a crackle the grain darker and redrawn every other frame, its
@@ -393,7 +425,7 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
     raf = requestAnimationFrame(tick);
 
     return () => {
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf); cancelAnimationFrame(bfRaf); pastMo.disconnect(); root.removeAttribute('data-tv-flat');
       window.removeEventListener('resize', resized); window.clearTimeout(rt);
       delete root.dataset.tv; delete root.dataset.tvBendOld; root.removeAttribute('data-tv-tear');
     };

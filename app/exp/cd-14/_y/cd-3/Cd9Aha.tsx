@@ -20,9 +20,9 @@ const BODY: ReactNode[] = [
   <>Any sufficiently advanced body of knowledge requires its own invented vocabulary</>,
   <>AI: embeddings, tokens, gradients, RL<br />Mathematics: regression, integrals, vectors<br />Vedic philosophy: Brahman, Non-Duality, Samsara</>,
   <>New words are a compression algorithm for understood and repeated concepts. Precision is hard without special vocabulary. Discussion is tiring if you have to re-explain foundational concepts everytime you want to talk about them.</>,
-  <>‘Aha’ moment is an Identity Labs invented term to isolate the single-most interesting aspect of a thing. And work backwards from that. It is the at the core of everything we do : writing, proposals, sales, recruiting, brand, and yes, launches.</>,
+  <>{/* (/exp/cd-14, 2026-12-22, the doc) its first words underlined and stressed, in medium (no bold) */}<span className="cd9-aha-term">‘Aha’ moment is an Identity Labs invented term</span> to isolate the single-most interesting aspect of a thing. We work backwards from aha moments in everything we do : writing, proposals, sales, recruiting, brand, and, launches.</>,
   <>If you’ve watched the <Ref href="https://www.youtube.com/watch?v=MnrJzXM7a6o&t=207s">2007 iPhone keynote</Ref>, you probably remember Steve Jobs announcing 3 products (an iPod, a phone and an internet communicator) and repeating them until the audience realised he was talking about one device, <M>the iphone.</M></>,
-  <>Or the <Ref href="https://www.youtube.com/watch?v=ffnspcID1lQ">MacBook Air launch</Ref> a year later, where he pulled the laptop out of a <M>paper thin, manila office envelope</M> and left the audience speechless.</>,
+  <>Or the <Ref href="https://www.youtube.com/watch?v=ffnspcID1lQ">MacBook Air launch</Ref> you just watched, where he pulled the laptop out of a <M>paper thin, manila office envelope</M> and left the audience speechless.</>,
   <>Why do people still remember these moments almost 20 years later?</>,
   <>Ask anyone who watched them and they’ll remember these exact moments. <M>The envelope. “Are you getting it?”</M></>,
   <>These weren’t moments born out of fluke.</>,
@@ -175,7 +175,7 @@ export default function Cd9Aha() {
       <div className="cd9-aha-scroll" ref={scroller} data-lenis-prevent="">
         <article className="cd9-aha-col">
           <div className="cd9-aha-body">
-            <h2 id="cd9-aha-title" className="cd9-aha-title">So what is an ‘aha’ moment?</h2>
+            <h2 id="cd9-aha-title" className="cd9-aha-title">So what is an ‘aha’ moment™?</h2>
             {BODY.map((b, k) => <p key={k} className="cd9-aha-p">{b}</p>)}
             <ol className="cd9-aha-list">{LIST.map((b, k) => <li key={k} className="cd9-aha-p">{b}</li>)}</ol>
             {AFTER.map((b, k) => <p key={k} className="cd9-aha-p">{b}</p>)}

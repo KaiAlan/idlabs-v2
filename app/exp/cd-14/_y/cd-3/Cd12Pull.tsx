@@ -492,6 +492,7 @@ export default function Cd12Pull({ href, options = false }: { href: string; opti
       el.dataset.corner = '';
       hT = H - C_BOTTOM - (d ? tall * k : CORNER); hxT = cornerX();
     };
+    const FAR = 0.3;
     const pulled = (y: number) => Math.max(0, Math.min(1, (peek() - y) / Math.max(1, peek() - H * 0.42)));
     let state: 'away' | 'peek' | 'open' | 'done' = 'away', raf = 0, then = 0;
     let drag: { y0: number; h0: number; x0: number; hx0: number; moved: boolean; samples: { y: number; t: number }[] } | null = null;
@@ -503,6 +504,10 @@ export default function Cd12Pull({ href, options = false }: { href: string; opti
       el.style.setProperty('--fade', Math.max(0, Math.min(1, f)).toFixed(3));
       // (held at all of it once open: the discs stay small as they go, as wabi's orb)
       el.style.setProperty('--pull', (state === 'peek' ? pulled(hy) : state === 'open' ? 1 : 0).toFixed(3));
+      /* (/exp/cd-14, 2026-12-22, the user: the TV back the moment the CD is pulled far enough) data-far once pulled past
+         FAR of the way up, or open: Cd12Calm brings the set back from then (and lets it go if it falls back) */
+      const far = state === 'open' || state === 'done' || (state === 'peek' && pulled(hy) > FAR);
+      if (far !== ('far' in el.dataset)) el.toggleAttribute('data-far', far);
     };
     /* settled open: into the page's flow for good (the sheet in place of the end's room, the page scrolled to it at
        once, the button where it docked, now riding with the sheet), the page let go */
