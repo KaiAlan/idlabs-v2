@@ -352,7 +352,8 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
             above it and the step's own line on the film as a subtitle, over its last stretch (60-98%) */}
         {/* (/exp/cd-13, 2026-12-21, the user) "Our Creative Process" gone: the section opens on the scene's own line, then the film (no subtitle on it now) */}
         <Step text={SCENE1_LINE} />
-        <Cd3Scene name="Scene 1" label="An office: the creative director and the founder in conversation" frames={office} />
+        {/* (/exp/cd-14, 2026-12-22, the user) the subtitle on the film again too, as cd-12's (its last stretch, 60-98%), the line above kept */}
+        <Cd3Scene name="Scene 1" label="An office: the creative director and the founder in conversation" frames={office} over={office && { text: SCENE1_LINE, from: 0.6, to: 0.98 }} />
 
         {/* /exp/cd-9 (2026-12-12, the user): a size down, the 'aha' moments picked out in ink */}
         <Step text="Then it’s back to the drawing board to find the product’s" ink="‘aha’ moments™" small /> {/* (/exp/cd-13, 2026-12-19, the user) no longer a link to the 'aha' x-ray */}
