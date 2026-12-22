@@ -62,7 +62,7 @@ html.cd3-staged .cd11-watch { margin-top: -45vh; margin-top: -45svh; }
 html.cd3-staged .cd11-say { opacity: 0; }
 .cd.cd3 .cd11-say .cd3-lead {
   max-width: 17em; text-align: center; text-wrap: balance; color: var(--ink);
-  font-size: clamp(30px, 5.4svh, 48px); line-height: 1.3; letter-spacing: 0;
+  font-size: clamp(30px, min(5.4svh, 2.6vw), 48px); line-height: 1.3; letter-spacing: 0;
 }
 /* the wordmark's italic (Source Serif; Season Mix has none), sized to sit with the serif round it */
 .cd11-say em { font-family: var(--wordmark); font-style: italic; font-size: 1.04em; letter-spacing: -0.04em; line-height: 1; }

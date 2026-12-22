@@ -352,7 +352,7 @@ html.cd3-staged .cd3-clients { opacity: 0; }
 html.cd3-staged .cd3-say { opacity: 0; }
 /* the note apart (/exp/cd-5): set as the claim, centred mid-screen */
 .cd3-say { min-height: 100vh; min-height: 100svh; align-content: center; }
-.cd3-say .cd3-lead { font-size: clamp(30px, 5.4svh, 48px); text-align: center; line-height: 1.3; letter-spacing: 0; max-width: 16em; justify-self: center; }
+.cd3-say .cd3-lead { font-size: clamp(30px, min(5.4svh, 2.6vw), 48px); text-align: center; line-height: 1.3; letter-spacing: 0; max-width: 16em; justify-self: center; }
 @media (max-width: 640px) { .cd3-say .cd3-lead { font-size: 28px; } }
 html.cd3-staged .cd3 .cd-names.cd3-names[data-reveal] > li { opacity: 1; translate: none; transition: none; }
 
@@ -372,7 +372,7 @@ html.cd3-staged .cd3-reel .cd3-reel-head > .cd3-lead { position: sticky; top: 0;
 }
 
 /* the claim at /exp/cd-2's size (its --cd2-head: 48px, less on short screens; 28px on phones) */
-.cd3-gallery .cd3-lead { font-size: clamp(30px, 5.4svh, 48px); }
+.cd3-gallery .cd3-lead { font-size: clamp(30px, min(5.4svh, 2.6vw), 48px); }
 @media (max-width: 640px) { .cd3-gallery .cd3-lead { font-size: 28px; } }
 
 /* the plain gallery (Cd3Flat): the claim held at the top while it comes in, the clips rising in right
@@ -423,7 +423,7 @@ html[data-cd3-names='center'] .cd3-clients { display: flex; flex-direction: colu
 html:not(.cd3-staged)[data-cd3-names='center'] .cd3-clients { position: relative; }
 html[data-cd3-names='center'] .cd3-clients > .cd3-label { text-align: center; font-size: 12px; }
 html[data-cd3-names='center'] .cd.cd3 .cd-names.cd3-names {
-  --cd-name: clamp(30px, 5.4svh, 48px);
+  --cd-name: clamp(30px, min(5.4svh, 2.6vw), 48px);
   width: min(calc(var(--cd-name) * 14.8), 100%); margin: 16px 0 0; padding-left: 0.3em; justify-content: center;
   font-size: var(--cd-name); line-height: 1.5; letter-spacing: 0;
 }
@@ -657,7 +657,7 @@ html:is([data-cd9-aha], [data-cd10-dark]) .tv-roll { background: linear-gradient
   html.cd3-staged .cd.cd3 .cd3-flat.cd3-mid { --cd9-at: calc(70svh + 101px); } /* (2026-12-21, the user: the heading and the gallery lower: 10svh down) */
   html.cd3-staged .cd.cd3 .cd3-mid .cd3-reel-head > .cd3-lead .cd13-claim {
     position: absolute; left: 50%; width: min(22em, 92vw); top: calc(50svh - var(--cd9-at, 50svh)); translate: -50% -50%; /* (the user: at the screen's middle) */
-    white-space: normal; text-wrap: balance; font-size: clamp(30px, 5.4svh, 48px); line-height: 1.3;
+    white-space: normal; text-wrap: balance; font-size: clamp(30px, min(5.4svh, 2.6vw), 48px); line-height: 1.3;
   }
   html.cd3-staged .cd.cd3 .cd3-mid .cd3-reel-head > .cd3-lead .cd13-gal-h { margin-top: 0; font-size: 15px; } /* (the user: smaller still; then in mono; then 12px; then 15px) */
   html.cd3-staged .cd3-flat.cd3-mid .cd3-reel-flat { padding-top: 3svh; }
@@ -682,3 +682,9 @@ html[data-cd9-aha-dark] .cd9-aha { background: rgb(4 5 6 / 0.9); }
 .cd9-aha[data-jolt='l'] .cd9-aha-col { translate: -2px 0; }
 .cd9-aha[data-jolt='r'] .cd9-aha-col { translate: 2px 0; }
 html[data-cd9-aha] .tv-grain { opacity: 0.07; }
+
+/* /exp/cd-14 (2026-12-22, the user: Sequoia on the third line) Andreessen Horowitz a line to itself (SHOWN's third),
+   so Sequoia opens the next; a wide screen only, a phone's lines its own */
+@media (min-width: 761px) {
+  html[data-cd3-names='center'] .cd3-names > li[data-i='2'] { flex-basis: 100%; display: flex; justify-content: center; }
+}

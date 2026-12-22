@@ -411,3 +411,21 @@ html[data-cd10-dark][data-tv-calm] .cd10[data-jolt] :is(.cd10-say, .cd10-under) 
 /* /exp/cd-14 (2026-12-22, the user: cd-10's endings back by the tabs): the two months after the first (Cd10Months) are
    always in the page, as the deck finds them once; Growth has the line up the curve in their place */
 .cd10[data-end='growth'] .cd10-panel { display: none; }
+
+/* /exp/cd-14 (2026-12-22, the user: the white box round the 2 months' board something more subtle, as the corner
+   marks on a print layout) no box: a short tick at each of its four corners, on the frame and the later months' boards */
+.cd10 :is(.cd10-frame, .cd10-panel) {
+  --tk: rgb(255 255 255 / 0.55); --tl: clamp(10px, calc(var(--cw, 1000px) * 0.016), 18px);
+  border-color: transparent;
+  background:
+    linear-gradient(var(--tk), var(--tk)) left top / var(--tl) 1px no-repeat,
+    linear-gradient(var(--tk), var(--tk)) left top / 1px var(--tl) no-repeat,
+    linear-gradient(var(--tk), var(--tk)) right top / var(--tl) 1px no-repeat,
+    linear-gradient(var(--tk), var(--tk)) right top / 1px var(--tl) no-repeat,
+    linear-gradient(var(--tk), var(--tk)) left bottom / var(--tl) 1px no-repeat,
+    linear-gradient(var(--tk), var(--tk)) left bottom / 1px var(--tl) no-repeat,
+    linear-gradient(var(--tk), var(--tk)) right bottom / var(--tl) 1px no-repeat,
+    linear-gradient(var(--tk), var(--tk)) right bottom / 1px var(--tl) no-repeat,
+    var(--cd10-bg, #0a0b0c);
+  background-origin: border-box;
+}

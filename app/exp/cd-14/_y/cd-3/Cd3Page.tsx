@@ -278,11 +278,11 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
               widest second, tapering to a short last line, each break between phrases, each kept whole on a wide screen; "aha moments" opening
               the second, "10 million people" the last */}
           {/* (2026-12-21, the user picked B: five lines, a short lead) */}
-          <span className="cd13-l"><T text="Our Creative directors" /></span>{' '}<br className="cd13-br" />
-          <span className="cd13-l"><T text="identify" from={3} />{' '}<T text="aha moments" from={4} tone="ink" />{' '}<T text="for" from={6} /></span>{' '}<br className="cd13-br" />
-          <span className="cd13-l"><T text="products that shape this decade," from={7} /></span>{' '}<br className="cd13-br" />
-          <span className="cd13-l"><T text="and work backwards to make" from={12} /></span>{' '}<br className="cd13-br" />
-          <span className="cd13-l"><T text="10 million people" from={17} tone="ink" />{' '}<T text="want to see it." from={20} /></span>
+          <span className="cd13-l"><T text="Our Creative Directors" /></span>{' '}<br className="cd13-br" />
+          <span className="cd13-l"><T text="identify" from={3} />{' '}<T text="aha moments" from={4} tone="ink" />{' '}<T text="for" from={6} />{' '}<T text="products" from={7} tone="ink" /></span>{' '}<br className="cd13-br" />
+          <span className="cd13-l"><T text="that are shaping this decade" from={8} tone="ink" /></span>{' '}<br className="cd13-br" />
+          <span className="cd13-l"><T text="and work backwards to make" from={13} /></span>{' '}<br className="cd13-br" />
+          <span className="cd13-l"><T text="10 million people" from={18} tone="ink" />{' '}<T text="want to see it." from={21} /></span>
         </p>
       </section>
 
@@ -316,7 +316,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
                 <span className="cd13-claim">
                 <T text="We’re the only company in the world" pics={cp} />{' '}
                 <T text="with the ability and track record to" from={7} />{' '}
-                <T text="guarantee" from={14} /><br className="cd12-br" />{' '}
+                <T text="guarantee" from={14} tone="ink" /><br className="cd12-br" />{' '}
                 <a href="/launches"><T text="10M views on any launch we do" from={15} tone="ink" pics={cp} /></a>
                 <T text="." from={22} />
                 </span>
@@ -377,13 +377,13 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
           /* (2026-12-18, the client: "stick to what I have written in the Notion, don't add or change anything") each
              card's words are its Notion bullet as written; no handwritten notes. (/exp/cd-13, 2026-12-19, the user: no
              longer split between the line over the card and the words beneath it: all of it over the card, in two lines as needed) */
-          { say: <Line n={0} text="You’re *rejecting 400+* features to arrive at 3 that the launch gets built around" />, node: new URLSearchParams(location.search).get('ideas') === 'board' ? <Cd12Ideas /> : <Cd14Jam /> /* (/exp/cd-14, 2026-12-22, the user) the FigJam session (Cd14Jam) by default, the old board at ?ideas=board; Cd3Page mounts on the client only (Cd5Page), so location is there */, hold: 0.55 },
-          { say: <Line n={1} text="*Ideas in the room* range from “let’s get Charlie Puth to make a beat live with the product” to “what if we got Messi to explain multi-agent AI using a passing move?”" />, node: <Wall /> },
+          { say: <Line n={0} text="You’re *rejecting 400+ features* to arrive at 3 that the launch gets built around" />, node: new URLSearchParams(location.search).get('ideas') === 'board' ? <Cd12Ideas /> : <Cd14Jam /> /* (/exp/cd-14, 2026-12-22, the user) the FigJam session (Cd14Jam) by default, the old board at ?ideas=board; Cd3Page mounts on the client only (Cd5Page), so location is there */, hold: 0.55 },
+          { say: <Line n={1} text="Ideas in the room range from “let’s get Charlie Puth to make a beat live with the product” to “what if we got Messi to explain multi-agent AI using a passing move?”" />, node: <Wall /> },
           { say: <Line n={2} text="*You’re on call with the founder* telling them the demo link needs to be in the 1st tweet. 2nd tweet performs 400% worse." />, node: call },
           { say: <Line n={3} text="You find inspiration in *unexpected* places." />, node: <Room>{laptop}</Room>, hold: 0.7 },
-          { say: <Line n={4} text="You build the *second by second storyboard* for a product a company has bet everything on" />, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
+          { say: <Line n={4} text="You build the second by second storyboard for *a product a company has bet everything on*" />, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
           { say: <Line n={5} text="*You’re on set working hands on* with the production team to bring the storyboard to life" />, node: <OnSet />, hold: 3.2, immerse: true /* (/exp/cd-13, 2026-12-19, the user: long and smooth: three screens of the page's own scroll, up to the whole screen, staying, back down, Cd10Stack IMM_*; it was 0.55) */ },
-          { say: <Line n={6} text="*You’re in the Meta Ads Library* pulling every ad a client has ever run, and turning the narratives that converted into 40 new assets" />, node: <Cd12Ads /> },
+          { say: <Line n={6} text="You’re in the Meta Ads Library pulling every ad a client has ever run, and *turning the narratives that converted into 40 new assets*" />, node: <Cd12Ads /> },
           { say: <Line n={7} text="You’re up at *2am briefing the editing team* - the founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22." />, node: <EditCut />, hold: 0.55 }, // (2026-12-21, the user: the Resolve recording again, not the night picture)
         ]} />
         ) : (
