@@ -61,7 +61,8 @@ ok(b1 === b3 && clock1 === clock2, 'its clock stopped while asleep');
 // back: from the first beat
 await p.evaluate(() => window.__lenis.scrollTo(15300, { duration: 0.6, force: true }));
 let first = null;
-for (let i = 0; i < 20 && !first; i++) { await p.waitForTimeout(100); if (!(await p.evaluate(() => document.querySelector('.cd14-jam')?.hasAttribute('data-asleep')))) first = await beat(); }
+// (it wakes on 'blank', the board cleared, then its first frame sets 'fill': the first beat past blank counts)
+for (let i = 0; i < 40 && !first; i++) { await p.waitForTimeout(100); if (!(await p.evaluate(() => document.querySelector('.cd14-jam')?.hasAttribute('data-asleep')))) { const bt = await beat(); if (bt !== 'blank') first = bt; } }
 ok(first === 'fill', `back on it: starts again from fill (${first})`);
 
 // the old board kept
