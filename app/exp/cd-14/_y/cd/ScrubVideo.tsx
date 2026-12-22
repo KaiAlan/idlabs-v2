@@ -63,10 +63,11 @@ export default function ScrubVideo({ dir, count, poster, label, caption, glitch,
        nearest where the scroll is, ahead of it first, so what is on screen fills in before the rest (on
        the live site, loading coarse to fine all the way, the scrub showed frames 16 apart blended into
        each other while the near ones were still coming: double pictures, the user) */
-    /* (/exp/cd-14, 2026-12-22, the user: Scene 1 lagging) each frame kept as its file (a Blob, ~70KB), not an <img>: an
-       <img> drawn while not decoded was decoded right there on the page's thread, ~66ms a frame, half the scene's cost
-       in Chrome's trace. Blobs are decoded only by createImageBitmap, off the page's thread (want, below) */
-    const frames: (Blob | null)[] = new Array(count).fill(null);
+    /* (/exp/cd-14, 2026-12-22, the user: "Scene 1 lags now, it was really good before our optimizations") each frame an
+       <img>, decoded as it loads, as cd-13 did. The day's Blobs, decoded by createImageBitmap only near the frame shown,
+       came at ~19 a second in real Chrome: slower than the scroll goes, so each was passed before it was ready and most
+       display frames drew nothing new (3 to 8 film frames a second against cd-13's 12, the page itself at 90+ fps) */
+    const frames: (HTMLImageElement | null)[] = new Array(count).fill(null);
     const asked = new Uint8Array(count);
     const coarse: number[] = [0, count - 1];
     for (let i = 16; i < count - 1; i += 16) coarse.push(i);
@@ -84,7 +85,10 @@ export default function ScrubVideo({ dir, count, poster, label, caption, glitch,
       const i = pick();
       if (i < 0) return;
       asked[i] = 1;
-      fetch(`${dir}/${String(i).padStart(3, '0')}.webp`).then((r) => (r.ok ? r.blob() : null)).then((bl) => { if (alive && bl) frames[i] = bl; }, () => {}).finally(loadOne);
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = `${dir}/${String(i).padStart(3, '0')}.webp`;
+      img.decode().then(() => { if (alive) { frames[i] = img; drawn = -1; } }, () => {}).finally(loadOne);
     };
     let started = false;
     const start = () => { if (started) return; started = true; for (let k = 0; k < 6; k++) loadOne(); };
@@ -121,42 +125,33 @@ export default function ScrubVideo({ dir, count, poster, label, caption, glitch,
       if (nearNow) { place(); if (!raf) raf = requestAnimationFrame(frame); } else if (raf) { cancelAnimationFrame(raf); raf = 0; }
     }, { rootMargin: '100% 0px' });
     runIo.observe(w);
-    /* /exp/cd-14 (2026-12-21, the user: the gallery laggy; past it, scrolling through the office ran at 5 frames a second,
-       6.4s of every 8 the browser decoding frames on the spot): 699 frames decoded are ~3GB, so the browser threw them away
-       and decoded each again as it was drawn. Now the frames round the one shown (WIN each way) are kept decoded, at the
-       canvas's own size (ImageBitmap, made off the page's thread), and the rest let go; drawn from those, nothing to decode */
-    /* (/exp/cd-14, 2026-12-22) decoded at the frames' own size (1440 x 810, ~4.7MB each) and kept from a few behind
-       the one shown to well ahead of it in the scroll's direction, as far as the scroll is going (the eased position
-       trails the scroll's: everything between is about to be shown), at most AHEAD; a flick crossed a hundred frames
-       and outran the 6 each way kept before. Four decodes at a time, nearest first */
-    const BEHIND = 4, AHEAD = 24, BUSY = 4;
-    const bits = new Map<number, ImageBitmap>(), making = new Set<number>();
+    /* (/exp/cd-14, 2026-12-22) and ahead of the scroll, in its direction, each frame's picture decoded again before it is
+       drawn (img.decode(), off the page's thread: the browser may have let a decoded picture go, 699 of them being ~3GB),
+       so drawing it is not a decode on the spot. Never waited for: the frame is drawn whether warmed or not, as cd-13 */
+    const AHEAD = 30, BUSY = 6;
+    const warm = new Set<number>(), making = new Set<number>();
     const want = (i: number) => {
-      if (i < 0 || i >= count || !frames[i] || bits.has(i) || making.has(i) || making.size >= BUSY) return;
+      const img = frames[i];
+      if (!img || warm.has(i) || making.has(i) || making.size >= BUSY) return;
       making.add(i);
-      createImageBitmap(frames[i]!).then((bm) => {
-        making.delete(i);
-        if (!alive) { bm.close(); return; }
-        bits.get(i)?.close(); bits.set(i, bm);
-        drawn = -1; // perhaps nearer what should show than what does: drawn again
-      }, () => { making.delete(i); });
+      img.decode().then(() => { making.delete(i); warm.add(i); }, () => { making.delete(i); });
     };
     const keep = (c: number, goal: number) => {
-      const ahead = Math.min(AHEAD, Math.max(6, Math.ceil(Math.abs(goal - c)) + 4));
-      for (let d = 0; d <= ahead; d++) { want(c + d * dirn); if (d <= BEHIND && d) want(c - d * dirn); }
-      for (const [k, bm] of bits) { const o = (k - c) * dirn; if (o < -BEHIND - 2 || o > AHEAD + 2) { bm.close(); bits.delete(k); } }
+      const ahead = Math.min(AHEAD, Math.max(8, Math.ceil(Math.abs(goal - c)) + 6));
+      for (let d = 0; d <= ahead; d++) { const i = c + d * dirn; if (i >= 0 && i < count) want(i); }
+      for (const k of warm) { const o = (k - c) * dirn; if (o < -8 || o > AHEAD + 8) warm.delete(k); }
     };
-    // the nearest decoded frame to i (none decoded on the spot: until i's is, the nearest stands in)
+    // the nearest loaded frame to i (while the near ones still come)
     const nearest = (i: number) => {
-      for (let d = 0; d < count; d++) { if (bits.has(i - d)) return i - d; if (bits.has(i + d)) return i + d; }
+      for (let d = 0; d < count; d++) { if (frames[i - d]) return i - d; if (frames[i + d]) return i + d; }
       return -1;
     };
-    // draw frame i to cover the canvas (as object-fit: cover), from its decoded bitmap
+    // draw frame i to cover the canvas (as object-fit: cover)
     const cover = (i: number, alpha: number) => {
-      const cw = cv.width, ch = cv.height, bm = bits.get(i)!;
+      const cw = cv.width, ch = cv.height, img = frames[i]!, iw = img.naturalWidth, ih = img.naturalHeight;
       ctx.globalAlpha = alpha;
-      const sc = Math.max(cw / bm.width, ch / bm.height), dw = bm.width * sc, dh = bm.height * sc;
-      ctx.drawImage(bm, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+      const sc = Math.max(cw / iw, ch / ih), dw = iw * sc, dh = ih * sc;
+      ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
     };
 
     // the glitch's static, drawn small and stretched, pixelated
@@ -248,14 +243,14 @@ export default function ScrubVideo({ dir, count, poster, label, caption, glitch,
       const fi = Math.floor(pos);
       if (fi !== at) { dirn = fi > at ? 1 : -1; at = fi; }
       keep(fi, target);
-      const a = bits.has(fi) ? fi : nearest(fi);
+      const a = frames[fi] ? fi : nearest(fi);
       if (a < 0) return;
       const b = fi + 1;
       ctx.clearRect(0, 0, cv.width, cv.height);
       /* two neighbouring frames blended at the in-between fraction; frames further apart (the ones
          between not loaded yet) never blended, the nearer one shown alone: blended, they were two
          pictures at once (/exp/cd-9, 2026-12-09) */
-      if (a === fi && bits.has(b)) {
+      if (a === fi && frames[b]) {
         cover(a, 1);
         const t = pos - a;
         if (t > 0.001) cover(b, t);
@@ -263,7 +258,7 @@ export default function ScrubVideo({ dir, count, poster, label, caption, glitch,
         cover(a, 1);
       }
       ctx.globalAlpha = 1;
-      // (a stand-in shown: drawn again once the right one is decoded, want sets drawn = -1)
+      // (a stand-in shown: drawn again once the right one has loaded, loadOne sets drawn = -1)
       drawn = pos;
       // glitching, drawn again next frame whatever the scroll, so it clears once out of it
       if (L > 0) { breakUp(L); drawn = -1; }
@@ -271,7 +266,7 @@ export default function ScrubVideo({ dir, count, poster, label, caption, glitch,
     };
     const onResize = () => { drawn = -1; place(); };
     window.addEventListener('resize', onResize);
-    return () => { tag?.remove(); alive = false; bits.forEach((bm) => bm.close()); bits.clear(); cancelAnimationFrame(raf); io.disconnect(); runIo.disconnect(); sro.disconnect(); pro.disconnect(); window.removeEventListener('resize', onResize); window.removeEventListener('pointermove', onMove); };
+    return () => { tag?.remove(); alive = false; cancelAnimationFrame(raf); io.disconnect(); runIo.disconnect(); sro.disconnect(); pro.disconnect(); window.removeEventListener('resize', onResize); window.removeEventListener('pointermove', onMove); };
   }, [dir, count, glitch, over?.from, over?.to]);
 
   return (
