@@ -1,0 +1,57 @@
+/* /exp/cd-14 (2026-12-22): Cd14Deco, the drawing details round the 2 months' board */
+.cd14-d {
+  position: absolute; inset: 0; display: block; pointer-events: none;
+  --ln: rgb(255 255 255 / 0.2); --bg: var(--cd10-bg, #0a0b0c);
+  color: rgb(255 255 255 / 0.42); font: 400 9px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; font-feature-settings: 'ss01', 'ss02';
+  --th: calc((100% - 2 * var(--dpy, 5%) - 2 * var(--dgy, 3%)) / 3);
+  --tw: calc((100% - 2 * var(--dpx, 3%) - 3 * var(--dgx, 2%)) / 4);
+}
+.cd14-d b, .cd14-d small { position: absolute; display: block; font: inherit; white-space: nowrap; }
+.cd14-d [style*='--k'] { --ry: calc(var(--dpy) + (var(--k) + 0.5) * var(--th) + var(--k) * var(--dgy)); }
+.cd14-d [style*='--c'] { --cx: calc(var(--dpx) + (var(--c) + 0.5) * var(--tw) + var(--c) * var(--dgx)); }
+@media (max-width: 760px) { .cd14-d { display: none; } }
+
+/* schematic */
+.cd14-d-sch .d-rail { left: -72px; top: calc(var(--dpy) + var(--th) / 2); bottom: calc(var(--dpy) + var(--th) / 2); border-left: 1px solid var(--ln); }
+.cd14-d-sch .d-tap { left: -72px; width: calc(72px + var(--dpx) * 0.55); top: var(--ry); border-top: 1px solid var(--ln); }
+.cd14-d-sch .d-tap > b { left: -4px; top: -4.5px; width: 8px; height: 8px; border: 1px solid rgb(255 255 255 / 0.35); background: var(--bg); }
+.cd14-d-sch .d-unit { left: -112px; width: 20px; top: 30%; height: 40%; border: 1px solid var(--ln); }
+.cd14-d-sch .d-unit small { left: 50%; top: 50%; translate: -50% -50%; writing-mode: vertical-rl; rotate: 180deg; }
+.cd14-d-sch .d-link { left: -92px; width: 20px; top: 50%; border-top: 1px solid var(--ln); }
+.cd14-d-sch .d-arrow { left: -72px; translate: -50% -50%; padding: 2px 0; background: var(--bg); font-size: 11px; }
+.cd14-d-sch .d-in { left: -112px; top: calc(30% - 18px); }
+.cd14-d-sch .d-drop { left: var(--cx); top: calc(100% - var(--dpy) * 0.45); height: calc(var(--dpy) * 0.45 + 22px); border-left: 1px solid var(--ln); }
+.cd14-d-sch .d-drop small { left: 0; bottom: -2px; translate: -50% 0; padding: 0 0 1px; background: var(--bg); font-size: 10px; line-height: 1; }
+.cd14-d-sch .d-bus { left: calc(var(--dpx) + var(--tw) / 2); right: calc(var(--dpx) + var(--tw) / 2); top: calc(100% + 22px); border-top: 1px solid var(--ln); }
+.cd14-d-sch .d-out { left: calc(100% - var(--dpx) - var(--tw) / 2 + 10px); top: calc(100% + 22px); translate: 0 -50%; }
+
+/* measure */
+.cd14-d-mes .d-dimh { left: var(--dpx); right: var(--dpx); top: -14px; height: 0; border-top: 1px solid var(--ln); }
+.cd14-d-mes .d-dimh::before, .cd14-d-mes .d-dimh::after { content: ''; position: absolute; top: -4px; height: 7px; border-left: 1px solid rgb(255 255 255 / 0.35); }
+.cd14-d-mes .d-dimh::before { left: 0; } .cd14-d-mes .d-dimh::after { right: 0; }
+.cd14-d-mes .d-dimh small { left: 50%; top: 0; translate: -50% -50%; padding: 0 10px; background: var(--bg); }
+.cd14-d-mes .d-dimv { left: -22px; top: var(--dpy); bottom: var(--dpy); border-left: 1px solid var(--ln); }
+.cd14-d-mes .d-dimv::before, .cd14-d-mes .d-dimv::after { content: ''; position: absolute; left: -4px; width: 7px; border-top: 1px solid rgb(255 255 255 / 0.35); }
+.cd14-d-mes .d-dimv::before { top: 0; } .cd14-d-mes .d-dimv::after { bottom: 0; }
+.cd14-d-mes .d-dimv small { left: 0; top: 50%; translate: -50% -50%; padding: 10px 0; background: var(--bg); writing-mode: vertical-rl; rotate: 180deg; }
+.cd14-d-mes .d-colno { left: var(--cx); top: calc(var(--dpy) * 0.5); translate: -50% -50%; color: rgb(255 255 255 / 0.3); }
+.cd14-d-mes .d-lead { left: calc(100% - var(--dpx) * 0.55); width: calc(var(--dpx) * 0.55 + 12px); top: var(--ry); border-top: 1px dashed var(--ln); }
+.cd14-d-mes .d-lead small { left: calc(100% + 8px); top: 0; translate: 0 -50%; }
+.cd14-d-mes .d-foot { top: calc(100% + 12px); color: rgb(255 255 255 / 0.3); }
+.cd14-d-mes .d-foot-l { left: var(--dpx); } .cd14-d-mes .d-foot-r { right: var(--dpx); }
+
+/* registry */
+.cd14-d-reg .d-cross { width: 26px; height: 26px; translate: -50% -50%;
+  background: linear-gradient(var(--ln), var(--ln)) center / 100% 1px no-repeat, linear-gradient(var(--ln), var(--ln)) center / 1px 100% no-repeat; }
+.cd14-d-reg .d-cross::after { content: ''; position: absolute; inset: 7px; border: 1px solid rgb(255 255 255 / 0.32); border-radius: 50%; }
+.cd14-d-reg .d-cross-t { left: 50%; top: -22px; } .cd14-d-reg .d-cross-b { left: 50%; top: calc(100% + 22px); }
+.cd14-d-reg .d-cross-l { left: -28px; top: 50%; } .cd14-d-reg .d-cross-r { left: calc(100% + 28px); top: 50%; }
+.cd14-d-reg .d-meta { color: rgb(255 255 255 / 0.36); }
+.cd14-d-reg .d-tl { left: var(--dpx); top: -16px; } .cd14-d-reg .d-tr { right: var(--dpx); top: -16px; }
+.cd14-d-reg .d-bl { left: var(--dpx); top: calc(100% + 6px); } .cd14-d-reg .d-br { right: var(--dpx); top: calc(100% + 6px); }
+.cd14-d-reg .d-ruler { left: calc(var(--dpx) + 130px); width: 180px; top: calc(100% + 8px); height: 8px;
+  background: repeating-linear-gradient(to right, rgb(255 255 255 / 0.4) 0 1px, transparent 1px 45px) left bottom / calc(100% + 1px) 8px no-repeat,
+              repeating-linear-gradient(to right, var(--ln) 0 1px, transparent 1px 9px) left bottom / calc(100% + 1px) 4px no-repeat; }
+.cd14-d-reg .d-ruler small { top: 50%; translate: calc(-100% - 6px) -50%; font-size: 8px; color: rgb(255 255 255 / 0.3); }
+.cd14-d-reg .d-ruler small:first-child { left: 0; } .cd14-d-reg .d-ruler small:last-child { left: 100%; right: auto; translate: 6px -50%; }
+.cd14-d-reg .d-star { left: calc(100% + 22px); top: var(--dpy); font-size: 14px; color: #f0883a; letter-spacing: 0; }

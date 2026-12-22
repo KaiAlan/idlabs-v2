@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { startStatic } from './cd9-static';
 import useNear from '../cd/useNear';
 import OptionTabs, { useOption } from '../cd/OptionTabs';
+import Cd14Deco from './Cd14Deco';
 import Cd10Months from './Cd10Months';
 /* (2026-12-18, the user: the two years' words as lines on the curve, coming one by one with the scroll, in place of
    the launches: the founders' faces with the second, the products' logos with the third) a line on the curve; the
@@ -26,6 +27,10 @@ type End = 'ring' | 'boards' | 'growth' | 'reel';
    curve (the default, as it was); Reel, all the boards down one column. The tabs from the first card dealt until what
    follows has gone by */
 const ENDS: [End, string][] = [['growth', 'Growth'], ['ring', 'Ring'], ['boards', 'Boards'], ['reel', 'Reel']];
+/* (/exp/cd-14, 2026-12-22, the client: drawing details in the black round the 2 months' board, as on the Departure Mono
+   site; the user: options first) Cd14Deco's looks, ?deco= */
+type Deco = 'none' | 'schematic' | 'measure' | 'registry';
+const DECOS: [Deco, string][] = [['none', 'None'], ['schematic', 'Schematic'], ['measure', 'Measure'], ['registry', 'Registry']];
 const endHere = (r: DOMRect, vh: number) => !!document.querySelector('.cd10[data-dealt]') && r.bottom > -vh * 0.6;
 /* /exp/cd-12 (2026-12-15, the user: the board a little chaotic): each of the twelve boards nudged off the grid
    (across and down, in its own width and height) and turned a little (deg) once dealt */
@@ -208,6 +213,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const scrollAt = () => (window as unknown as { __lenis?: { animatedScroll: number } }).__lenis?.animatedScroll ?? window.scrollY;
 export default function Cd10Stack({ label, cards, before, words, launch, years, points, timeline, yearsLine, end: endFirst = 'growth' }: { label: string; cards: Card[]; before: ReactNode[]; words: ReactNode; launch: ReactNode; years: ReactNode; points: YearPoint[]; timeline?: ReactNode; yearsLine?: ReactNode; end?: End }) {
   const [ending, pickEnd] = useOption<End>('end', ENDS, endFirst);
+  const [deco, pickDeco] = useOption<Deco>('deco', DECOS, 'none');
   const [body, setBody] = useState<HTMLElement | null>(null);
   useEffect(() => setBody(document.body), []);
   const launches = points.slice(0, -1), turn = points[points.length - 1];
@@ -319,6 +325,8 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       const aTop = head + last.offsetHeight + H * 0.045;
       const tw = Math.min((W * (small ? 0.92 : 0.9) - 2 * pad - (cols - 1) * gap) / cols, ((foot - aTop - 2 * pad - (rows - 1) * gap) / rows) * ratio), th = tw / ratio;
       const w = cols * tw + (cols - 1) * gap + 2 * pad, h = rows * th + (rows - 1) * gap + 2 * pad;
+      // (the frame's pad and gaps as shares of it, for the details drawn round it: Cd14Deco)
+      for (const [k, v] of [['--dpx', (pad / w) * 100], ['--dpy', (pad / h) * 100], ['--dgx', (gap / w) * 100], ['--dgy', (gap / h) * 100]] as const) el.style.setProperty(k, `${v.toFixed(3)}%`);
       /* (/exp/cd-13, 2026-12-19, the user: the two months' board centred on the screen) the words and the board under them
          moved down together till they sit in the screen's middle (never higher than before, clear of the wordmark) */
       const mid = Math.max(0, (H - (aTop + h - head)) / 2 - head);
@@ -940,7 +948,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
 
   return (
     <>
-    <section className="cd10" ref={root} aria-label={label}>
+    <section className="cd10" ref={root} aria-label={label} data-deco={deco}>
       <div className="cd10-pin" data-reveal-own="">
         {cards.map((c, k) => (
           <div key={k} className="cd10-part">
@@ -951,7 +959,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
             {c.under && <div className="cd10-under" data-k={k}>{c.under}</div>}
           </div>
         ))}
-        <i className="cd10-frame" aria-hidden="true"><span>Months 1–2</span></i>
+        <i className="cd10-frame" aria-hidden="true"><span>Months 1–2</span>{deco !== 'none' && <Cd14Deco look={deco} />}</i>
         <i className="cd10-frame2" aria-hidden="true"><span>02 Months</span><span>24 Months</span></i>
         {ARROWS.map((a) => <svg key={a} className="cd12-arw" viewBox="0 0 20 12" aria-hidden="true"><path d="M1 6H18.5M14 2.5L18.5 6L14 9.5" pathLength={1} /></svg>)}
         {before.map((b, k) => <div key={k} className="cd10-first" aria-hidden="true">{b}</div>)}
@@ -988,7 +996,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
           pickEnd(v as End);
           // to where it starts, to be seen from there
           window.dispatchEvent(new Event('cd10-replay'));
-        } }]} />, body)}
+        } }, { label: 'Details', options: DECOS, value: deco, onChange: (v) => pickDeco(v as Deco) }]} />, body)}
     </section>
     {ending === 'ring' && timeline}
     </>
