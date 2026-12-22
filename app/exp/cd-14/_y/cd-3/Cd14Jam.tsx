@@ -174,7 +174,8 @@ export default function Cd14Jam() {
     let wasMoving = true;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      t += Math.min(0.25, (now - last) / 1000); last = now; // (a slow or throttled frame does not hold the story back)
+      t += Math.max(0, Math.min(0.25, (now - last) / 1000)); last = now; // (never back: a frame's time can be a hair before the wake's performance.now())
+      // (a slow or throttled frame does not hold the story back)
       if (t >= LOOP) { restart(); return; }
       set(BEATS.findLast(([st]) => t >= st)![1]);
       el.dataset.t = t.toFixed(1);
