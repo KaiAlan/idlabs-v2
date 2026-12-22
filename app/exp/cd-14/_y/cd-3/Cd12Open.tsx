@@ -560,12 +560,14 @@ export default function Cd12Open({ src, webm, still, cut, stop, line, aha, note,
             </filter>
           ))}
         </svg>
-        <p>{note.split(' ').map((w, i) => (
+        {/* (2026-12-22, the user) the whole line a link to the 'aha' x-ray, a small arrow box after it; on hover only the
+            "aha" shows it, as before (cd12-open.css). The "aha"'s button stays the one for the keyboard */}
+        <p className="cd12-open-line" onClick={(e) => { if ((e.target as HTMLElement).closest('.cd12-open-aha-link')) return; document.documentElement.dataset.cd9AhaDark = ''; ahaGlitch(true); }}>{note.split(' ').map((w, i) => (
           <span key={i} style={{ '--i': i } as CSSProperties}>{/aha/.test(w)
             /* (2026-12-19, the user) the "aha" a link: the process's dark 'aha' x-ray, through the set's glitch (Cd9Aha), as after Scene 1 */
             ? <button type="button" className="cd9-aha-link cd12-open-aha-link" onClick={() => { document.documentElement.dataset.cd9AhaDark = ''; ahaGlitch(true); }}><em className="cd12-open-ahaw">{w}{/* (/exp/cd-13, 2026-12-19, the user) underlined by hand, as the deck's words, and boiling as the 'aha' moments do (cd12-open.css) */}<svg className="cd12-open-ahaw-ink" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6.5C30 4.2 68 3 98 3.4C70 4.6 40 6 22 8.6" pathLength={1} /></svg></em></button>
             : w}{' '}</span>
-        ))}</p>
+        ))}<span className="cd12-open-go" style={{ '--i': note.split(' ').length } as CSSProperties} aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.5 8.5 8.5 3.5M4.5 3.5h4v4" /></svg></span></p>
         {/* (/exp/cd-13, 2026-12-21, the user) under the note, subtle: a line of description, the note still the line */}
         <p className="cd13-open-sub">The single most undeniable thing about product.</p>
       </div>
