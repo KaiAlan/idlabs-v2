@@ -321,11 +321,10 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
               widest second, tapering to a short last line, each break between phrases, each kept whole on a wide screen; "aha moments" opening
               the second, "10 million people" the last */}
           {/* (2026-12-21, the user picked B: five lines, a short lead) */}
-          <span className="cd13-l"><T text="Our Creative Directors" /></span>{' '}<br className="cd13-br" />
-          <span className="cd13-l"><T text="identify" from={3} />{' '}<T text="aha moments" from={4} tone="ink" />{' '}<T text="for" from={6} />{' '}<T text="products" from={7} tone="ink" /></span>{' '}<br className="cd13-br" />
-          <span className="cd13-l"><T text="that are shaping this decade" from={8} tone="ink" /></span>{' '}<br className="cd13-br" />
-          <span className="cd13-l"><T text="and work backwards to make" from={13} /></span>{' '}<br className="cd13-br" />
-          <span className="cd13-l"><T text="10 million people" from={18} tone="ink" />{' '}<T text="want to see it." from={21} /></span>
+          {/* (2026-12-22, the user: in three lines) */}
+          <span className="cd13-l"><T text="Our Creative Directors" />{' '}<T text="identify" from={3} />{' '}<T text="aha moments" from={4} tone="ink" />{' '}<T text="for" from={6} />{' '}<T text="products" from={7} tone="ink" /></span>{' '}<br className="cd13-br" />
+          <span className="cd13-l"><T text="that are shaping this decade" from={8} tone="ink" />{' '}<T text="and work backwards" from={13} /></span>{' '}<br className="cd13-br" />
+          <span className="cd13-l"><T text="to make" from={16} />{' '}<T text="10 million people" from={18} tone="ink" />{' '}<T text="want to see it." from={21} /></span>
         </p>
       </section>
 
