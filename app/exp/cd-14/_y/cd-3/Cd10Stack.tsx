@@ -8,6 +8,7 @@ import { startStatic } from './cd9-static';
 import useNear from '../cd/useNear';
 import OptionTabs, { useOption } from '../cd/OptionTabs';
 import Cd14Deco, { Cd14DecoScreen } from './Cd14Deco';
+import Cd14Mission from './Cd14Mission';
 import Cd10Months from './Cd10Months';
 /* (2026-12-18, the user: the two years' words as lines on the curve, coming one by one with the scroll, in place of
    the launches: the founders' faces with the second, the products' logos with the third) a line on the curve; the
@@ -29,8 +30,8 @@ type End = 'ring' | 'boards' | 'growth' | 'reel';
 const ENDS: [End, string][] = [['growth', 'Growth'], ['ring', 'Ring'], ['boards', 'Boards'], ['reel', 'Reel']];
 /* (/exp/cd-14, 2026-12-22, the client: drawing details in the black round the 2 months' board, as on the Departure Mono
    site; the user: options first) Cd14Deco's looks, ?deco= */
-type Deco = 'none' | 'schematic' | 'measure' | 'registry';
-const DECOS: [Deco, string][] = [['none', 'None'], ['schematic', 'Schematic'], ['measure', 'Measure'], ['registry', 'Registry']];
+type Deco = 'none' | 'mission' | 'schematic' | 'measure' | 'registry';
+const DECOS: [Deco, string][] = [['none', 'None'], ['mission', 'Mission'], ['schematic', 'Schematic'], ['measure', 'Measure'], ['registry', 'Registry']];
 const endHere = (r: DOMRect, vh: number) => !!document.querySelector('.cd10[data-dealt]') && r.bottom > -vh * 0.6;
 /* /exp/cd-12 (2026-12-15, the user: the board a little chaotic): each of the twelve boards nudged off the grid
    (across and down, in its own width and height) and turned a little (deg) once dealt */
@@ -214,7 +215,7 @@ const scrollAt = () => (window as unknown as { __lenis?: { animatedScroll: numbe
 export default function Cd10Stack({ outlines = false, label, cards, before, words, launch, years, points, timeline, yearsLine, end: endFirst = 'growth' }: { outlines?: boolean; label: string; cards: Card[]; before: ReactNode[]; words: ReactNode; launch: ReactNode; years: ReactNode; points: YearPoint[]; timeline?: ReactNode; yearsLine?: ReactNode; end?: End }) {
   const [ending, pickEnd] = useOption<End>('end', ENDS, endFirst);
   // (2026-12-22, the user: cd-14 kept clean) the details only on /exp/cd-14-dark-outlines (`outlines`)
-  const [decoPicked, pickDeco] = useOption<Deco>('deco', DECOS, 'schematic');
+  const [decoPicked, pickDeco] = useOption<Deco>('deco', DECOS, 'mission');
   const deco: Deco = outlines ? decoPicked : 'none';
   const [body, setBody] = useState<HTMLElement | null>(null);
   useEffect(() => setBody(document.body), []);
@@ -444,7 +445,7 @@ export default function Cd10Stack({ outlines = false, label, cards, before, word
       const v = o.toFixed(3);
       if (shown.get(n) === v) return;
       shown.set(n, v);
-      if (n === frame1 && outlines) html.toggleAttribute('data-cd10-board', o > 0.02 && !frame1.hasAttribute('data-small')); // (Cd14DecoScreen gives way to the board's own)
+      if (n === frame1 && outlines && root.current?.dataset.deco !== 'mission') html.toggleAttribute('data-cd10-board', o > 0.02 && !frame1.hasAttribute('data-small')); // (Cd14DecoScreen gives way to the board's own)
       n.style.opacity = v; n.style.visibility = o > 0 ? 'visible' : 'hidden';
     };
 
@@ -523,6 +524,8 @@ export default function Cd10Stack({ outlines = false, label, cards, before, word
       // the boards getting small: the first one's way down to its place (m), its middle and its size now
       let q2 = b1?.reel ? played : b1 ? clamp((cur - end - DEAL - REST - CAND) / SMALL) : 0;
       if (still) q2 = Math.round(q2);
+      // (/exp/cd-14-dark-outlines: where the deck is, for the Mission look's countdown, process and notes: Cd14Mission)
+      if (outlines) (window as unknown as { __cd10m?: object }).__cd10m = { p: P, n: N, cur, end, z, q2, imm, t: now };
       const m = smoother(clamp(q2 / ONE)), K = b1?.reel ? mix(1, b1.reel.k, smooth(clamp(q2 / 0.35))) : b1 ? b1.k ** m : 1; // an even zoom, so many times a step
       const along = b1 && b1.k < 1 ? (1 - K) / (1 - b1.k) : 0; // (its middle by the size, so it goes straight about one point)
       // the reel: how many boards have gone by, a board and its line (tall), and where the one gone to stands
@@ -964,7 +967,7 @@ export default function Cd10Stack({ outlines = false, label, cards, before, word
             {c.under && <div className="cd10-under" data-k={k}>{c.under}</div>}
           </div>
         ))}
-        <i className="cd10-frame" aria-hidden="true"><span>Months 1–2</span>{deco !== 'none' && <Cd14Deco look={deco} />}</i>
+        <i className="cd10-frame" aria-hidden="true"><span>Months 1–2</span>{deco !== 'none' && deco !== 'mission' && <Cd14Deco look={deco} />}</i>
         <i className="cd10-frame2" aria-hidden="true"><span>02 Months</span><span>24 Months</span></i>
         {ARROWS.map((a) => <svg key={a} className="cd12-arw" viewBox="0 0 20 12" aria-hidden="true"><path d="M1 6H18.5M14 2.5L18.5 6L14 9.5" pathLength={1} /></svg>)}
         {before.map((b, k) => <div key={k} className="cd10-first" aria-hidden="true">{b}</div>)}
@@ -1002,7 +1005,8 @@ export default function Cd10Stack({ outlines = false, label, cards, before, word
           // to where it starts, to be seen from there
           window.dispatchEvent(new Event('cd10-replay'));
         } }, ...(outlines ? [{ label: 'Details', options: DECOS, value: deco, onChange: (v: string) => pickDeco(v as Deco) }] : [])]} />, body)}
-      {body && deco !== 'none' && createPortal(<Cd14DecoScreen look={deco} />, body)}
+      {body && deco !== 'none' && deco !== 'mission' && createPortal(<Cd14DecoScreen look={deco} />, body)}
+      {body && deco === 'mission' && createPortal(<Cd14Mission />, body)}
     </section>
     {ending === 'ring' && timeline}
     </>
