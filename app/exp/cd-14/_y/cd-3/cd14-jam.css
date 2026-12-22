@@ -2,8 +2,8 @@
    width (the card 100 x 56.25 of them); --b: a thousandth of the board's. FigJam's light window: its bar at the top, its
    toolbar at the foot, the dotted canvas. Speed (today's lessons): no var() inside a big shorthand on the notes (each
    note's size in em off one font-size), motion on transform/opacity/scale, the board skipped while asleep. No bold. */
-.cd14-jam { --k: calc(var(--cw) / 100); --b: calc(var(--k) * 0.078); position: absolute; inset: 0; overflow: hidden;
-  border-radius: calc(0.7 * var(--k)); background: #f5f5f5; color: #1e1e1e; font-family: var(--sans); font-weight: 400; }
+.cd14-jam { --k: calc(var(--cw) / 100); --b: calc(var(--k) * 0.074); position: absolute; inset: 0; overflow: hidden;
+  border-radius: calc(0.7 * var(--k)); background: #0d0d0d; color: #1e1e1e; font-family: var(--sans); font-weight: 400; }
 .cd14-jam p, .cd14-jam ol { margin: 0; padding: 0; }
 
 /* the bar */
@@ -21,7 +21,7 @@
 /* the canvas and the board on it */
 .cd14-jam-canvas { position: absolute; left: 0; right: 0; top: calc(3 * var(--k)); bottom: 0;
   background: radial-gradient(circle, #d4d4d4 0.7px, transparent 1px) 0 0 / calc(1.6 * var(--k)) calc(1.6 * var(--k)); }
-.cd14-jam-board { position: absolute; left: calc(11 * var(--k)); top: calc(1.4 * var(--k)); width: calc(1000 * var(--b)); height: calc(600 * var(--b));
+.cd14-jam-board { position: absolute; left: calc(50% - 500 * var(--b)); top: calc(1.2 * var(--k)); width: calc(1000 * var(--b)); height: calc(600 * var(--b));
   transition: opacity 0.35s ease; }
 .cd14-jam[data-fade] .cd14-jam-board { opacity: 0; }
 .cd14-jam[data-asleep] .cd14-jam-board { content-visibility: hidden; }
@@ -102,3 +102,14 @@
 /* (2026-12-22) the paper drawn on one canvas (Cd14Jam paint), the board's whole box */
 .cd14-jam-paper { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cd14-jam-title, .cd14-jam-count, .cd14-jam-card, .cd14-jam-cursor { z-index: 5; }
+
+/* (2026-12-22, the user) the Mac round the window, as the laptop's screen later on (Cd9Mac): its menu bar along the top
+   (the screenshot's 60 of 2380 px), its Dock down the left (84 of 2380 wide), the window in what is left */
+.cd14-jam { --menu: calc(100 * var(--k) * 60 / 2380); --dock: calc(100 * var(--k) * 84 / 2380); }
+.cd14-jam-menu { position: absolute; left: 0; top: 0; width: 100%; height: var(--menu); display: block; }
+.cd14-jam-dock { position: absolute; left: 0; top: var(--menu); width: var(--dock); height: calc(100% - var(--menu)); object-fit: cover; object-position: left center; display: block; }
+.cd14-jam-win { position: absolute; left: var(--dock); top: var(--menu); right: 0; bottom: 0; overflow: hidden; background: #f5f5f5; border-top-left-radius: calc(0.5 * var(--k)); }
+.cd14-jam-lights { display: flex; gap: calc(0.4 * var(--k)); margin-right: calc(0.4 * var(--k)); }
+.cd14-jam-lights i { width: calc(0.7 * var(--k)); aspect-ratio: 1; border-radius: 50%; background: #ff5f57; }
+.cd14-jam-lights i:nth-child(2) { background: #febc2e; }
+.cd14-jam-lights i:nth-child(3) { background: #28c840; }

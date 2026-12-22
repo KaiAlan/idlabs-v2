@@ -37,7 +37,7 @@ const PATHS: [number, number, number][][] = PEOPLE.map((_, p) => {
 });
 
 // the launch card, and where each kept note's wire meets it
-const CARD = { x: 400, y: 226, w: 200, h: 150 };
+const CARD = { x: 392, y: 226, w: 216, h: 150 };
 const wire = (k: number) => {
   const n = NOTES.find((m) => m.keep === k)!, right = n.x > CARD.x + CARD.w / 2;
   const sx = right ? n.x : n.x + 46, sy = n.y + 23, ex = right ? CARD.x + CARD.w : CARD.x, ey = CARD.y + 52 + (k - 1) * 22;
@@ -219,9 +219,15 @@ export default function Cd14Jam() {
 
   return (
     <div className="cd14-jam" ref={root} data-beat="blank" role="img"
-      aria-label="A FigJam board: four people put up over a hundred launch ideas in six sections, vote on them, cut all but four, and wire the four to what the launch is built around">
-      {/* FigJam's bar: the file, who's here, Share, the zoom */}
+      aria-label="A FigJam board on a Mac at 2:14 AM: four people put up over a hundred launch ideas in six sections, vote on them, cut all but four, and wire the four (beat Flow and win a Porsche, a rapper's fastest verse, a mom with a baby in one arm, the challengers' lineup) to what the launch is built around">
+      {/* (2026-12-22, the user: the Mac's menu bar and Dock round it, as the laptop's screen later on) both cut from that
+         same screenshot (public/assets/cd9/mac/figma.webp; its clock Sat 12 Dec 2:14 AM) */}
+      <img className="cd14-jam-menu" src="/assets/cd14/jam/menubar.webp" alt="" decoding="async" />
+      <img className="cd14-jam-dock" src="/assets/cd14/jam/dock.webp" alt="" decoding="async" />
+      <div className="cd14-jam-win">
+      {/* FigJam's bar: the window's lights, the file, who's here, Share, the zoom */}
       <div className="cd14-jam-bar">
+        <span className="cd14-jam-lights"><i /><i /><i /></span>
         <span className="cd14-jam-file"><b>Wispr Flow — Launch</b> / Ideas, round 1</span>
         <span className="cd14-jam-who">{PEOPLE.map((p) => <i key={p.name} style={{ '--c': p.color } as CSSProperties}>{p.name[0]}</i>)}</span>
         <span className="cd14-jam-share">Share</span>
@@ -250,6 +256,7 @@ export default function Cd14Jam() {
           {TOOLS.map((d, k) => <svg key={k} className={k === 3 ? 'is-on' : ''} viewBox="0 0 16 16" aria-hidden="true"><path d={d} /></svg>)}
           <span className="cd14-jam-papers">{PEOPLE.map((p) => <i key={p.name} style={{ background: p.paper }} />)}</span>
         </div>
+      </div>
       </div>
     </div>
   );
