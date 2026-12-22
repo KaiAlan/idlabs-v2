@@ -382,8 +382,8 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
           { say: <Line n={2} text="*You’re on call with the founder* telling them the demo link needs to be in the 1st tweet. 2nd tweet performs 400% worse." />, node: call },
           { say: <Line n={3} text="You find inspiration in *unexpected* places." />, node: <Room>{laptop}</Room>, hold: 0.7 },
           { say: <Line n={4} text="You build the *second by second storyboard* for a product a company has bet everything on" />, node: <Table><Cd9Board label="The Wispr Flow launch’s storyboard, eighteen pencil sketches from 0:00 to 1:50">{null}</Cd9Board></Table> },
-          { say: <Line n={5} text="You’re on set working hands on with the production team to *bring the storyboard to life*" />, node: <OnSet />, hold: 3.2, immerse: true /* (/exp/cd-13, 2026-12-19, the user: long and smooth: three screens of the page's own scroll, up to the whole screen, staying, back down, Cd10Stack IMM_*; it was 0.55) */ },
-          { say: <Line n={6} text="You’re in the Meta Ads Library pulling every ad a client has ever run, and turning the *narratives that converted* into 40 new assets" />, node: <Cd12Ads /> },
+          { say: <Line n={5} text="*You’re on set working hands on* with the production team to bring the storyboard to life" />, node: <OnSet />, hold: 3.2, immerse: true /* (/exp/cd-13, 2026-12-19, the user: long and smooth: three screens of the page's own scroll, up to the whole screen, staying, back down, Cd10Stack IMM_*; it was 0.55) */ },
+          { say: <Line n={6} text="*You’re in the Meta Ads Library* pulling every ad a client has ever run, and turning the narratives that converted into 40 new assets" />, node: <Cd12Ads /> },
           { say: <Line n={7} text="You’re up at *2am briefing the editing team* - the founder needs to walk in from the left at 0:03, the product demo starts at 0:08, the logo reveal needs to land on the beat drop at 0:22." />, node: <EditCut />, hold: 0.55 }, // (2026-12-21, the user: the Resolve recording again, not the night picture)
         ]} />
         ) : (
