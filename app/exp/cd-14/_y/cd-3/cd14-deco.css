@@ -55,3 +55,33 @@
 .cd14-d-reg .d-ruler small { top: 50%; translate: calc(-100% - 6px) -50%; font-size: 8px; color: rgb(255 255 255 / 0.3); }
 .cd14-d-reg .d-ruler small:first-child { left: 0; } .cd14-d-reg .d-ruler small:last-child { left: 100%; right: auto; translate: 6px -50%; }
 .cd14-d-reg .d-star { left: calc(100% + 22px); top: var(--dpy); font-size: 14px; color: #f0883a; letter-spacing: 0; }
+
+/* the screen's version (Cd14DecoScreen): fixed, in the margins, while the page is dark and the board isn't up */
+.cd14-ds { position: fixed; inset: 0; z-index: 30; opacity: 0; visibility: hidden; transition: opacity 0.6s, visibility 0s 0.6s; }
+html[data-cd10-dark]:not([data-cd10-board]) .cd14-ds { opacity: 1; visibility: visible; transition: opacity 0.6s; }
+/* schematic: a rail down the left with three taps and the unit; a bus down the right, its drops, out */
+.cd14-ds .s-rail { left: 52px; top: 30%; bottom: 30%; border-left: 1px solid var(--ln); }
+.cd14-ds .s-tap { left: 52px; width: 22px; border-top: 1px solid var(--ln); }
+.cd14-ds .s-tap > b { left: -4px; top: -4.5px; width: 8px; height: 8px; border: 1px solid rgb(255 255 255 / 0.35); background: var(--bg); }
+.cd14-ds .s-unit { left: 20px; width: 18px; top: 38%; height: 24%; border: 1px solid var(--ln); }
+.cd14-ds .s-unit small { left: 50%; top: 50%; translate: -50% -50%; writing-mode: vertical-rl; rotate: 180deg; }
+.cd14-ds .s-unit::after { content: ''; position: absolute; left: 100%; top: 50%; width: 14px; border-top: 1px solid var(--ln); }
+.cd14-ds .s-in { left: 20px; top: calc(38% - 18px); }
+.cd14-ds .s-bus { right: 36px; top: 30%; bottom: 30%; border-left: 1px solid var(--ln); }
+.cd14-ds .s-drop { right: 36px; translate: 50% -50%; padding: 2px 0; background: var(--bg); font-size: 10px; line-height: 1; }
+.cd14-ds .s-out { right: 36px; top: calc(70% + 10px); translate: 50% 0; writing-mode: vertical-rl; }
+/* measure: the scroll's length down the left as a dimension; a ruler down the right, numbered */
+.cd14-ds .m-dimv { left: 30px; top: 14%; bottom: 14%; border-left: 1px solid var(--ln); }
+.cd14-ds .m-dimv::before, .cd14-ds .m-dimv::after { content: ''; position: absolute; left: -4px; width: 7px; border-top: 1px solid rgb(255 255 255 / 0.35); }
+.cd14-ds .m-dimv::before { top: 0; } .cd14-ds .m-dimv::after { bottom: 0; }
+.cd14-ds .m-dimv small { left: 0; top: 50%; translate: -50% -50%; padding: 10px 0; background: var(--bg); writing-mode: vertical-rl; rotate: 180deg; }
+.cd14-ds .m-ruler { right: 26px; top: 14%; bottom: 14%; width: 8px;
+  background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.38) 0 1px, transparent 1px 60px) right top / 8px calc(100% + 1px) no-repeat,
+              repeating-linear-gradient(to bottom, var(--ln) 0 1px, transparent 1px 12px) right top / 4px calc(100% + 1px) no-repeat; }
+.cd14-ds .m-no { right: 40px; translate: 0 -50%; font-size: 8px; color: rgb(255 255 255 / 0.3); }
+.cd14-ds .m-foot { left: 24px; bottom: 26px; color: rgb(255 255 255 / 0.3); }
+/* registry: crosshairs at the sides' middles, a sheet's notes at the corners, the star */
+.cd14-ds .r-l { left: 32px; top: 50%; } .cd14-ds .r-r { left: calc(100% - 32px); top: 50%; }
+.cd14-ds .r-tl { left: 28px; top: 28px; } .cd14-ds .r-tr { right: 28px; top: 28px; }
+.cd14-ds .r-bl { left: 28px; bottom: 30px; }
+.cd14-ds .r-star { right: 28px; top: 50px; left: auto; }

@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom';
 import { startStatic } from './cd9-static';
 import useNear from '../cd/useNear';
 import OptionTabs, { useOption } from '../cd/OptionTabs';
-import Cd14Deco from './Cd14Deco';
+import Cd14Deco, { Cd14DecoScreen } from './Cd14Deco';
 import Cd10Months from './Cd10Months';
 /* (2026-12-18, the user: the two years' words as lines on the curve, coming one by one with the scroll, in place of
    the launches: the founders' faces with the second, the products' logos with the third) a line on the curve; the
@@ -442,6 +442,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
       const v = o.toFixed(3);
       if (shown.get(n) === v) return;
       shown.set(n, v);
+      if (n === frame1) html.toggleAttribute('data-cd10-board', o > 0.02); // (Cd14DecoScreen gives way to the board's own)
       n.style.opacity = v; n.style.visibility = o > 0 ? 'visible' : 'hidden';
     };
 
@@ -941,7 +942,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
     window.addEventListener('resize', size);
     window.addEventListener('cd10-end', size);
     window.addEventListener('cd10-replay', replay);
-    return () => { unsnap(); hovers.forEach((off) => off()); alive = false; play(0); want = dark = false; window.clearTimeout(retry); quiet?.(); html.removeAttribute('data-cd10-dark'); cancelAnimationFrame(raf); window.removeEventListener('pointermove', onPtr); window.removeEventListener('scroll', kick); window.removeEventListener('resize', size); window.removeEventListener('cd10-end', size); window.removeEventListener('cd10-replay', replay); };
+    return () => { unsnap(); hovers.forEach((off) => off()); alive = false; play(0); want = dark = false; window.clearTimeout(retry); quiet?.(); html.removeAttribute('data-cd10-board'); html.removeAttribute('data-cd10-dark'); cancelAnimationFrame(raf); window.removeEventListener('pointermove', onPtr); window.removeEventListener('scroll', kick); window.removeEventListener('resize', size); window.removeEventListener('cd10-end', size); window.removeEventListener('cd10-replay', replay); };
     // the cards are written in the page, the same for good
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -997,6 +998,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
           // to where it starts, to be seen from there
           window.dispatchEvent(new Event('cd10-replay'));
         } }, { label: 'Details', options: DECOS, value: deco, onChange: (v) => pickDeco(v as Deco) }]} />, body)}
+      {body && deco !== 'none' && createPortal(<Cd14DecoScreen look={deco} />, body)}
     </section>
     {ending === 'ring' && timeline}
     </>

@@ -50,3 +50,37 @@ export default function Cd14Deco({ look }: { look: 'schematic' | 'measure' | 're
     </b>
   );
 }
+
+/* (2026-12-22, the user: on all the black sections, to judge them) the same three looks drawn in the screen's margins,
+   fixed, while the page is dark (html[data-cd10-dark]); not while the 2 months' board has its own (html[data-cd10-board],
+   Cd10Stack) */
+export function Cd14DecoScreen({ look }: { look: 'schematic' | 'measure' | 'registry' }) {
+  if (look === 'schematic') return (
+    <b className="cd14-ds cd14-d cd14-d-sch" aria-hidden="true">
+      <b className="s-rail" />
+      {[30, 50, 70].map((y) => <b key={y} className="s-tap" style={{ top: `${y}%` }}><b /></b>)}
+      <b className="s-unit"><small>Creative unit</small></b>
+      <small className="s-in">In · 2am</small>
+      <b className="s-bus" />
+      {[36, 52, 68].map((y) => <small key={y} className="s-drop" style={{ top: `${y}%` }}>↓</small>)}
+      <small className="s-out">Out → Launch</small>
+    </b>
+  );
+  if (look === 'measure') return (
+    <b className="cd14-ds cd14-d cd14-d-mes" aria-hidden="true">
+      <b className="m-dimv"><small>Scroll</small></b>
+      <b className="m-ruler" />
+      {[0, 25, 50, 75, 100].map((p) => <small key={p} className="m-no" style={{ top: `calc(14% + ${p * 0.72}%)` }}>{String(p).padStart(3, '0')}</small>)}
+      <small className="m-foot">Scale 1:1</small>
+    </b>
+  );
+  return (
+    <b className="cd14-ds cd14-d cd14-d-reg" aria-hidden="true">
+      <b className="d-cross r-l" /><b className="d-cross r-r" />
+      <small className="d-meta r-tl">Sheet 02 / 02</small>
+      <small className="d-meta r-tr">IDL — CD — 2026</small>
+      <small className="d-meta r-bl">Months 01 — 24</small>
+      <small className="d-star r-star">✳</small>
+    </b>
+  );
+}
