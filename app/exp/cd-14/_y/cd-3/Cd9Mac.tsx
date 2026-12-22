@@ -34,7 +34,7 @@ const SHOTS: [number, Rect][] = [
    before the link's click), and the idea and the video joined 3s more (from 21, before the camera goes to the
    launch). The seconds below are as they were; `warp` puts them on the longer clock (the notes are on it already) */
 const warp = (s: number) => s + (s >= 11 ? 2 : 0) + (s >= 21 ? 3 : 0);
-const SPEED = 1.7; // how fast the seconds here run: the loop is about 20 real ones (2026-12-12, the user: faster)
+const SPEED = 2.1; // how fast the seconds here run: the loop is about 17 real ones (2026-12-12, the user: faster; 2026-12-22: slightly faster again, from 1.7)
 const END = warp(34.5); // seconds round, the last half going to white
 const STILL = warp(33); // the moment shown for reduced motion
 
