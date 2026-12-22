@@ -2,10 +2,12 @@
 
 // @refresh reset (in development: start over on an edit, or an open tab keeps the old motion on the new markup)
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { startStatic } from './cd9-static';
 import useNear from '../cd/useNear';
-import { useOption } from '../cd/OptionTabs';
+import OptionTabs, { useOption } from '../cd/OptionTabs';
+import Cd10Months from './Cd10Months';
 /* (2026-12-18, the user: the two years' words as lines on the curve, coming one by one with the scroll, in place of
    the launches: the founders' faces with the second, the products' logos with the third) a line on the curve; the
    last, at the turn. m: its height on the curve (a log scale, as the launches' views were) */
@@ -18,6 +20,13 @@ import './cd10-stack.css';
    type, a hairline down from each to the months, the turning point at the top in orange. Drawn as the stack's
    boards used to climb: by the scroll. */
 type End = 'ring' | 'boards' | 'growth' | 'reel';
+/* /exp/cd-14 (2026-12-22, the user: the earlier ways of the two months and the two years, cd-10 to cd-12, back as variants
+   by the tabs): cd-10's four endings (Cd10End's, ?end=): Ring, the cards round "the first 2 months…" then the two years
+   as cd-9's graph (Cd9Timeline, `timeline`); Boards, the board small into the first of six; Growth, cd-12's line up the
+   curve (the default, as it was); Reel, all the boards down one column. The tabs from the first card dealt until what
+   follows has gone by */
+const ENDS: [End, string][] = [['growth', 'Growth'], ['ring', 'Ring'], ['boards', 'Boards'], ['reel', 'Reel']];
+const endHere = (r: DOMRect, vh: number) => !!document.querySelector('.cd10[data-dealt]') && r.bottom > -vh * 0.6;
 /* /exp/cd-12 (2026-12-15, the user: the board a little chaotic): each of the twelve boards nudged off the grid
    (across and down, in its own width and height) and turned a little (deg) once dealt */
 const JIT: [number, number, number][] = [
@@ -197,7 +206,10 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 // (/exp/cd-14, 2026-12-21, the user: the gallery laggy) the page's scroll as Lenis holds it: reading window.scrollY makes the browser
 // restyle and lay out the page there and then if anything has changed; Lenis's own number costs nothing (window.scrollY without it)
 const scrollAt = () => (window as unknown as { __lenis?: { animatedScroll: number } }).__lenis?.animatedScroll ?? window.scrollY;
-export default function Cd10Stack({ label, cards, before, words, launch, years, points, end: ending = 'growth' }: { label: string; cards: Card[]; before: ReactNode[]; words: ReactNode; launch: ReactNode; years: ReactNode; points: YearPoint[]; end?: End }) {
+export default function Cd10Stack({ label, cards, before, words, launch, years, points, timeline, yearsLine, end: endFirst = 'growth' }: { label: string; cards: Card[]; before: ReactNode[]; words: ReactNode; launch: ReactNode; years: ReactNode; points: YearPoint[]; timeline?: ReactNode; yearsLine?: ReactNode; end?: End }) {
+  const [ending, pickEnd] = useOption<End>('end', ENDS, endFirst);
+  const [body, setBody] = useState<HTMLElement | null>(null);
+  useEffect(() => setBody(document.body), []);
   const launches = points.slice(0, -1), turn = points[points.length - 1];
   const root = useRef<HTMLElement>(null);
   // the candid shots: apart, wholly beside the card (the default, 2026-12-17, the user), or tucked behind its edge (?peek=…, the tabs at the bottom)
@@ -927,6 +939,7 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
   }, []);
 
   return (
+    <>
     <section className="cd10" ref={root} aria-label={label}>
       <div className="cd10-pin" data-reveal-own="">
         {cards.map((c, k) => (
@@ -961,13 +974,24 @@ export default function Cd10Stack({ label, cards, before, words, launch, years, 
           ))}
           <li className="cd12-climb-stop is-line is-turn"><i /><p>{turn.text}</p></li>
         </ol>
+        {/* (/exp/cd-14, 2026-12-22) the boards and the reel's two months after the first (Cd10Months, stand-ins), as cd-10's */}
+        {/* (always there, as the deck finds them once when it mounts, before the tabs read ?end=; hidden for Growth and Ring in cd10-stack.css) */}
+        {MONTHS_ALL.map((t, k) => <div key={t} className="cd10-panel" style={{ zIndex: -1 - k }} aria-hidden="true"><p>{LABELS[ending][k] ?? t}</p><Cd10Months n={k + 1} of={LABELS[ending].length || MONTHS_ALL.length} /></div>)}
         <i className="cd10-fade" aria-hidden="true" />
         <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><filter id="cd10-smear" x="0" y="-10%" width="100%" height="120%"><feGaussianBlur stdDeviation="0 0" /></filter></svg>
-        <div className="cd10-years" aria-hidden={ending === 'ring' || undefined}>{years}</div>
+        <div className="cd10-years" aria-hidden={ending === 'ring' || undefined}>{years ?? (ending === 'boards' || ending === 'reel' ? yearsLine : null)}</div>
         <canvas className="cd10-hiss" ref={hiss} aria-hidden="true" />
       </div>
-      {/* (2026-12-21: no tabs left: the notes beside, the shots flipped) */}
+      {/* (2026-12-21: no tabs left: the notes beside, the shots flipped) (2026-12-22: the endings' tabs back, on the body, as Cd10End's) */}
+      {body && createPortal(
+        <OptionTabs dark selector=".cd10" when={endHere} label="Ending options" groups={[{ label: 'Ending', options: ENDS, value: ending, onChange: (v) => {
+          pickEnd(v as End);
+          // to where it starts, to be seen from there
+          window.dispatchEvent(new Event('cd10-replay'));
+        } }]} />, body)}
     </section>
+    {ending === 'ring' && timeline}
+    </>
   );
 }
 

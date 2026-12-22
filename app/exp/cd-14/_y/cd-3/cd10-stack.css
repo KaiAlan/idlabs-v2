@@ -407,3 +407,7 @@ html[data-cd10-dark][data-tv-calm] .cd10[data-jolt] :is(.cd10-say, .cd10-under) 
   .cd10[data-notes-beside] .cd9-m-side-arrows > path.is-arrow { display: none; }
   .cd10[data-notes-beside] .cd10-room::after { content: none; }
 }
+
+/* /exp/cd-14 (2026-12-22, the user: cd-10's endings back by the tabs): the two months after the first (Cd10Months) are
+   always in the page, as the deck finds them once; Growth has the line up the curve in their place */
+.cd10[data-end='growth'] .cd10-panel { display: none; }

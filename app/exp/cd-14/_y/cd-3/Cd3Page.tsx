@@ -365,6 +365,9 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
         {stack ? (
         /* /exp/cd-10 (2026-12-12, the user): the same as a deck of cards, each section's line over its picture */
         <Cd10Stack label="From the idea to the launch" words={MONTHS_LINE} before={earlier} points={YEAR_POINTS}
+          /* (/exp/cd-14, 2026-12-22, the user: the old endings back by tabs) the Ring ending's two years: cd-9's graph */
+          timeline={<Cd9Timeline say={<p className="cd9-t-say" data-reveal="" style={d0(0, 22)}><T text={YEARS} /></p>} launches={LAUNCHES} />}
+          yearsLine={<p data-reveal="" style={d0(0, 14)}><T text={YEARS} /></p> /* (the Boards and Reel endings' words over the two years, as cd-10's) */}
           /* /exp/cd-12 (2026-12-15, the user): cd-10's growth ending, the two years' line up its curve (Cd10Stack) */
           years={null /* (2026-12-18, the user) the words on the curve now (YEAR_POINTS), not over it */}
           // eslint-disable-next-line @next/next/no-img-element
