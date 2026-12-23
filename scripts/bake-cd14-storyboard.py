@@ -1,7 +1,9 @@
 """/exp/cd-14-launch-grids: the storyboard tile's twenty pencil pages a launch, black and white on one same paper, with the
    filter cd-14's Wispr Flow sheets had (public/assets/cd9/storyboard).
    python3 scripts/bake-cd14-storyboard.py "<folder of the pages>" [slug ...]   (no slug: all six)
-   Writes public/assets/cd14-grids/<slug>/storyboard/01..20.webp, 760 square, by the fig. number written on each page."""
+   Writes public/assets/cd14-grids/<slug>/storyboard/01..20.webp, 760 square, by the fig. number written on each page.
+   Fish Audio's 16 was then edited by hand (2026-12-23): '<- Fish Audio' moved down to the $15 bar. Baking fishaudio again undoes it.
+   After it: scripts/bake-cd14-grids-small.py images, the copies the page loads."""
 import glob, os, sys
 import cv2, numpy as np
 

@@ -1,0 +1,59 @@
+/* /exp/cd-14-launch-grids: cd-14's scenes in the tiles, loaded with them (SceneTiles; a phone has pictures instead).
+   The deck's card at its own size (1056 x 594), scaled to the tile */
+@property --lg-w { syntax: '<length>'; inherits: true; initial-value: 300px; }
+.lg .lg-stage { --lg-w: 100cqw; position: absolute; left: 0; top: 0; width: 1056px; height: 594px; min-height: 0; padding: 0; background: none; transform-origin: 0 0; scale: tan(atan2(var(--lg-w), 1056px)); }
+.lg-stage .cd10 { --cw: 1056px; --ch: 594px; --mid: 50%; width: 1056px; height: 594px; margin: 0; }
+.lg-stage .cd10-card { visibility: visible; will-change: auto; }
+.lg-stage .cd12-band { transition: none; }
+/* (2026-12-23, the user: hide the line on every shot) as launch-grids.css has the plain tiles' */
+.lg .lg-stage .cd12-band { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); background: none; white-space: nowrap; }
+
+/* day one (Kickoff): the phone, its top half filling the card; the launch's colours on its wallpaper and, dimmed, on the desk */
+.lk { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(90% 120% at 50% 0%, color-mix(in oklab, var(--w1) 46%, #0c0c0d), color-mix(in oklab, var(--w2) 20%, #0c0c0d) 78%); color: #fff; font-family: var(--sans); letter-spacing: -0.02em; }
+.lk p { margin: 0; color: inherit; }
+.lk b, .lk i { font-weight: 400; font-style: normal; }
+.lk-phone { position: absolute; left: 218px; top: 34px; width: 620px; height: 1260px; padding: 13px; border-radius: 98px; background: #08080a; box-shadow: 0 0 0 2px #55565a, 0 0 0 5px #1d1d20, 0 40px 90px 10px rgb(0 0 0 / 0.5); }
+.lk-screen { position: relative; height: 100%; overflow: hidden; border-radius: 86px; background: radial-gradient(110% 34% at 12% 2%, var(--w0), transparent), radial-gradient(100% 34% at 96% 20%, var(--w1), transparent), linear-gradient(var(--w1), var(--w2) 46%); }
+.lk-isle { position: absolute; z-index: 1; left: 50%; top: 20px; width: 168px; height: 46px; margin-left: -84px; border-radius: 23px; background: #000; }
+.lk-lock, .lk-call { position: absolute; inset: 0; text-align: center; }
+.lk-lock { opacity: 0; }
+.lk-date { padding-top: 88px; font-size: 36px; line-height: 44px; }
+.lk .lk-clock { position: relative; height: 178px; font-size: 186px; line-height: 178px; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+.lk-clock span { position: absolute; inset: 0; }
+.lk-t0, .lk-s1 { opacity: 0; }
+.lk-note { display: flex; align-items: center; gap: 22px; margin: 28px 20px 0; padding: 24px 26px; border-radius: 44px; background: rgb(255 255 255 / 0.9); color: #161617; text-align: left; }
+.lk-note img, .lk-note b { flex: none; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 22px; background: #fff; object-fit: cover; font-size: 50px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.07); }
+.lk .lk-note p { font-size: 38px; line-height: 46px; white-space: nowrap; }
+.lk-note p span { display: block; color: #5d5d61; font-size: 33px; line-height: 42px; }
+.lk-call { background: rgb(8 8 10 / 0.42); }
+.lk-face { position: relative; width: 164px; height: 164px; margin: 92px auto 0; }
+.lk-face > * { position: absolute; inset: 0; border-radius: 50%; }
+.lk-face span { background-color: #333; background-repeat: no-repeat; }
+.lk-wave { background: rgb(255 255 255 / 0.5); opacity: 0; }
+.lk .lk-who { margin-top: 16px; font-size: 56px; line-height: 66px; letter-spacing: -0.03em; white-space: nowrap; }
+.lk .lk-sub { position: relative; height: 42px; font-size: 33px; line-height: 42px; color: rgb(255 255 255 / 0.78); }
+.lk-sub span { position: absolute; inset: 0; }
+.lk-keys { display: flex; justify-content: center; gap: 150px; margin-top: 26px; }
+.lk-keys span { display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; background: #34c759; }
+.lk-keys .lk-no { background: #ff3b30; }
+.lk-keys svg { width: 60px; fill: #fff; }
+.lk-no svg { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
+
+/* the storyboard on a timeline (Timeline), after careers/cd/wispr-storyboard */
+.lt { position: absolute; inset: 0; overflow: hidden; background: #fff; color: #1a1a1a; font-family: var(--sans); letter-spacing: -0.01em; }
+.lt p { margin: 0; }
+.lt-page { position: absolute; inset: 0; transform-origin: 0 0; }
+.lt-h { position: absolute; left: 34px; top: 12px; font-size: 15px; }
+.lt-axis { position: absolute; left: 34px; right: 20px; top: 282px; border-top: 1.5px dashed #1a1a1a; }
+.lt-beat { position: absolute; top: 36px; width: 90px; height: 340px; }
+.lt-beat img { position: absolute; left: 0; top: var(--up); width: var(--w); aspect-ratio: 16 / 9; object-fit: cover; background: #fff; box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.22); }
+.lt-stem { position: absolute; bottom: 312px; border-left: 1px solid #2a2a2a; }
+.lt-tick { position: absolute; left: -6px; top: 245px; width: 13px; height: 3px; background: #1a1a1a; }
+.lt-tick::after { content: ''; position: absolute; left: 5px; top: -5px; width: 3px; height: 13px; background: inherit; }
+.lt-say { position: absolute; left: 8px; bottom: 102px; font-size: 13px; line-height: 1.15; }
+.lt-say b { display: block; font-weight: 400; color: #8b8b86; font-variant-numeric: tabular-nums; }
+.lt-note { position: absolute; left: 8px; top: 258px; color: #5c5c58; font-size: 10.5px; line-height: 1.25; }
+.lt-act { position: absolute; top: 370px; padding-top: 7px; border-top: 1.5px solid #1a1a1a; font-size: 15px; white-space: nowrap; }
+.lt-act::before { content: ''; position: absolute; left: 0; top: -6px; height: 10px; border-left: 1.5px solid #1a1a1a; }
+.lt-act::after { content: ''; position: absolute; right: 0; top: -6px; height: 10px; border-left: 1.5px solid #1a1a1a; }
+.lt-why { position: absolute; left: 34px; top: 402px; width: 640px; color: #5c5c58; font-size: 13px; line-height: 1.4; }

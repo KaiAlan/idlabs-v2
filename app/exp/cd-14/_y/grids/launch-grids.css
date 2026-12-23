@@ -33,60 +33,18 @@
 
 /* cd-14's scenes (LaunchGrids Scene): the deck's card at its own size (1056 x 594), scaled to the tile; the card's line,
    and the plain tiles' lines and the 'aha', in the board's face and band (cd10-stack.css .cd12-band) */
-@property --lg-w { syntax: '<length>'; inherits: true; initial-value: 300px; }
+
+@font-face { font-family: 'Season Mix'; src: url('/experiment/fonts/season-mix-regular.otf') format('opentype'); font-weight: 400; font-style: normal; font-display: swap; } /* (cd.css has it too, but a phone doesn't load that) */
 .lg { --cd-serif: 'Season Mix', var(--serif); }
-.lg .lg-stage { --lg-w: 100cqw; position: absolute; left: 0; top: 0; width: 1056px; height: 594px; min-height: 0; padding: 0; background: none; transform-origin: 0 0; scale: tan(atan2(var(--lg-w), 1056px)); }
-.lg-stage .cd10 { --cw: 1056px; --ch: 594px; --mid: 50%; width: 1056px; height: 594px; margin: 0; }
-.lg-stage .cd10-card { visibility: visible; will-change: auto; }
-.lg-stage .cd12-band { transition: none; }
 .lg-tile > figcaption { padding: 9cqw 6% 3cqw; background: linear-gradient(to top, rgb(8 9 10 / 0.88), rgb(8 9 10 / 0.6) 60%, transparent); font: 400 5.2cqw/1.2 var(--cd-serif); letter-spacing: -0.01em; color: #c9c9c4; }
+
+/* (2026-12-23, the user: hide the line on every shot) the lines and their dark band are gone from view, on this page only;
+   still there for screen readers. The 'aha' tile keeps its words, they are the tile */
+.lg-tile > figcaption { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); background: none; white-space: nowrap; }
 
 /* the 'aha' */
 .lg-aha { position: absolute; inset: 0; display: grid; place-items: center; padding: 8cqw 10cqw; background: #141516; }
 .lg-aha p { margin: 0; text-align: center; color: var(--soft); font: 400 6.8cqw/1.24 var(--cd-serif); letter-spacing: -0.015em; text-wrap: balance; }
-
-/* day one (Kickoff): the calendar, then the brief beside it; big enough to read in a tile */
-.lk { position: absolute; inset: 0; overflow: hidden; background: #ecebe6; color: #1c1c1a; font-family: var(--sans); letter-spacing: -0.02em; }
-.lk p { margin: 0; }
-.lk b, .lk em, .lk i { font-weight: 400; font-style: normal; color: inherit; }
-.lk-cal { position: absolute; left: 34px; top: 30px; width: 410px; height: 480px; padding: 24px 24px 0; border-radius: 14px; background: #fff; box-shadow: 0 1px 0 rgb(0 0 0 / 0.06), 0 18px 40px -18px rgb(0 0 0 / 0.28); transform-origin: 50% 0; }
-.lk-month { font-size: 34px; line-height: 1.1; }
-.lk-month span { color: #a3a29c; }
-.lk-days { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 14px; text-align: center; font-size: 23px; line-height: 50px; font-variant-numeric: tabular-nums; }
-.lk-days i { height: 34px; line-height: 30px; font-size: 17px; color: #a3a29c; }
-.lk-days span { height: 50px; }
-.lk-days span[data-off] { color: #bdbcb6; }
-.lk-ring { position: absolute; width: 76px; height: 64px; translate: -50% -50%; fill: none; stroke: #e0402a; stroke-width: 3; stroke-linecap: round; overflow: visible; }
-.lk-ring path, .lk-line path { stroke-dasharray: 1; }
-.lk-chip { position: absolute; left: 24px; right: 24px; display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-radius: 12px; background: #1c1c1a; color: #fff; font-size: 23px; line-height: 1.15; }
-.lk-chip img, .lk-chip b { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 10px; background: #fff; color: #1c1c1a; object-fit: contain; font-size: 26px; }
-.lk-chip em { display: block; margin-top: 3px; color: #a9a9a4; font-size: 19px; }
-.lk-brief { position: absolute; left: 476px; top: 30px; width: 546px; height: 560px; padding: 30px 36px; background: #fff; box-shadow: 0 1px 0 rgb(0 0 0 / 0.06), 0 18px 40px -18px rgb(0 0 0 / 0.28); }
-.lk-brief .lk-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1.5px solid #e4e3de; font-size: 25px; }
-.lk-h span { color: #a3a29c; font-size: 21px; }
-.lk-fact { color: #55544f; font-size: 27px; line-height: 1.42; }
-.lk-brief .lk-ask { margin-top: 30px; color: #2447c9; font: 400 34px/1.5 'Nothing You Could Do', cursive; letter-spacing: -0.03em; }
-.lk-ask span { display: block; width: max-content; }
-.lk-line { display: block; width: 330px; margin-top: 2px; fill: none; stroke: #e0402a; stroke-width: 2.6; stroke-linecap: round; overflow: visible; }
-
-/* the storyboard on a timeline (Timeline), after careers/cd/wispr-storyboard */
-.lt { position: absolute; inset: 0; overflow: hidden; background: #fff; color: #1a1a1a; font-family: var(--sans); letter-spacing: -0.01em; }
-.lt p { margin: 0; }
-.lt-page { position: absolute; inset: 0; transform-origin: 0 0; }
-.lt-h { position: absolute; left: 34px; top: 12px; font-size: 15px; }
-.lt-axis { position: absolute; left: 34px; right: 20px; top: 282px; border-top: 1.5px dashed #1a1a1a; }
-.lt-beat { position: absolute; top: 36px; width: 90px; height: 340px; }
-.lt-beat img { position: absolute; left: 0; top: var(--up); width: var(--w); aspect-ratio: 16 / 9; object-fit: cover; background: #fff; box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.22); }
-.lt-stem { position: absolute; bottom: 312px; border-left: 1px solid #2a2a2a; }
-.lt-tick { position: absolute; left: -6px; top: 245px; width: 13px; height: 3px; background: #1a1a1a; }
-.lt-tick::after { content: ''; position: absolute; left: 5px; top: -5px; width: 3px; height: 13px; background: inherit; }
-.lt-say { position: absolute; left: 8px; bottom: 102px; font-size: 13px; line-height: 1.15; }
-.lt-say b { display: block; font-weight: 400; color: #8b8b86; font-variant-numeric: tabular-nums; }
-.lt-note { position: absolute; left: 8px; top: 258px; color: #5c5c58; font-size: 10.5px; line-height: 1.25; }
-.lt-act { position: absolute; top: 370px; padding-top: 7px; border-top: 1.5px solid #1a1a1a; font-size: 15px; white-space: nowrap; }
-.lt-act::before { content: ''; position: absolute; left: 0; top: -6px; height: 10px; border-left: 1.5px solid #1a1a1a; }
-.lt-act::after { content: ''; position: absolute; right: 0; top: -6px; height: 10px; border-left: 1.5px solid #1a1a1a; }
-.lt-why { position: absolute; left: 34px; top: 402px; width: 640px; color: #5c5c58; font-size: 13px; line-height: 1.4; }
 
 @media (prefers-reduced-motion: reduce) { .lg * { animation: none !important; } }
 

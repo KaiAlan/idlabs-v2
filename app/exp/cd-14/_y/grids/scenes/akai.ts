@@ -5,13 +5,13 @@ const D = dirOf('akai'), f = (t: number) => `${D}f-${t}.webp`;
 
 export const AKAI: Scenes = {
   dir: D,
-  brief: { launch: '2026-09-21', facts: ['Deel’s own agent goes public', '$140M ARR added in 90 days', 'No new headcount'], ask: ['How do you film', 'work nobody sees?'] },
+  brief: { launch: '2026-09-21', wall: ['#b79cff', '#7a4fe0', '#2a1470'], face: [0.56, 0.33, 1.6] },
   line: {
     pick: [1, 2, 4, 7, 10, 11, 13, 16, 17, 18],
     acts: [['The mistake', 0], ['The work nobody sees', 3], ['The guarantee', 9]],
     why: 'Start with the wrong number and correct it on set. Show 1,200 people doing one task, then what is under the water. End on a promise you can hold us to.',
   },
-  zoom: { set: 1.25, launch: 1.14 },
+  day1: { src: `${D}day1.webp`, alt: 'Two people talking in armchairs by a big loft window, laptops and coffee on the table' },
   jam: jamOf({
     file: 'Deel Akai — Launch', title: 'Akai storyboard workshop',
     label: 'a Snoop Dogg cameo, an Arsenal match day, the $140M corrected on set, a thousand hours or your money back',
@@ -101,6 +101,7 @@ export const AKAI: Scenes = {
   },
   edit: editOf(D),
   founder: { name: 'Alex Bouaziz', role: 'CEO', initial: 'A', photo: `${D}founder.webp` },
+  team: ['Luke Brandt', 'Nora Whitfield'],
   wall: wallOf(f, [118.5, 5, 45.5, 88, 142, 16], ['sticky-path', 'moodboard', 'table-cards', 'keyboard', 'gimbal-walk', 'sketch']),
   shots: shotsOf('akai', [
     ['On the set', 'Lights in shot. The film hasn’t started yet.'], ['The interruption', '“Shouldn’t you say 140?”'], ['The number', '$140M in ARR, read twice.'],

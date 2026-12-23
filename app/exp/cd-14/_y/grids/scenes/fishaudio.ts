@@ -5,13 +5,14 @@ const D = dirOf('fishaudio'), f = (t: number) => `${D}f-${t}.webp`;
 
 export const FISHAUDIO: Scenes = {
   dir: D,
-  brief: { launch: '2026-07-28', facts: ['S2.1 Pro, open to everyone', '$52M seed', 'A voice from five seconds'], ask: ['How do you show', 'a voice?'] },
+  brief: { launch: '2026-07-28', wall: ['#f0bd5a', '#4f7d4a', '#12301f'], face: [0.47, 0.32, 1.75] },
   line: {
     pick: [2, 3, 5, 6, 9, 10, 13, 15, 17, 18],
     acts: [['The voice takes over', 0], ['The pizza order', 4], ['It arrives', 8]],
     why: 'The founder gives it five seconds and walks off. The voice does the pitch, then takes a real pizza order. An hour later, there is pizza.',
   },
   zoom: { launch: 1.14 },
+  day1: { src: `${D}day1.webp`, alt: 'Three people round a wooden table in a yellow room, laptops, notes and coffee between them' },
   jam: jamOf({
     file: 'Fish Audio S2.1 — Launch', title: 'Fish Audio storyboard workshop',
     label: 'the voice carries on without her, a real pizza order, one hour later, one month free',
@@ -101,6 +102,7 @@ export const FISHAUDIO: Scenes = {
   },
   edit: editOf(D),
   founder: { name: 'Rissa Cao', role: 'CEO', initial: 'R', photo: `${D}founder.webp` },
+  team: ['Owen Hale', 'Julia Lindqvist'],
   wall: wallOf(f, [46.5, 8.5, 136.3, 52.5, 20.5, 95.8], ['moodboard', 'gimbal-walk', 'phone-piano', 'table-cards', 'sketch', 'sticky-path']),
   shots: shotsOf('fishaudio', [
     ['Nobody', 'An empty room, a laptop already open.'], ['Rissa', 'Walks in, sits. Shijia makes coffee.'], ['Five seconds', 'The ring fills up, word by word.'],

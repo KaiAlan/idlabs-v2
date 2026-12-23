@@ -5,13 +5,13 @@ const D = dirOf('pocketfm'), f = (t: number) => `${D}f-${t}.webp`;
 
 export const POCKETFM: Scenes = {
   dir: D,
-  brief: { launch: '2026-09-18', facts: ['Sherpa, a fiction writing AI', '$250M to $500M in revenue', '550K+ creators'], ask: ['How do you make a', 'writing tool funny?'] },
+  brief: { launch: '2026-09-18', wall: ['#ff9fb0', '#c42a58', '#4a0c26'], face: [0.5, 0.45, 1.2] },
   line: {
     pick: [2, 3, 4, 7, 9, 11, 13, 14, 17, 18],
     acts: [['The investor', 0], ['The board meeting', 3], ['The story', 7]],
     why: 'One investor who will not stop, one founder who never raises their voice. Every number is a joke first. Then the product writes a story and the room goes quiet.',
   },
-  zoom: { set: 1.33, launch: [1.33, 'left'] },
+  day1: { src: `${D}day1.webp`, alt: 'Two people in the boardroom at Pocket FM, one of them explaining at a full whiteboard' },
   jam: jamOf({
     file: 'Pocket FM Sherpa — Launch', title: 'Sherpa storyboard workshop',
     label: 'the investor who won’t stop, you’ve said AI eight times, the alien who builds rockets, can I buy a country',
@@ -101,6 +101,7 @@ export const POCKETFM: Scenes = {
   },
   edit: editOf(D),
   founder: { name: 'Rohan Nayak', role: 'CEO', initial: 'R', photo: `${D}founder.webp` },
+  team: ['Leo Carver', 'Clara Novak'],
   wall: wallOf(f, [50, 25.5, 142, 38, 176, 73], ['table-cards', 'sticky-path', 'moodboard', 'sketch', 'miniature', 'keyboard']),
   shots: shotsOf('pocketfm', [
     ['The entrance', 'Walks and talks. Handheld, never cut.'], ['No no no', 'Through the glass, still on the call.'], ['The board', 'Nobody moves. One beat more.'],

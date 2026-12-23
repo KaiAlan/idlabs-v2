@@ -11,7 +11,7 @@ import './cd12-ads.css';
 const LF = '/assets/launches/';
 export type Ad = { src: string; text: string; head: string; when: string; len: string; off?: boolean };
 /** one client's library (/exp/cd-14-launch-grids gives each launch its own; Matic's without) */
-export type AdLibrary = { brand: string; site: string; results: string; initial: string; logo?: string; dir: string; ads: Ad[] };
+export type AdLibrary = { brand: string; site: string; results: string; initial: string; logo?: string; dir: string; ads: Ad[]; /** the feed as one picture, looped, for a small tile */ feed?: string };
 const ADS: Ad[] = [
   { src: 'frames/matic-robots-launch-1', text: 'Meet Matic.', head: 'The launch film', when: '4 Nov 2026', len: '1:42' },
   { src: 'frames/matic-robots-design-documentary-1', text: 'Designing Matic, part 1.', head: 'The design documentary', when: '28 Oct 2026', len: '0:58' },
@@ -66,9 +66,11 @@ export default function Cd12Ads({ lib = MATIC }: { lib?: AdLibrary }) {
         <span className="cd12-a-pill">Filters</span><span className="cd12-a-pill">Sort by ▾</span>
       </div>
       <div className="cd12-a-feed">
+        {lib.feed ? <div className="cd12-a-grid is-pic"><img src={lib.feed} alt="" /><img src={lib.feed} alt="" /></div> : (
         <div className="cd12-a-grid">
           {[...lib.ads, ...lib.ads].map((a, k) => <AdCard key={k} a={a} k={k % lib.ads.length} lib={lib} />)}
         </div>
+        )}
       </div>
     </div>
   );

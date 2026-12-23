@@ -5,13 +5,15 @@ const D = dirOf('matic'), f = (t: number) => `${D}f-${t}.webp`;
 
 export const MATIC: Scenes = {
   dir: D,
-  brief: { launch: '2026-08-13', facts: ['Cues: voice and gestures', '$115M raised, nine years', 'WIRED: 10 out of 10'], ask: ['How do you launch a vacuum', 'and never say vacuum?'] },
+  brief: { launch: '2026-08-13', wall: ['#e9d3ae', '#5f9186', '#173b3a'], face: [0.535, 0.35, 1.45] },
   line: {
     pick: [3, 4, 5, 7, 8, 10, 12, 14, 17, 18],
     acts: [['Nine years', 0], ['Just ask it', 2], ['The proof', 8]],
     why: 'Nine years on plinths, then a kid spills milk. From there nobody explains anything: people ask and it does it. WIRED says the rest.',
   },
-  zoom: { set: 1.14 },
+  zoom: { set: 1.27 },
+  // the documentary, 2:07 (its subtitle taken off)
+  day1: { src: `${D}day1.webp`, alt: 'Mehul, Matic’s co-founder, in the workshop, pointing a Matic robot at a spill on the floor' },
   jam: jamOf({
     file: 'Matic Cues — Launch', title: 'Matic Cues storyboard workshop',
     label: '“Follow me” in one take, nine years of robots on plinths, a real spill, WIRED’s ten out of ten',
@@ -101,6 +103,7 @@ export const MATIC: Scenes = {
   },
   edit: editOf(D),
   founder: { name: 'Mehul Nariyawala', role: 'Co-founder', initial: 'M', photo: `${D}founder.webp` },
+  team: ['Sam Whitlock', 'Max Adler'],
   wall: wallOf(f, [5.8, 33, 22.5, 60, 86, 41], ['sketch', 'phone-piano', 'keyboard', 'miniature', 'table-cards', 'gimbal-walk']),
   shots: shotsOf('matic', [
     ['Lights up', 'A dark stage, nine years of robots.'], ['The number', '$115,000,000, on the cloth.'], ['Every version', '2018 to now, lit one by one.'],

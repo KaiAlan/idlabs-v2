@@ -5,13 +5,13 @@ const D = dirOf('playerzero'), f = (t: number) => `${D}f-${t}.webp`;
 
 export const PLAYERZERO: Scenes = {
   dir: D,
-  brief: { launch: '2026-03-23', facts: ['An Engineering World Model', '$20M raised', 'Fixes in minutes, not days'], ask: ['How do you film', 'debugging?'] },
+  brief: { launch: '2026-03-23', wall: ['#ffc27a', '#f2702a', '#8a2c08'], face: [0.565, 0.37, 2] },
   line: {
     pick: [1, 2, 3, 6, 7, 10, 12, 15, 17, 18],
     acts: [['The rally', 0], ['Say you’re an engineer', 5], ['The promise', 9]],
     why: 'Engineering is a rally: write, test, write, test. Then AI throws in ten times the balls. One orange room, one bug, one model that finds it.',
   },
-  zoom: { set: 1.14, launch: 1.14 },
+  day1: { src: `${D}day1.webp`, alt: 'Four people round a studio table, one of them explaining an idea, a wall of pinned sketches and photos behind' },
   jam: jamOf({
     file: 'PlayerZero — Launch', title: 'PlayerZero storyboard workshop',
     label: 'engineering as ping-pong, ten times the balls, the all-orange office, ten thousand dollars to open source',
@@ -101,6 +101,7 @@ export const PLAYERZERO: Scenes = {
   },
   edit: editOf(D),
   founder: { name: 'Animesh Koratana', role: 'CEO', initial: 'A', photo: `${D}founder.webp` },
+  team: ['Finn Larsen', 'Adam Keller'],
   wall: wallOf(f, [4, 45.5, 9.5, 91.8, 1, 56], ['gimbal-walk', 'table-cards', 'sticky-path', 'moodboard', 'phone-piano', 'football-pitch']),
   shots: shotsOf('playerzero', [
     ['The ball', 'The logo first. The face is soft.'], ['Write, test', 'The table lights up, side by side.'], ['10x', 'Ten times the balls, same table.'],

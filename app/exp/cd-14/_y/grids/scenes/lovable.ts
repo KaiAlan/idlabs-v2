@@ -1,11 +1,12 @@
 import { jamOf } from '../../cd-3/cd14-jam-data';
 import type { Scenes } from './types';
 
-const L = '/assets/cd14-grids/lovable/', CD = '/assets/cd/', f = (t: number) => `${L}f-${t}.webp`;
+const L = '/assets/cd14-grids/sm/lovable/', CD = '/assets/cd14-grids/sm/ours/', f = (t: number) => `${L}f-${t}.webp`;
 
 export const LOVABLE: Scenes = {
   dir: L,
-  brief: { launch: '2025-07-23', facts: ['Lovable Agent goes live', '$200M raised, at $1.8B', '91% fewer errors'], ask: ['What could it build that', 'everyone already pays for?'] },
+  day1: { src: `${L}day1.webp`, alt: 'Three people on a curved blue sofa, talking the launch through over a laptop and notes' },
+  brief: { launch: '2025-07-23', wall: ['#ff8a3d', '#f0529c', '#3f5be0'], face: [0.5, 0.33, 1.8] },
   line: {
     pick: [2, 3, 6, 7, 10, 12, 13, 15, 17, 18],
     acts: [['The hook', 0], ['One sentence, live', 3], ['The offer', 9]],
@@ -54,7 +55,7 @@ export const LOVABLE: Scenes = {
     chats: [{ by: 3, text: 'ok these four are it', at: 9.6 }, { by: 1, text: 'DocuSign one is the whole film', at: 6.6 }],
   }),
   ads: {
-    brand: 'Lovable', site: 'LOVABLE.DEV', results: '~260 results', initial: 'L', logo: '/assets/cd14-grids/lovable/mark.webp', dir: L,
+    brand: 'Lovable', site: 'LOVABLE.DEV', results: '~260 results', initial: 'L', logo: '/assets/cd14-grids/sm/lovable/mark.webp', dir: L,
     ads: [
       { src: 'f-4.8', text: 'Introducing Lovable Agent.', head: 'The launch film', when: '23 Jul 2025', len: '1:48' },
       { src: 'f-24', text: '“Build me a document signing app like DocuSign.”', head: 'One prompt', when: '24 Jul 2025', len: '0:30' },
@@ -85,7 +86,7 @@ export const LOVABLE: Scenes = {
         { title: 'A day with a first-time founder', note: 'Follow one person from idea to first customer.', media: { play: 'Documentary reference' } },
         { title: 'Old Lovable vs new Lovable', note: 'True, but nobody shares a bar chart.', media: { bars: [['100%', 'of the errors, before', 1], ['9%', 'of them, with Agent', 0.09]] } },
         { title: 'Open letter to developers', note: 'This could be the opening line.', media: { quote: 'Faster than OpenAI, Cursor and Wiz.' } },
-        { title: 'The team at dinner', note: 'Open on the whole team round one table. Warm, no product.', media: { pic: '/assets/launches/hd/lovable-fundraise.webp' } },
+        { title: 'The team at dinner', note: 'Open on the whole team round one table. Warm, no product.', media: { pic: '/assets/cd14-grids/sm/ours/lovable-fundraise.webp' } },
         { title: 'One big title card', note: 'Full bleed colour, one word. Then what?', media: { pic: f(7.4) } },
         { title: 'Build an app live', note: 'One prompt, no cuts. It plans, breaks, fixes and ships.', media: { pic: f(33.6) } },
       ],
@@ -99,13 +100,14 @@ export const LOVABLE: Scenes = {
     },
   },
   // (the ruler in the cut runs on the film's seconds: $1.8B at 0:02, the title at 0:07, closer on Anton at 0:10)
-  edit: { film: { name: 'edit-cut', dir: L, to: 5.35 }, cues: [['0:02', 0.492], ['0:07', 0.776], ['0:10', 0.947]] },
-  founder: { name: 'Anton Osika', role: 'CEO', initial: 'A', photo: f(9.6) },
+  edit: { film: { name: 'edit-cut', dir: L, to: 5.35, webm: true }, cues: [['0:02', 0.492], ['0:07', 0.776], ['0:10', 0.947]] },
+  founder: { name: 'Anton Osika', role: 'CEO', initial: 'A', photo: `${L}founder.webp` },
+  team: ['Jack Rowan', 'Nico Ferrara'],
   wall: [
-    [`${CD}idlabs-table-cards.jpg`, f(24), `${CD}idlabs-keyboard.jpg`],
-    [f(79.2), `${CD}idlabs-sketch.jpg`, f(56)],
-    [`${CD}idlabs-sticky-path.jpg`, f(7.4), `${CD}idlabs-gimbal-walk.jpg`],
-    [f(98), `${CD}idlabs-moodboard.jpg`, f(9.6)],
+    [`${CD}idlabs-table-cards.webp`, f(24), `${CD}idlabs-keyboard.webp`],
+    [f(79.2), `${CD}idlabs-sketch.webp`, f(56)],
+    [`${CD}idlabs-sticky-path.webp`, f(7.4), `${CD}idlabs-gimbal-walk.webp`],
+    [f(98), `${CD}idlabs-moodboard.webp`, f(9.6)],
   ],
   shots: [
     [0, 'The number', '“We have raised $200M.”'], [3, 'The second number', 'At a valuation of $1.8B, on the other side.'], [6, 'Title card', 'Introducing Agent. Two seconds, gone.'],

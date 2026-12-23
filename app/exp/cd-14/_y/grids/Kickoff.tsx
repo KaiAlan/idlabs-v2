@@ -1,61 +1,74 @@
 'use client';
 
-import { useRef } from 'react';
-import { useLoop, type Step } from './useLoop';
+import { useRef, type CSSProperties } from 'react';
+import { useLoop } from './useLoop';
 
-/* /exp/cd-14-launch-grids (2026-12-23, the user: the first tile the very first thing of the process, not the film): day one.
-   The kickoff goes on the calendar, eight weeks before the launch's own date; the calendar moves aside for the brief, the
-   launch's facts as its post has them, and under them, by hand, the one question the launch had to answer. At rest (no
-   motion, or off screen) the finished page. */
+/* /exp/cd-14-launch-grids (2026-12-23, the user: the first tile the very first thing of the process; the calendar and the
+   written brief before it didn't look professional): day one, on the phone. 9:58 on the lock screen, the kickoff's reminder
+   comes in; at 10:00 the founder calls, and it is answered (the next tile is that call). The day is eight weeks before the
+   launch's own date. One big thing at a time, to read in a tile. At rest (no motion): the founder calling. */
 export type Brief = {
   /** the day the launch went out (its X post) */
   launch: string;
-  facts: [string, string, string];
-  /** the question, in the hand's lines */
-  ask: string[];
+  /** the phone's wallpaper, the launch's own colours: its top, its middle, its foot */
+  wall: [string, string, string];
+  /** the founder's face in their photo: its middle, across and down (0 to 1), and the photo's height in avatars */
+  face: [x: number, y: number, zoom: number];
 };
 
-const DAY = 864e5, MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const LOOP = 13;
+const LOOP = 11, RING = 4.6, YES = 8.6;
+const AV = 164; // the avatar, px (launch-grids.css .lk-face)
 
-export default function Kickoff({ brand, who, mark, brief }: { brand: string; who: string; mark?: string; brief: Brief }) {
+export default function Kickoff({ brand, who, photo, mark, brief }: { brand: string; who: string; photo: string; mark?: string; brief: Brief }) {
   const root = useRef<HTMLDivElement>(null);
-  const out = new Date(`${brief.launch}T00:00:00Z`);
-  const first = new Date(out.getTime() - 56 * DAY); // (eight weeks: the same weekday, never a weekend)
-  const y = first.getUTCFullYear(), m = first.getUTCMonth(), day = first.getUTCDate();
-  const lead = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7, count = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
-  const at = lead + day - 1, row = Math.floor(at / 7); // its cell; the event is written under it, over it low on the page
+  const day = new Date(new Date(`${brief.launch}T00:00:00Z`).getTime() - 56 * 864e5) // (eight weeks: the same weekday, never a weekend)
+    .toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  const [x, y, zoom] = brief.face, h = AV * zoom, w = (h * 16) / 9;
 
   useLoop(root, LOOP, (q, play) => {
-    const show = (el: Element, t: number, from: Step) => play(el, [[0, { opacity: 0, ...from }], [t, { opacity: 0, ...from }], [t + 0.5, { opacity: 1, transform: 'none' }], [LOOP - 0.5, { opacity: 1, transform: 'none' }], [LOOP, { opacity: 0, transform: 'none' }]]);
-    const draw = (el: Element, t: number, d: number) => play(el, [[0, { strokeDashoffset: 1, opacity: 0 }], [t, { strokeDashoffset: 1, opacity: 0 }], [t + 0.01, { strokeDashoffset: 1, opacity: 1 }], [t + d, { strokeDashoffset: 0, opacity: 1 }], [LOOP - 0.5, { strokeDashoffset: 0, opacity: 1 }], [LOOP, { strokeDashoffset: 0, opacity: 0 }]]);
-    // the calendar alone and large, then aside
-    q('.lk-cal').forEach((el) => play(el, [[0, { transform: 'translate(268px, 8px) scale(1.12)' }], [3.4, { transform: 'translate(268px, 8px) scale(1.12)' }], [4.3, { transform: 'none' }], [LOOP, { transform: 'none' }]]));
-    q('.lk-ring path').forEach((el) => draw(el, 0.8, 0.7));
-    q('.lk-chip').forEach((el) => show(el, 1.7, { transform: 'translateY(8px) scale(0.96)' }));
-    q('.lk-brief').forEach((el) => show(el, 3.7, { transform: 'translateX(60px)' }));
-    q('.lk-fact').forEach((el, i) => show(el, 4.5 + i * 0.35, { transform: 'translateY(8px)' }));
-    q('.lk-ask span').forEach((el, i) => play(el, [[0, { clipPath: 'inset(-20% 100% -20% 0)' }], [6 + i * 0.9, { clipPath: 'inset(-20% 100% -20% 0)' }], [6.8 + i * 0.9, { clipPath: 'inset(-20% -5% -20% 0)' }], [LOOP, { clipPath: 'inset(-20% -5% -20% 0)' }]]));
-    q('.lk-line path').forEach((el) => draw(el, 6.1 + brief.ask.length * 0.9, 0.5));
+    const swap = (s: string, from: number, to: number) => q(s).forEach((el) => play(el, [[0, { opacity: from ? 0 : 1 }], ...(from ? [[from, { opacity: 0 }], [from + 0.35, { opacity: 1 }]] as [number, { opacity: number }][] : []), [to, { opacity: 1 }], [to + 0.35, { opacity: 0 }], [LOOP, { opacity: 0 }]]));
+    swap('.lk-lock', 0, RING);
+    swap('.lk-t0', 0, 3.4);
+    q('.lk-t1').forEach((el) => play(el, [[0, { opacity: 0 }], [3.4, { opacity: 0 }], [3.75, { opacity: 1 }], [LOOP, { opacity: 1 }]]));
+    q('.lk-note').forEach((el) => play(el, [[0, { opacity: 0, transform: 'translateY(-30px) scale(0.94)' }], [1, { opacity: 0, transform: 'translateY(-30px) scale(0.94)' }], [1.6, { opacity: 1, transform: 'none' }], [LOOP, { opacity: 1, transform: 'none' }]]));
+    swap('.lk-call', RING, LOOP - 0.5);
+    q('.lk-wave').forEach((el, i) => play(el, [[0, { opacity: 0, transform: 'scale(1)' }], ...[0, 1.3, 2.6].flatMap((t): [number, { opacity: number; transform: string }][] => {
+      const at = RING + 0.3 + t + i * 0.3;
+      return [[at, { opacity: 0.5, transform: 'scale(1)' }], [at + 0.95, { opacity: 0, transform: `scale(${1.32 + i * 0.16})` }], [at + 0.96, { opacity: 0, transform: 'scale(1)' }]];
+    }), [LOOP, { opacity: 0, transform: 'scale(1)' }]]));
+    // answered: the green button pressed, the other one gone, the line under the name says so
+    q('.lk-yes').forEach((el) => play(el, [[0, { transform: 'none' }], [YES - 0.2, { transform: 'none' }], [YES, { transform: 'scale(0.84)' }], [YES + 0.3, { transform: 'none' }], [LOOP, { transform: 'none' }]]));
+    q('.lk-no').forEach((el) => play(el, [[0, { opacity: 1 }], [YES, { opacity: 1 }], [YES + 0.3, { opacity: 0 }], [LOOP, { opacity: 0 }]]));
+    q('.lk-s0').forEach((el) => play(el, [[0, { opacity: 1 }], [YES, { opacity: 1 }], [YES + 0.25, { opacity: 0 }], [LOOP, { opacity: 0 }]]));
+    q('.lk-s1').forEach((el) => play(el, [[0, { opacity: 0 }], [YES + 0.1, { opacity: 0 }], [YES + 0.35, { opacity: 1 }], [LOOP, { opacity: 1 }]]));
   });
 
   return (
-    <div className="lk" ref={root} role="img" aria-label={`Day one: the kickoff with ${who} on ${day} ${MONTHS[m]}, and the ${brand} brief. The question: ${brief.ask.join(' ')}`}>
-      <div className="lk-cal">
-        <p className="lk-month">{MONTHS[m]} <span>{y}</span></p>
-        <div className="lk-days">
-          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <i key={i}>{d}</i>)}
-          {Array.from({ length: 42 }, (_, i) => <span key={i} data-off={i < lead || i >= lead + count || i % 7 > 4 ? '' : undefined}>{i >= lead && i < lead + count ? i - lead + 1 : ''}</span>)}
-          <svg className="lk-ring" viewBox="0 0 60 50" style={{ left: `${((at % 7) + 0.5) * (100 / 7)}%`, top: 34 + (row + 0.5) * 50 }} aria-hidden="true"><path pathLength={1} d="M44 8C30 1 9 6 6 22c-3 15 13 23 28 21 15-2 24-13 20-25C51 8 38 4 24 6" /></svg>
+    <div className="lk" ref={root} role="img" aria-label={`Day one, ${day}: a phone shows the ${brand} kickoff at 10:00, then ${who} calls`}
+      style={{ '--w0': brief.wall[0], '--w1': brief.wall[1], '--w2': brief.wall[2] } as CSSProperties}>
+      <div className="lk-phone"><div className="lk-screen">
+        <i className="lk-isle" />
+        <div className="lk-lock">
+          <p className="lk-date">{day}</p>
+          <p className="lk-clock"><span className="lk-t0">9:58</span><span className="lk-t1">10:00</span></p>
+          <div className="lk-note">
+            {mark ? <img src={mark} alt="" /> : <b>{brand[0]}</b>}
+            <p>{brand} kickoff<span>{who}, 10:00</span></p>
+          </div>
         </div>
-        <p className="lk-chip" style={{ top: 109 + (row < 4 ? (row + 1) * 50 + 8 : row * 50 - 82) }}>{mark ? <img src={mark} alt="" /> : <b>{brand[0]}</b>}<span>{brand} kickoff<em>with {who}, 10:00</em></span></p>
-      </div>
-      <div className="lk-brief">
-        <p className="lk-h">{brand}, the brief<span>Launch: {out.getUTCDate()} {MONTHS[out.getUTCMonth()].slice(0, 3)}</span></p>
-        {brief.facts.map((t) => <p key={t} className="lk-fact">{t}</p>)}
-        <p className="lk-ask">{brief.ask.map((t) => <span key={t}>{t}</span>)}</p>
-        <svg className="lk-line" viewBox="0 0 300 14" aria-hidden="true"><path pathLength={1} d="M3 8C70 3 150 4 297 6C210 7 140 8 96 12" /></svg>
-      </div>
+        <div className="lk-call">
+          <div className="lk-face">
+            <i className="lk-wave" /><i className="lk-wave" />
+            <span style={{ backgroundImage: `url("${photo}")`, backgroundSize: `${w}px ${h}px`, backgroundPosition: `${AV / 2 - x * w}px ${AV / 2 - y * h}px` }} />
+          </div>
+          <p className="lk-who">{who}</p>
+          <p className="lk-sub"><span className="lk-s0">{brand} kickoff</span><span className="lk-s1">Connecting</span></p>
+          <div className="lk-keys">
+            <span className="lk-no"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></span>
+            <span className="lk-yes"><svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="12.5" height="11" rx="3" /><path d="M17 10.8l4.5-2.9v8.2L17 13.2z" /></svg></span>
+          </div>
+        </div>
+      </div></div>
     </div>
   );
 }

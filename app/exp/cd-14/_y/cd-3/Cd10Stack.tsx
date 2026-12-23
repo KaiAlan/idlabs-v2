@@ -1046,13 +1046,16 @@ export function Wall({ cols = WALL.map((c) => c.map((n) => `${CD}${n}.jpg`)) }: 
 }
 
 // a stretch of one of our clips, round and round (seconds: from, to); played and paused with its card
-function Reel({ name, from, to, label, dir = CD }: { name: string; from: number; to: number; label?: string; dir?: string }) {
+// webm: it has a .webm too (first; the mp4 for browsers that can't play it), and its still is a .webp (/exp/cd-14-launch-grids)
+function Reel({ name, from, to, label, dir = CD, webm }: { name: string; from: number; to: number; label?: string; dir?: string; webm?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const near = useNear(ref); // (/exp/cd-14) its poster only near the screen, and nothing of the film till it is played (was preload metadata)
   const back = (v: HTMLVideoElement) => { if (v.currentTime < from - 0.1 || v.currentTime >= to) v.currentTime = from; };
   return (
-    <video ref={ref} className="cd10-film" src={`${dir}${name}.mp4`} poster={near ? `${dir}${name}.jpg` : undefined} muted loop playsInline preload="none" aria-label={label}
-      onPlay={(e) => back(e.currentTarget)} onTimeUpdate={(e) => back(e.currentTarget)} />
+    <video ref={ref} className="cd10-film" src={webm ? undefined : `${dir}${name}.mp4`} poster={near ? `${dir}${name}.${webm ? 'webp' : 'jpg'}` : undefined} muted loop playsInline preload="none" aria-label={label}
+      onPlay={(e) => back(e.currentTarget)} onTimeUpdate={(e) => back(e.currentTarget)}>
+      {webm && <><source src={`${dir}${name}.webm`} type="video/webm" /><source src={`${dir}${name}.mp4`} type="video/mp4" /></>}
+    </video>
   );
 }
 
@@ -1079,11 +1082,11 @@ export function Ads() {
    recording itself, three cues flagged on its timeline (as cd-12 before 2026-12-15, d1b3d55) */
 const CUES: [string, number][] = [['0:03', 0.41], ['0:08', 0.57], ['0:22', 0.91]]; // where across the card
 // film, cues: another launch's cut (/exp/cd-14-launch-grids)
-export function EditCut({ film, cues = CUES }: { film?: { name: string; dir: string; to: number }; cues?: [string, number][] }) {
+export function EditCut({ film, cues = CUES }: { film?: { name: string; dir: string; to: number; webm?: boolean }; cues?: [string, number][] }) {
   return (
     <div className="cd10-edit" role="img" aria-label={`A launch film being cut, with three cues flagged: ${cues.map(([t]) => t).join(', ').replace(/, ([^,]*)$/, ' and $1')}`}>
       {/* (the stretch on the timeline; the rest goes to the grade and the sound) */}
-      {film ? <Reel name={film.name} dir={film.dir} from={0} to={film.to} /> : <Reel name="idlabs-edit-cut" from={9.6} to={12.2} />}
+      {film ? <Reel name={film.name} dir={film.dir} from={0} to={film.to} webm={film.webm} /> : <Reel name="idlabs-edit-cut" from={9.6} to={12.2} />}
       {cues.map(([t, x]) => <span key={t} className="cd10-cue" style={{ '--at': x } as CSSProperties}><b>{t}</b></span>)}
     </div>
   );

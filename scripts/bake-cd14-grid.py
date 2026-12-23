@@ -12,7 +12,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 
 SHEETS = json.load(open(os.path.join(ROOT, '..', '..', 'app/exp/cd-14/_y/grids/sheets.json')))  # the storyboard's beats, the page's too
 # a launch's room: the second, then the crop's left, top and size (0 to 1), and whether it is mirrored
 ROOMS = {'lovable': (79.2, 0.56, 0.17, 0.35, False), 'akai': (26, 0, 0, 0.45, True), 'matic': (36.5, 0, 0.02, 0.64, False), 'fishaudio': (0.3, 0, 0.1, 0.68, False),
-         'pocketfm': (109.2, 0.2, 0, 0.34, False), 'playerzero': (105, 0.14, 0, 0.86, False)}
+         'pocketfm': (198.8, 0, 0.08, 0.33, True), 'playerzero': (105, 0.14, 0, 0.86, False)}
 CUT = (2.4, 7.8)  # the stretch of the film in the cut (the timeline's ruler is drawn for 0:02 to 0:10)
 LAUNCH = {
     'lovable': {
@@ -54,7 +54,7 @@ LAUNCH = {
         'clips': ['hallway-call', 'beard-line', 'glass-door', 'board-react', 'pitch-wide', 'rohan-close', 'radio-man', 'boardroom-wide',
                   'whiteboard', 'said-ai-8x', 'sherpa-prompt', 'sherpa-asks', 'martian-cover', 'buy-a-country', 'her-face'],
         'crops': {'ref': (83.6, 400, 0, 880, 495), 'mark': (99, 316, 258, 112, 112)},
-        'loops': {'launch': (172.6, 177)},
+        'loops': {'launch': (203.95, 206.7)},
     },
     'playerzero': {
         'frames': [1, 4, 9.5, 17.8, 24.5, 28.3, 32, 39, 45.5, 49.5, 56, 66.5, 77, 91.8, 101.5, 119, 126.5, 133.5, 156],
@@ -62,7 +62,7 @@ LAUNCH = {
         'clips': ['ball-hand', 'table-write', 'table-test', 'balls-10x', 'animesh-front', 'table-red', 'worlds-first', 'autopilot',
                   'orange-room', 'complaints', 'resolution-bar', 'context-graph', 'desk-push', 'globe-sim', 'pink-room'],
         'crops': {'ref': (0.4, 0, 0, 1280, 720), 'mark': (171.8, 352, 318, 104, 104)},
-        'loops': {'launch': (123.6, 131), 'set': (42.9, 47.8)},
+        'loops': {'launch': (0, 2.08, 26, 29.28), 'set': (42.9, 47.8)},
     },
 }
 
@@ -164,7 +164,8 @@ if __name__ == '__main__':
     if part in (None, 'frames'):
         for n, (t, x, y, w, h) in cfg['crops'].items(): cv2.imwrite(f'{out}/{n}.webp', cv2.resize(read(cap, t)[y:y + h, x:x + w], ((1120, round(1120 * h / w)) if n != 'mark' else (120, 120)), interpolation=cv2.INTER_CUBIC), [cv2.IMWRITE_WEBP_QUALITY, 84])
     if part in (None, 'loops'):
-        for n, (a, z) in cfg['loops'].items():
-            subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-ss', str(a), '-t', str(z - a), '-i', src, '-an', '-vf', 'scale=960:-2', '-c:v', 'libx264', '-crf', '25',
+        for n, (a, z, *more) in cfg['loops'].items():  # one shot, or two cut together
+            subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-ss', str(a), '-t', str(z - a), '-i', src, *(['-ss', str(more[0]), '-t', str(more[1] - more[0]), '-i', src] if more else []), '-an',
+                            '-filter_complex', '[0:v][1:v]concat=n=2:v=1,scale=960:-2' if more else '[0:v]scale=960:-2', '-c:v', 'libx264', '-crf', '25',
                             '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', f'{out}/{n}.mp4'], check=True)
             cv2.imwrite(f'{out}/{n}.webp', cv2.resize(read(cap, a), (960, 540), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 82])
