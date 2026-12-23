@@ -1022,7 +1022,7 @@ const CD = '/assets/cd/', LF = '/assets/launches/';
 // the rejects' desk: a cutting mat under them (cd10-stack.css)
 export const Desk = ({ children }: { children: ReactNode }) => <div className="cd10-desk">{children}</div>;
 // the laptop in a room: a set of ours, out of focus, the laptop standing on the card's foot
-export const Room = ({ children }: { children: ReactNode }) => <div className="cd10-room"><img src={`${CD}fishaudio-set.jpg`} alt="" loading="lazy" />{children}</div>;
+export const Room = ({ children, src = `${CD}fishaudio-set.jpg` }: { children: ReactNode; src?: string }) => <div className="cd10-room"><img src={src} alt="" loading="lazy" />{children}</div>;
 // the storyboard's table
 // (/exp/cd-14) marks its card .is-table (cd10-stack.css: in place of .cd10-card:has(> .cd10-table), which re-checked the card on every change in it)
 export const Table = ({ children }: { children: ReactNode }) => <div className="cd10-table" ref={(n) => { n?.parentElement?.classList.add('is-table'); }}>{children}</div>;
@@ -1036,10 +1036,11 @@ const WALL = [
   ['idlabs-phone-piano', 'akai-bts', 'idlabs-sticky-path'],
   ['idlabs-moodboard', 'idlabs-football-pitch', 'idlabs-blender-scene'],
 ];
-export function Wall() {
+// cols: another launch's (whole paths), four columns of three (/exp/cd-14-launch-grids)
+export function Wall({ cols = WALL.map((c) => c.map((n) => `${CD}${n}.jpg`)) }: { cols?: string[][] }) {
   return (
     <div className="cd10-wall" role="img" aria-label="A wall of stills from our launches and the rooms they were made in">
-      {WALL.map((col, c) => <div key={c}><div className="cd10-col">{[...col, ...col].map((n, k) => <img key={k} src={`${CD}${n}.jpg`} alt="" loading="lazy" />)}</div></div>)}
+      {cols.map((col, c) => <div key={c}><div className="cd10-col">{[...col, ...col].map((n, k) => <img key={k} src={n} alt="" loading="lazy" />)}</div></div>)}
     </div>
   );
 }
@@ -1077,12 +1078,13 @@ export function Ads() {
 /* (/exp/cd-13, 2026-12-21, the user: the 2am card back to its version before the night picture) our cut in Resolve, the
    recording itself, three cues flagged on its timeline (as cd-12 before 2026-12-15, d1b3d55) */
 const CUES: [string, number][] = [['0:03', 0.41], ['0:08', 0.57], ['0:22', 0.91]]; // where across the card
-export function EditCut() {
+// film, cues: another launch's cut (/exp/cd-14-launch-grids)
+export function EditCut({ film, cues = CUES }: { film?: { name: string; dir: string; to: number }; cues?: [string, number][] }) {
   return (
-    <div className="cd10-edit" role="img" aria-label="A launch film being cut, with three cues flagged: 0:03, 0:08 and 0:22">
+    <div className="cd10-edit" role="img" aria-label={`A launch film being cut, with three cues flagged: ${cues.map(([t]) => t).join(', ').replace(/, ([^,]*)$/, ' and $1')}`}>
       {/* (the stretch on the timeline; the rest goes to the grade and the sound) */}
-      <Reel name="idlabs-edit-cut" from={9.6} to={12.2} />
-      {CUES.map(([t, x]) => <span key={t} className="cd10-cue" style={{ '--at': x } as CSSProperties}><b>{t}</b></span>)}
+      {film ? <Reel name={film.name} dir={film.dir} from={0} to={film.to} /> : <Reel name="idlabs-edit-cut" from={9.6} to={12.2} />}
+      {cues.map(([t, x]) => <span key={t} className="cd10-cue" style={{ '--at': x } as CSSProperties}><b>{t}</b></span>)}
     </div>
   );
 }

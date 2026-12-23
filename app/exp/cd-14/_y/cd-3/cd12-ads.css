@@ -40,6 +40,7 @@
 .cd12-a-details { margin: calc(0.3 * var(--q)) 0 calc(0.4 * var(--q)); padding: calc(0.5 * var(--q)); border-radius: calc(0.5 * var(--q)); background: #e4e6eb; text-align: center; font-weight: 500; }
 .cd12-a-who { display: flex; align-items: center; gap: calc(0.5 * var(--q)); padding-top: calc(0.7 * var(--q)); border-top: 1px solid var(--line); }
 .cd12-a-who i { display: grid; place-items: center; width: calc(2 * var(--q)); aspect-ratio: 1; border-radius: 50%; background: #1c1e21; color: #fff; font-style: normal; font-size: calc(0.9 * var(--q)); }
+.cd12-a-who img { width: calc(2 * var(--q)); aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
 .cd12-a-who p { display: flex; flex-direction: column; }
 .cd12-a-who span { color: var(--soft); font-size: calc(0.72 * var(--q)); }
 .cd12-a-text { padding-block: calc(0.2 * var(--q)); }

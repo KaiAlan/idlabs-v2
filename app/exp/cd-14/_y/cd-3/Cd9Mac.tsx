@@ -2,7 +2,7 @@
 
 // @refresh reset (in development: start over on an edit, or an open tab keeps the old motion on the new markup)
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import './cd9-mac.css';
 
 /* /exp/cd-9 (2026-12-12, the user: a MacBook in place of the thumbnail-and-tweet pair, their Figma on its
@@ -105,7 +105,48 @@ function Idea({ n, title, x, y, on, cut, note, children }: { n: number; title: s
 }
 
 /* eslint-disable @next/next/no-img-element */
-const Pic = ({ src }: { src: string }) => <img src={`/assets/cd9/mac/${src}.webp`} alt="" loading="lazy" draggable={false} />;
+const Pic = ({ src }: { src: string }) => <img src={src.startsWith('/') ? src : `/assets/cd9/mac/${src}.webp`} alt="" loading="lazy" draggable={false} />;
+
+/* the story on the board (/exp/cd-14-launch-grids tells each launch's own; the Wispr Flow one here): six ideas, five cut;
+   what came on Slack at 2:14 AM, the link opened and pasted; and the two made into the launch */
+type Media = { pic: string } | { play: string } | { quote: string } | { bars: [string, string, number][] };
+export type MacStory = {
+  wall: string;
+  ideas: { title: string; note: string; media: Media }[]; // six, the last the close one
+  close: string; // the blue note on it
+  slack: { channel: string; said: string; url: string };
+  link: { pic: string; head: string; by: string; url: string; page: string; sub: string; len?: string }; // len: a video's, with its progress; none: a post
+  whatIf: string; // the yellow note on it
+  sum: [{ pic: string; cap: string }, { pic: string; cap: string }];
+  film: string;
+  launch: string;
+};
+const WISPR: MacStory = {
+  wall: 'Wispr Flow. Six ideas on the wall',
+  ideas: [
+    { title: 'Recreate this video', note: 'Recreate this video.', media: { play: 'YouTube reference' } },
+    { title: 'Work at the speed of thought', note: 'They take away the “think” before doing anything legendary.', media: { bars: [['140', 'wpm, speaking', 1], ['40', 'wpm, typing', 0.286]] } },
+    { title: 'Open challenge to Google, Apple', note: 'This could be the opening line.', media: { quote: 'We did what Apple and Google couldn’t do in 15 years.' } },
+    { title: 'The history of expression', note: 'Cavemen, a scroll, a message on Teams. End with: “Say to slay.”', media: { pic: 'idea-expression' } },
+    { title: 'Keyboard sounds', note: 'Keyboard clicks, building into chaos. Then a serene, quiet shot.', media: { pic: 'idea-typing' } },
+    { title: 'Live uncut demo', note: 'Jubilee-style. One by one they come up and speak in their own way.', media: { pic: 'idea-people' } },
+  ],
+  close: 'That could work… but it’s still missing something.',
+  slack: { channel: '#launch-wispr', said: 'Do check this out on YouTube', url: 'youtu.be/qIsgdOVGA04' },
+  link: { pic: 'mrbeast', head: 'Beat This Race, Win This Lamborghini!', by: 'MrBeast · 72M views', url: 'youtube.com/watch?v=qIsgdOVGA04', page: 'Beat This Race, Win This Lamborghini!', sub: 'MrBeast · 72M views · 5 years ago', len: '15:08' },
+  whatIf: 'What if we park a Porsche in the middle?',
+  sum: [{ pic: 'idea-people', cap: 'The people' }, { pic: 'mrbeast', cap: 'The stakes' }],
+  film: 'idea-porsche',
+  launch: 'Find six people who think they can beat Wispr Flow. Beat it, and take home a brand new Porsche 911.',
+};
+// where each idea is on the wall, when it comes and when it is crossed out
+const SPOTS: [number, number, number, number?][] = [[20, 100, 0.4, -1], [635, 100, 0.65, -1], [1250, 100, 0.9, -1], [20, 710, 1.15, 4], [635, 710, 1.4, 5.2], [1250, 710, 1.65]];
+function IdeaMedia({ m }: { m: Media }) {
+  if ('pic' in m) return <Pic src={m.pic} />;
+  if ('play' in m) return <div className="cd9-m-dark"><svg viewBox="0 0 60 60" className="cd9-m-play"><circle cx="30" cy="30" r="28" /><path d="m25 20 16 10-16 10z" /></svg><small>{m.play}</small></div>;
+  if ('quote' in m) return <div className="cd9-m-dark"><q>{m.quote}</q></div>;
+  return <div className="cd9-m-dark cd9-m-wpm">{m.bars.map(([n, what, v]) => <Fragment key={what}><p><b>{n}</b> {what}</p><i style={{ '--v': v } as CSSProperties} /></Fragment>)}</div>;
+}
 
 function Slack() {
   return (
@@ -118,7 +159,7 @@ function Slack() {
   );
 }
 
-export default function Cd9Mac({ label, lines }: { label: string; lines?: [number, number, string][] }) {
+export default function Cd9Mac({ label, lines, story = WISPR }: { label: string; lines?: [number, number, string][]; story?: MacStory }) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -307,43 +348,32 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
           <div className="cd9-m-view">
             <div className="cd9-m-world">
               {/* 1. the wall */}
-              <p className="cd9-m-title" style={at(20, 8, 1200, 70)}>Wispr Flow. Six ideas on the wall</p>
-              <Idea n={1} title="Recreate this video" x={20} y={100} on={0.4} cut={-1} note="Recreate this video.">
-                <div className="cd9-m-dark"><svg viewBox="0 0 60 60" className="cd9-m-play"><circle cx="30" cy="30" r="28" /><path d="m25 20 16 10-16 10z" /></svg><small>YouTube reference</small></div>
-              </Idea>
-              <Idea n={2} title="Work at the speed of thought" x={635} y={100} on={0.65} cut={-1} note="They take away the “think” before doing anything legendary.">
-                <div className="cd9-m-dark cd9-m-wpm"><p><b>140</b> wpm, speaking</p><i style={{ '--v': 1 } as CSSProperties} /><p><b>40</b> wpm, typing</p><i style={{ '--v': 0.286 } as CSSProperties} /></div>
-              </Idea>
-              <Idea n={3} title="Open challenge to Google, Apple" x={1250} y={100} on={0.9} cut={-1} note="This could be the opening line.">
-                <div className="cd9-m-dark"><q>We did what Apple and Google couldn’t do in 15 years.</q></div>
-              </Idea>
-              <Idea n={4} title="The history of expression" x={20} y={710} on={1.15} cut={4} note="Cavemen, a scroll, a message on Teams. End with: “Say to slay.”"><Pic src="idea-expression" /></Idea>
-              <Idea n={5} title="Keyboard sounds" x={635} y={710} on={1.4} cut={5.2} note="Keyboard clicks, building into chaos. Then a serene, quiet shot."><Pic src="idea-typing" /></Idea>
-              <Idea n={6} title="Live uncut demo" x={1250} y={710} on={1.65} note="Jubilee-style. One by one they come up and speak in their own way."><Pic src="idea-people" /></Idea>
-              <p className="cd9-m-sticky is-blue cd9-m-in" data-at={7.6} style={at(1796, 1020, 244, 226)}>That could work… but it’s still missing something.</p>
+              <p className="cd9-m-title" style={at(20, 8, 1200, 70)}>{story.wall}</p>
+              {story.ideas.map((d, k) => <Idea key={d.title} n={k + 1} title={d.title} x={SPOTS[k][0]} y={SPOTS[k][1]} on={SPOTS[k][2]} cut={SPOTS[k][3]} note={d.note}><IdeaMedia m={d.media} /></Idea>)}
+              <p className="cd9-m-sticky is-blue cd9-m-in" data-at={7.6} style={at(1796, 1020, 244, 226)}>{story.close}</p>
 
               {/* 2. the video, pasted */}
               <div className="cd9-m-card is-ref cd9-m-in" data-at={17} style={at(2080, 640, 680, 572)}>
                 <p className="cd9-m-head">Ruchir’s link, 2:14 AM</p>
-                <div className="cd9-m-media"><Pic src="mrbeast" /></div>
-                <p className="cd9-m-link">Beat This Race, Win This Lamborghini!</p>
-                <p className="cd9-m-by">MrBeast · 72M views</p>
+                <div className="cd9-m-media"><Pic src={story.link.pic} /></div>
+                <p className="cd9-m-link">{story.link.head}</p>
+                <p className="cd9-m-by">{story.link.by}</p>
               </div>
-              <p className="cd9-m-sticky cd9-m-in" data-at={18.6} style={at(2530, 1140, 290, 190)}>What if we park a Porsche in the middle?</p>
+              <p className="cd9-m-sticky cd9-m-in" data-at={18.6} style={at(2530, 1140, 290, 190)}>{story.whatIf}</p>
 
               {/* 3. the two joined */}
               {/* the two joined: drawn over the canvas kept clear for the notes (the board's copy above it, .is-over) */}
               <div className="cd9-m-final cd9-m-in" data-at={22} style={at(2920, 190, 1360, 1040)}>
                 <p className="cd9-m-title">Wait. What if we put them together?</p>
                 <div className="cd9-m-sum">
-                  <figure className="cd9-m-in" data-at={22.7}><Pic src="idea-people" /><figcaption>The people</figcaption></figure>
+                  <figure className="cd9-m-in" data-at={22.7}><Pic src={story.sum[0].pic} /><figcaption>{story.sum[0].cap}</figcaption></figure>
                   <span className="cd9-m-in" data-at={23.1}>+</span>
-                  <figure className="cd9-m-in" data-at={23.3}><Pic src="mrbeast" /><figcaption>The stakes</figcaption></figure>
+                  <figure className="cd9-m-in" data-at={23.3}><Pic src={story.sum[1].pic} /><figcaption>{story.sum[1].cap}</figcaption></figure>
                 </div>
                 <div className="cd9-m-film cd9-m-in" data-at={24.4}>
-                  <Pic src="idea-porsche" />
+                  <Pic src={story.film} />
                 </div>
-                <p className="cd9-m-launch cd9-m-in" data-at={25.6} data-long={lines?.[4] ? '' : undefined}>{lines?.[4]?.[2] ?? 'Find six people who think they can beat Wispr Flow. Beat it, and take home a brand new Porsche 911.'}</p>
+                <p className="cd9-m-launch cd9-m-in" data-at={25.6} data-long={lines?.[4] ? '' : undefined}>{lines?.[4]?.[2] ?? story.launch}</p>
                 <i /><i /><i /><i />
               </div>
               {/* (2026-12-18, the user) in the launch card, over it: from the story's last words up to the launch's film */}
@@ -375,10 +405,10 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
           <i className="cd9-m-panel" style={at(770, 1451, 922, 78)} />
 
           {/* the link, opened */}
-          <div className="cd9-m-yt" data-at={11.8} data-to={16.2}>
-            <p className="cd9-m-bar"><i /><i /><i /><span>youtube.com/watch?v=qIsgdOVGA04</span></p>
-            <div className="cd9-m-player"><Pic src="mrbeast" /><span>15:08</span></div>
-            <p className="cd9-m-video">Beat This Race, Win This Lamborghini!<span>MrBeast · 72M views · 5 years ago</span></p>
+          <div className="cd9-m-yt" data-post={story.link.len ? undefined : ''} data-at={11.8} data-to={16.2}>
+            <p className="cd9-m-bar"><i /><i /><i /><span>{story.link.url}</span></p>
+            <div className="cd9-m-player"><Pic src={story.link.pic} />{story.link.len && <span>{story.link.len}</span>}</div>
+            <p className="cd9-m-video">{story.link.page}<span>{story.link.sub}</span></p>
           </div>
 
           {/* the story's words, each a handwritten note beside what it is about, an arrow to it (2026-12-18, the user:
@@ -400,8 +430,8 @@ export default function Cd9Mac({ label, lines }: { label: string; lines?: [numbe
           <div className="cd9-m-island" data-at={8.8} data-to={11.8}>
             <div className="cd9-m-msg">
               <Slack />
-              <p className="cd9-m-said"><span className="cd9-m-from">Ruchir in #launch-wispr<time>2:14 AM</time></span>Do check this out on YouTube<u>youtu.be/qIsgdOVGA04</u></p>
-              <Pic src="mrbeast" />
+              <p className="cd9-m-said"><span className="cd9-m-from">Ruchir in {story.slack.channel}<time>2:14 AM</time></span>{story.slack.said}<u>{story.slack.url}</u></p>
+              <Pic src={story.link.pic} />
             </div>
           </div>
           <div className="cd9-m-white" />

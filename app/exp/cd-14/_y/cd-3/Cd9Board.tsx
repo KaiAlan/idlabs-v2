@@ -20,7 +20,8 @@ import './cd9-board.css';
    Reduced motion: the sheets stand still. */
 
 // seconds into the film, the shot, its line
-const SHOTS: [number, string, string][] = [
+export type Shot = [number, string, string];
+const SHOTS: Shot[] = [
   [0, 'The prize', '“We’re giving away a Porsche 911 GT3 RS.”'],
   [5, 'The car, alone', 'Slow push in. Hold for two seconds.'],
   [10, 'The lineup', 'Five challengers who think they can beat Flow.'],
@@ -40,7 +41,6 @@ const SHOTS: [number, string, string][] = [
   [102, 'The chart', 'Output accuracy, Wispr Flow far ahead.'],
   [110, 'The launch', '“And today, we’re launching Flow on Android.”'],
 ];
-const N = SHOTS.length;
 
 const STEP = 1250, END = 2200; // ms on each sheet, and on the last before it runs back
 const EASE = 0.11; // how far the deck moves toward its place each frame (at 60fps)
@@ -51,7 +51,9 @@ const BIG = 1.5; // the middle sheet, to the stacks'
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-export default function Cd9Board({ label, children }: { label: string; children: ReactNode }) {
+// shots, dir: another launch's sheets (/exp/cd-14-launch-grids)
+export default function Cd9Board({ label, children, shots = SHOTS, dir = '/assets/cd9/storyboard' }: { label: string; children: ReactNode; shots?: Shot[]; dir?: string }) {
+  const N = shots.length;
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -75,12 +77,12 @@ export default function Cd9Board({ label, children }: { label: string; children:
         n.style.transform = `translate(-50%, -50%) translate(calc(${x}), calc(${x} * ${-SLOPE})) skewY(${TILT}deg) scale(${(0.8 * (BIG - (BIG - 1) * near)).toFixed(4)}, ${(BIG - (BIG - 1) * near).toFixed(4)})`;
       });
       const i = Math.floor(cur), k = cur - i;
-      const s = Math.round(SHOTS[i][0] + ((SHOTS[i + 1]?.[0] ?? 0) - SHOTS[i][0]) * k);
+      const s = Math.round(shots[i][0] + ((shots[i + 1]?.[0] ?? 0) - shots[i][0]) * k);
       time.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
       const on = Math.round(cur);
       if (on !== shown) {
         shown = on;
-        line.textContent = SHOTS[on][2];
+        line.textContent = shots[on][2];
       }
     };
     const frame = (now: number) => {
@@ -108,23 +110,23 @@ export default function Cd9Board({ label, children }: { label: string; children:
       cancelAnimationFrame(raf); io.disconnect();
       document.removeEventListener('visibilitychange', set);
     };
-  }, []);
+  }, [shots, N]);
 
   return (
     <figure className="cd9-h-item cd9-b" ref={root} aria-label={label}>
       <div className="cd9-b-deck" aria-hidden="true">
-        {SHOTS.map((s, i) => (
+        {shots.map((s, i) => (
           // the ones gone by in front, the ones to come behind
           <div key={s[1]} className="cd9-b-sheet" style={{ zIndex: N - i }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/assets/cd9/storyboard/${String(i + 1).padStart(2, '0')}.webp`} alt="" width={760} height={760} loading="lazy" draggable={false} />
+            <img src={`${dir}/${String(i + 1).padStart(2, '0')}.webp`} alt="" width={760} height={760} loading="lazy" draggable={false} />
           </div>
         ))}
       </div>
       <div className="cd9-b-say cd9-h-ink">{children}</div>
       <figcaption className="cd9-b-cap">
         <span key="time" className="cd9-b-time">0:00</span>
-        <span key="line" className="cd9-b-line">{SHOTS[0][2]}</span>
+        <span key="line" className="cd9-b-line">{shots[0][2]}</span>
       </figcaption>
     </figure>
   );

@@ -9,7 +9,10 @@ import './cd12-ads.css';
 
 /* eslint-disable @next/next/no-img-element */
 const LF = '/assets/launches/';
-const ADS: { src: string; text: string; head: string; when: string; len: string; off?: boolean }[] = [
+export type Ad = { src: string; text: string; head: string; when: string; len: string; off?: boolean };
+/** one client's library (/exp/cd-14-launch-grids gives each launch its own; Matic's without) */
+export type AdLibrary = { brand: string; site: string; results: string; initial: string; logo?: string; dir: string; ads: Ad[] };
+const ADS: Ad[] = [
   { src: 'frames/matic-robots-launch-1', text: 'Meet Matic.', head: 'The launch film', when: '4 Nov 2026', len: '1:42' },
   { src: 'frames/matic-robots-design-documentary-1', text: 'Designing Matic, part 1.', head: 'The design documentary', when: '28 Oct 2026', len: '0:58' },
   { src: 'frames/matic-robots-launch-3', text: 'Meet Matic. Cut for 30 seconds.', head: 'The launch film', when: '4 Nov 2026', len: '0:30' },
@@ -24,10 +27,12 @@ const ADS: { src: string; text: string; head: string; when: string; len: string;
   { src: 'frames/matic-robots-launch-3', text: 'Meet Matic. Cut for Reels.', head: 'The launch film', when: '29 Oct 2026', len: '0:20' },
 ];
 
+const MATIC: AdLibrary = { brand: 'Matic', site: 'MATICROBOTS.COM', results: '~140 results', initial: 'm', dir: LF, ads: ADS };
+
 const Fb = () => <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#0866ff" /><path d="M9 16v-5.6h1.9l.3-2.2H9V6.9c0-.6.2-1.1 1.1-1.1h1.2V3.9a15 15 0 0 0-1.7-.1C7.9 3.8 6.8 4.8 6.8 6.7v1.5H5v2.2h1.8V16z" fill="#fff" /></svg>;
 const Ig = () => <svg viewBox="0 0 16 16"><rect width="16" height="16" rx="4.5" fill="#d6249f" /><rect x="3.4" y="3.4" width="9.2" height="9.2" rx="2.8" fill="none" stroke="#fff" strokeWidth="1.3" /><circle cx="8" cy="8" r="2.2" fill="none" stroke="#fff" strokeWidth="1.3" /><circle cx="11.2" cy="4.8" r="0.7" fill="#fff" /></svg>;
 
-function Ad({ a, k }: { a: (typeof ADS)[number]; k: number }) {
+function AdCard({ a, k, lib }: { a: Ad; k: number; lib: AdLibrary }) {
   return (
     <article className="cd12-a-ad" style={{ '--k': k } as CSSProperties}>
       <p className={`cd12-a-state${a.off ? ' is-off' : ''}`}><i />{a.off ? 'Inactive' : 'Active'}</p>
@@ -35,17 +40,17 @@ function Ad({ a, k }: { a: (typeof ADS)[number]; k: number }) {
       <p className="cd12-a-meta">Started running on {a.when}</p>
       <p className="cd12-a-meta cd12-a-plat">Platforms <Fb /><Ig /></p>
       <p className="cd12-a-details">See ad details</p>
-      <div className="cd12-a-who"><i>m</i><p><b>Matic</b><span>Sponsored</span></p></div>
+      <div className="cd12-a-who">{lib.logo ? <img src={lib.logo} alt="" /> : <i>{lib.initial}</i>}<p><b>{lib.brand}</b><span>Sponsored</span></p></div>
       <p className="cd12-a-text">{a.text}</p>
-      <div className="cd12-a-media"><img src={`${LF}${a.src}.webp`} alt="" loading="lazy" draggable={false} /><span>{a.len}</span></div>
-      <div className="cd12-a-cta"><p><span>MATICROBOTS.COM</span><b>{a.head}</b></p><em>Learn more</em></div>
+      <div className="cd12-a-media"><img src={`${lib.dir}${a.src}.webp`} alt="" loading="lazy" draggable={false} /><span>{a.len}</span></div>
+      <div className="cd12-a-cta"><p><span>{lib.site}</span><b>{a.head}</b></p><em>Learn more</em></div>
     </article>
   );
 }
 
-export default function Cd12Ads() {
+export default function Cd12Ads({ lib = MATIC }: { lib?: AdLibrary }) {
   return (
-    <div className="cd12-a" role="img" aria-label="The Meta Ad Library, searched for Matic: every ad they have run, in a grid">
+    <div className="cd12-a" role="img" aria-label={`The Meta Ad Library, searched for ${lib.brand}: every ad they have run, in a grid`}>
       <header className="cd12-a-top">
         <svg viewBox="0 0 36 18" className="cd12-a-meta-logo"><path d="M4.6 2.2C2 2.2.5 5.8.5 9.2c0 3.2 1.4 6.4 4.3 6.4 2.3 0 3.9-2.2 5.9-5.7l1.2-2.1C13.7 4.7 15.4 2.2 18 2.2c3.3 0 5.5 4.4 5.5 7.6 0 3.1-1.3 5.8-3.6 5.8-2.6 0-4.4-3.1-6.6-7.3l-.9-1.6C10.3 3.9 8.3 2.2 4.6 2.2z" fill="none" stroke="#0866ff" strokeWidth="2.2" strokeLinejoin="round" /></svg>
         <span className="cd12-a-name">Ad Library</span>
@@ -54,15 +59,15 @@ export default function Cd12Ads() {
       <div className="cd12-a-search">
         <span className="cd12-a-pill">United States ▾</span>
         <span className="cd12-a-pill">All ads ▾</span>
-        <span className="cd12-a-field"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.8" fill="none" stroke="#65676b" strokeWidth="1.6" /><path d="m10.6 10.6 3.4 3.4" stroke="#65676b" strokeWidth="1.6" strokeLinecap="round" /></svg>Matic</span>
+        <span className="cd12-a-field"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.8" fill="none" stroke="#65676b" strokeWidth="1.6" /><path d="m10.6 10.6 3.4 3.4" stroke="#65676b" strokeWidth="1.6" strokeLinecap="round" /></svg>{lib.brand}</span>
       </div>
       <div className="cd12-a-bar">
-        <p><b>~140 results</b><span>These results include ads that use Matic&rsquo;s name and run under their Page.</span></p>
+        <p><b>{lib.results}</b><span>These results include ads that use {lib.brand}&rsquo;s name and run under their Page.</span></p>
         <span className="cd12-a-pill">Filters</span><span className="cd12-a-pill">Sort by ▾</span>
       </div>
       <div className="cd12-a-feed">
         <div className="cd12-a-grid">
-          {[...ADS, ...ADS].map((a, k) => <Ad key={k} a={a} k={k % ADS.length} />)}
+          {[...lib.ads, ...lib.ads].map((a, k) => <AdCard key={k} a={a} k={k % lib.ads.length} lib={lib} />)}
         </div>
       </div>
     </div>

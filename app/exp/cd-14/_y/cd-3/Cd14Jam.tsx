@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { PEOPLE, SECTIONS, NOTES, KEPT, CHATS } from './cd14-jam-data';
+import { WISPR_JAM, type Jam } from './cd14-jam-data';
 import './cd14-jam.css';
 
 /* /exp/cd-14 (2026-12-22, the user: "this doesn't look a real Figma project, we want it like a real snippet from one";
@@ -21,29 +21,33 @@ const BEATS: [number, 'fill' | 'vote' | 'cut' | 'keep'][] = [[0, 'fill'], [4.2, 
 const COUNT_ALL = 412;
 // where each note's appearance falls in the fill (s), by its place in the order the people write in
 const FILL = 3.6;
-const order = NOTES.map((_, i) => i).sort((a, b) => (NOTES[a].by - NOTES[b].by) * 0.35 + (a - b) / NOTES.length);
-const appear: number[] = []; order.forEach((n, k) => { appear[n] = 0.15 + (k / NOTES.length) * FILL; });
-
-// each cursor's path: [s into the loop, x, y] in board units, to where its own notes go up, then about the board
-const PATHS: [number, number, number][][] = PEOPLE.map((_, p) => {
-  const mine = NOTES.map((n, i) => ({ n, i })).filter(({ n }) => n.by === p);
-  const pts: [number, number, number][] = [];
-  for (let k = 0; k < mine.length; k += Math.ceil(mine.length / 5)) { const { n, i } = mine[k]; pts.push([appear[i], n.x + 30, n.y + 34]); }
-  const voted = NOTES.map((n, i) => ({ n, i })).filter(({ n }) => n.votes > 1);
-  for (let k = 0; k < 3; k++) { const { n } = voted[(p * 7 + k * 11) % voted.length]; pts.push([4.4 + k * 0.9 + p * 0.15, n.x + 26, n.y + 30]); }
-  const kept = NOTES.find((n) => n.keep === p + 1)!;
-  pts.push([7.4 + p * 0.3, 380 + p * 70, 330 + (p % 2) * 40], [9.6 + p * 0.25, kept.x + 30, kept.y + 36], [LOOP - 0.6, 470 + p * 30, 520 - p * 20]);
-  return pts.sort((a, b) => a[0] - b[0]);
-});
-
-// the launch card, and where each kept note's wire meets it
+// the launch card
 const CARD = { x: 392, y: 226, w: 216, h: 150 };
-const wire = (k: number) => {
-  const n = NOTES.find((m) => m.keep === k)!, right = n.x > CARD.x + CARD.w / 2;
-  const sx = right ? n.x : n.x + 46, sy = n.y + 23, ex = right ? CARD.x + CARD.w : CARD.x, ey = CARD.y + 52 + (k - 1) * 22;
-  const mx = (sx + ex) / 2;
-  return `M${sx} ${sy}C${mx} ${sy} ${mx} ${ey} ${ex} ${ey}`;
-};
+
+// a session's timings, off its notes: when each goes up, the cursors' ways, the kept ones' wires to the card
+function timed({ people: PEOPLE, notes: NOTES }: Jam) {
+  const order = NOTES.map((_, i) => i).sort((a, b) => (NOTES[a].by - NOTES[b].by) * 0.35 + (a - b) / NOTES.length);
+  const appear: number[] = []; order.forEach((n, k) => { appear[n] = 0.15 + (k / NOTES.length) * FILL; });
+  // each cursor's path: [s into the loop, x, y] in board units, to where its own notes go up, then about the board
+  const PATHS: [number, number, number][][] = PEOPLE.map((_, p) => {
+    const mine = NOTES.map((n, i) => ({ n, i })).filter(({ n }) => n.by === p);
+    const pts: [number, number, number][] = [];
+    for (let k = 0; k < mine.length; k += Math.ceil(mine.length / 5)) { const { n, i } = mine[k]; pts.push([appear[i], n.x + 30, n.y + 34]); }
+    const voted = NOTES.map((n, i) => ({ n, i })).filter(({ n }) => n.votes > 1);
+    for (let k = 0; k < 3; k++) { const { n } = voted[(p * 7 + k * 11) % voted.length]; pts.push([4.4 + k * 0.9 + p * 0.15, n.x + 26, n.y + 30]); }
+    const kept = NOTES.find((n) => n.keep === p + 1)!;
+    pts.push([7.4 + p * 0.3, 380 + p * 70, 330 + (p % 2) * 40], [9.6 + p * 0.25, kept.x + 30, kept.y + 36], [LOOP - 0.6, 470 + p * 30, 520 - p * 20]);
+    return pts.sort((a, b) => a[0] - b[0]);
+  });
+  const wire = (k: number) => {
+    const n = NOTES.find((m) => m.keep === k)!, right = n.x > CARD.x + CARD.w / 2;
+    const sx = right ? n.x : n.x + 46, sy = n.y + 23, ex = right ? CARD.x + CARD.w : CARD.x, ey = CARD.y + 52 + (k - 1) * 22;
+    const mx = (sx + ex) / 2;
+    return `M${sx} ${sy}C${mx} ${sy} ${mx} ${ey} ${ex} ${ey}`;
+  };
+  return { appear, PATHS, wire };
+}
+type Timed = ReturnType<typeof timed>;
 
 const TOOLS = ['M4 2.5v10l3-3 2 4.5 1.6-.7-2-4.4H13z', 'M3 13 11 5l2 2-8 8H3zM10 6l2 2', 'M3 3h10v10H3z', 'M3 4h7l3 3v6H3z', 'M3 3.5h10M8 3.5V13', 'M3 12C6 4 10 4 13 12', 'M8 2.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM6 6.5v.5M10 6.5v.5M5.8 9.5c1.2 1.4 3.2 1.4 4.4 0'];
 
@@ -71,7 +75,7 @@ const mix = (a: string, b: string, t: number) => {
   const [x, y] = [p(a), p(b)];
   return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(' ')})`;
 };
-function paint(ctx: CanvasRenderingContext2D, s: number, t: number, lines: string[][]) {
+function paint(ctx: CanvasRenderingContext2D, s: number, t: number, lines: string[][], { people: PEOPLE, sections: SECTIONS, notes: NOTES }: Jam, { appear, wire }: Timed) {
   ctx.setTransform(s, 0, 0, s, 0, 0);
   ctx.clearRect(0, 0, 1000, 600);
   ctx.textBaseline = 'top';
@@ -123,7 +127,8 @@ function paint(ctx: CanvasRenderingContext2D, s: number, t: number, lines: strin
   ctx.setLineDash([]);
 }
 
-export default function Cd14Jam() {
+export default function Cd14Jam({ jam = WISPR_JAM }: { jam?: Jam }) {
+  const { people: PEOPLE, kept: KEPT, chats: CHATS } = jam;
   const root = useRef<HTMLDivElement>(null);
   const count = useRef<HTMLSpanElement>(null);
   const paper = useRef<HTMLCanvasElement>(null);
@@ -131,6 +136,7 @@ export default function Cd14Jam() {
   useEffect(() => {
     const el = root.current, num = count.current, cv = paper.current;
     if (!el || !num || !cv) return;
+    const { notes: NOTES, kept: KEPT, chats: CHATS } = jam, tm = timed(jam), { PATHS } = tm;
     el.closest('.cd10-card')?.classList.add('is-ideas'); // (cd12-ideas.css: the card without its own frame, as Cd12Ideas's)
     el.dataset.notes = String(NOTES.length);
     const ctx = cv.getContext('2d')!;
@@ -154,7 +160,7 @@ export default function Cd14Jam() {
     const draw = (force = false) => {
       if (!lines.length) return;
       if (!force && !moving(t) && drawnAt >= 0 && (drawnAt === t || !moving(drawnAt) || Math.abs(drawnAt - t) < 0.001)) return;
-      paint(ctx, s, t, lines); drawnAt = t;
+      paint(ctx, s, t, lines, jam, tm); drawnAt = t;
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { t = LOOP - 1.5; set('keep'); num.textContent = String(KEPT.length); draw(true); return () => ro.disconnect(); }
 
@@ -216,11 +222,11 @@ export default function Cd14Jam() {
     mo?.observe(deck!, { subtree: true, attributes: true, attributeFilter: ['data-now'] });
     document.addEventListener('visibilitychange', gate);
     return () => { ro.disconnect(); io.disconnect(); mo?.disconnect(); document.removeEventListener('visibilitychange', gate); cancelAnimationFrame(raf); };
-  }, []);
+  }, [jam]);
 
   return (
     <div className="cd14-jam" ref={root} data-beat="blank" role="img"
-      aria-label="A FigJam board on a Mac at 2:14 AM: four people put up over a hundred launch ideas in six sections, vote on them, cut all but four, and wire the four (beat Flow and win a Porsche, a rapper's fastest verse, a mom with a baby in one arm, the challengers' lineup) to what the launch is built around">
+      aria-label={`A FigJam board on a Mac at 2:14 AM: four people put up over a hundred launch ideas in six sections, vote on them, cut all but four, and wire the four (${jam.label}) to what the launch is built around`}>
       {/* (2026-12-22, the user: the Mac's menu bar and Dock round it, as the laptop's screen later on) both cut from that
          same screenshot (public/assets/cd9/mac/figma.webp; its clock Sat 12 Dec 2:14 AM) */}
       <img className="cd14-jam-menu" src="/assets/cd14/jam/menubar.webp" alt="" decoding="async" />
@@ -229,14 +235,14 @@ export default function Cd14Jam() {
       {/* FigJam's bar: the window's lights, the file, who's here, Share, the zoom */}
       <div className="cd14-jam-bar">
         <span className="cd14-jam-lights"><i /><i /><i /></span>
-        <span className="cd14-jam-file"><b>Wispr Flow — Launch</b> / Ideas, round 1</span>
+        <span className="cd14-jam-file"><b>{jam.file}</b> / Ideas, round 1</span>
         <span className="cd14-jam-who">{PEOPLE.map((p) => <i key={p.name} style={{ '--c': p.color } as CSSProperties}>{p.name[0]}</i>)}</span>
         <span className="cd14-jam-share">Share</span>
         <span className="cd14-jam-zoom">38%</span>
       </div>
       <div className="cd14-jam-canvas">
         <div className="cd14-jam-board">
-          <p className="cd14-jam-title">WisprFlow storyboard workshop <em>v3.2</em></p>{/* (the user: the old board's title kept) */}
+          <p className="cd14-jam-title">{jam.title} <em>v3.2</em></p>{/* (the user: the old board's title kept) */}
           <p className="cd14-jam-count"><span ref={count}>0</span> <em className="is-all">ideas</em><em className="is-kept">kept</em></p>
           {/* the paper: sections, stickies, votes, cuts, wires (paint) */}
           <canvas ref={paper} className="cd14-jam-paper" aria-hidden="true" />

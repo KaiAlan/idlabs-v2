@@ -8,7 +8,7 @@ export type Note = { text: string; by: number; x: number; y: number; tilt?: numb
 export type Section = { title: string; x: number; y: number; w: number; h: number; tint: string };
 
 // cursor colours as FigJam's; each person's stickies in a paper of their own
-export const PEOPLE: Person[] = [
+const PEOPLE: Person[] = [
   { name: 'Charlie', color: '#9747ff', paper: '#e3d4fb' },
   { name: 'Leo', color: '#0d99ff', paper: '#c7e4fb' },
   { name: 'Sam', color: '#14ae5c', paper: '#cbeed8' },
@@ -18,10 +18,10 @@ export const PEOPLE: Person[] = [
 /* (2026-12-22, the user: the four kept were generic features; they should be the concepts the film was really made of)
    the film's own (Cd9Board's storyboard): the Porsche prize, the rapper, the mom with her baby, the challengers' lineup.
    On the card short; on their stickies as the team wrote them (Plan's [text, n]) */
-export const KEPT = ['Beat Flow, win a Porsche', 'A rapper’s fastest verse', 'A mom, baby in one arm', 'The challengers’ lineup'];
+const KEPT = ['Beat Flow, win a Porsche', 'A rapper’s fastest verse', 'A mom, baby in one arm', 'The challengers’ lineup'];
 
 // a section's ideas; the kept one named by its place in KEPT (1–4)
-type Plan = Section & { ideas: (string | [string, 1 | 2 | 3 | 4])[] };
+export type Plan = Section & { ideas: (string | [string, 1 | 2 | 3 | 4])[] };
 const PLAN: Plan[] = [
   { title: 'Product features', x: 20, y: 50, w: 300, h: 240, tint: '#fff4d6', ideas: [
     'Command mode demo', 'Works in every app', 'Snippets you say once', 'Personal dictionary', 'Whisper mode in the office',
@@ -59,13 +59,11 @@ const PLAN: Plan[] = [
   ] },
 ];
 
-export const SECTIONS: Section[] = PLAN.map(({ ideas: _ideas, ...s }) => s);
-
 // a fixed hash, so the board is the same mess every time
 const h = (a: number, b: number) => Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1;
 
 export const NOTE = 46, STEP = 51;
-export const NOTES: Note[] = PLAN.flatMap((s, si) => {
+const notesOf = (plan: Plan[]): Note[] => plan.flatMap((s, si) => {
   const cols = Math.floor((s.w - 14) / STEP);
   return s.ideas.map((idea, i) => {
     const [text, keep] = typeof idea === 'string' ? [idea, undefined] : idea;
@@ -84,7 +82,16 @@ export const NOTES: Note[] = PLAN.flatMap((s, si) => {
 });
 
 // two cursor chats in the loop, by who and when (seconds into it)
-export const CHATS: { by: number; text: string; at: number }[] = [
+const CHATS: { by: number; text: string; at: number }[] = [
   { by: 3, text: 'ok these four are it', at: 9.6 },
   { by: 1, text: 'the Porsche one is the hook', at: 6.6 },
 ];
+
+/* a whole session: the file, the board's title, what it is built on, who is in it, its sections and the four kept (each
+   launch's own on /exp/cd-14-launch-grids; the Wispr Flow one here) */
+export type Jam = { file: string; title: string; label: string; people: Person[]; kept: string[]; sections: Section[]; notes: Note[]; chats: { by: number; text: string; at: number }[] };
+export const jamOf = ({ plan, ...j }: Omit<Jam, 'sections' | 'notes' | 'people'> & { plan: Plan[]; people?: Person[] }): Jam => ({ people: PEOPLE, ...j, sections: plan.map(({ ideas: _ideas, ...s }) => s), notes: notesOf(plan) });
+export const WISPR_JAM = jamOf({
+  file: 'Wispr Flow — Launch', title: 'WisprFlow storyboard workshop', kept: KEPT, plan: PLAN, chats: CHATS,
+  label: 'beat Flow and win a Porsche, a rapper\'s fastest verse, a mom with a baby in one arm, the challengers\' lineup',
+});
