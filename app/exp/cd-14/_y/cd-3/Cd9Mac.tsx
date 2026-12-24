@@ -3,6 +3,7 @@
 // @refresh reset (in development: start over on an edit, or an open tab keeps the old motion on the new markup)
 
 import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { myTurn, onTurn, tileOf } from './turn';
 import './cd9-mac.css';
 
 /* /exp/cd-9 (2026-12-12, the user: a MacBook in place of the thumbnail-and-tweet pair, their Figma on its
@@ -37,6 +38,8 @@ const warp = (s: number) => s + (s >= 11 ? 2 : 0) + (s >= 21 ? 3 : 0);
 const SPEED = 2.1; // how fast the seconds here run: the loop is about 17 real ones (2026-12-12, the user: faster; 2026-12-22: slightly faster again, from 1.7)
 const END = warp(34.5); // seconds round, the last half going to white
 const STILL = warp(33); // the moment shown for reduced motion
+// seconds of a tile's turn (grids/turns.ts): the end of the loop, then once through to just before it
+export const MAC_TURN = (END - 1.2) / SPEED;
 
 // the pointer, in the screenshot's pixels
 const POINTER: [number, number, number][] = [
@@ -159,7 +162,7 @@ function Slack() {
   );
 }
 
-export default function Cd9Mac({ label, lines, story = WISPR }: { label: string; lines?: [number, number, string][]; story?: MacStory }) {
+export default function Cd9Mac({ label, lines, story = WISPR, shot = '/assets/cd9/mac/figma.webp' }: { label: string; /** the screenshot, if another size of it */ shot?: string; lines?: [number, number, string][]; story?: MacStory }) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -322,12 +325,18 @@ export default function Cd9Mac({ label, lines, story = WISPR }: { label: string;
       }
       draw();
     };
+    const tile = tileOf(el);
+    if (tile) t = STILL;
     const set = () => {
-      const run = seen && !document.hidden;
+      const run = seen && !document.hidden && myTurn(el);
+      // (in a tile: from the finished board, out, then from the start; not its turn, the finished board)
+      if (run && !timer && tile) t = END - 0.7;
+      if (!run && timer && tile) { t = STILL; draw(); }
       if (run && !timer) { last = performance.now(); timer = window.setInterval(tick, 50); }
       if (!run && timer) { clearInterval(timer); timer = 0; }
     };
     draw();
+    const off = onTurn(el, set);
     const io = new IntersectionObserver(([e]) => { seen = e.intersectionRatio >= 0.3; set(); }, { threshold: [0, 0.3, 0.31] });
     io.observe(el);
     document.addEventListener('visibilitychange', set);
@@ -336,14 +345,14 @@ export default function Cd9Mac({ label, lines, story = WISPR }: { label: string;
     ro.observe(el);
     let alive = true;
     document.fonts.ready.then(() => { if (alive) stale(); });
-    return () => { alive = false; clearInterval(timer); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', set); };
+    return () => { alive = false; off(); clearInterval(timer); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', set); };
   }, []);
 
   return (
     <div className="cd9-h-item cd9-m" ref={root} role="img" aria-label={label}>
       <div className="cd9-m-lid">
         <div className="cd9-m-screen" aria-hidden="true">
-          <img className="cd9-m-shot" src="/assets/cd9/mac/figma.webp" alt="" width={2380} height={1548} loading="lazy" draggable={false} />
+          <img className="cd9-m-shot" src={shot} alt="" width={2380} height={1548} loading="lazy" draggable={false} />
 
           <div className="cd9-m-view">
             <div className="cd9-m-world">

@@ -1,0 +1,69 @@
+/* the centred layouts (centred.ts): tiles placed on a canvas that scales with the page, each scene filling its box and cropped */
+@property --lc-w { syntax: '<length>'; inherits: true; initial-value: 300px; }
+.lc { position: relative; aspect-ratio: 1280 / var(--h); }
+.lc-box { position: absolute; }
+.lc-box > .lg-tile { height: 100%; aspect-ratio: auto; container-type: size; }
+.lc-box .lg-in > img, .lc-box .lg-in > video { object-position: calc(var(--fx, 0.5) * 100%) calc(var(--fy, 0.5) * 100%); }
+/* a scene laid out again at its box's shape, --wide x --tall of its own pixels, then scaled to the box */
+.lg .lc-box .lg-stage { --lc-w: 100cqw; width: calc(var(--wide) * 1px); height: calc(var(--tall) * 1px); scale: tan(atan2(var(--lc-w), calc(var(--wide) * 1px))); }
+.lc-box .lg-stage :is(.cd10, .cd10-card) { width: calc(var(--wide) * 1px); height: calc(var(--tall) * 1px); }
+/* a part of a scene that is one fixed picture: the scene at its own size, moved */
+.lc-box[data-part] .lg-stage .cd10 { width: 1056px; height: 594px; translate: calc(var(--x) * -1px) calc(var(--y) * -1px); }
+.lc-box[data-part] .lg-stage .cd10-card { width: 1056px; height: 594px; }
+
+/* the call: all three in it; in a tall box the speaker over the other two, as on a phone */
+.lc-box .cd9-g-in { --p: calc(100cqw / 800); }
+.lc-box .cd9-g-btns [data-more], .lc-box .cd9-g-bar p { display: none; }
+.lc-box .cd9-g-bar { grid-template-columns: auto; justify-content: center; }
+.lc-box:not([data-as]) .cd9-g-tile:not([data-speaking]) .cd9-g-name { display: none; }
+.lc-box[data-as='tall'] .cd9-g-in { --p: calc(100cqw / 600); }
+.lc-box[data-as='tall'] .cd9-g-tiles { grid-template: 1.7fr 1fr / 1fr 1fr; }
+.lc-box[data-as='tall'] .cd9-g-tile[data-speaking] { grid-row: auto; grid-column: 1 / -1; }
+/* the Ads Library: a row of whole ads, still */
+.lc-box .cd12-a { --q: 10.56px; }
+.lc-box .cd12-a-grid { grid-template-columns: repeat(5, 1fr); animation: none; }
+.lc-box .cd12-a-ad:nth-child(n + 6), .lc-box .cd12-a-bar, .lc-box .cd12-a-top { display: none; }
+.lc-box .cd12-a-feed { padding-top: 12px; }
+.lc-box[data-as='tall'] .cd12-a-grid { grid-template-columns: 1fr; }
+.lc-box[data-as='tall'] .cd12-a-ad:nth-child(n + 2), .lc-box[data-as='tall'] nav, .lc-box[data-as='tall'] .cd12-a-bar :is(p span, .cd12-a-pill), .lc-box[data-as='tall'] .cd12-a-search .cd12-a-pill { display: none; }
+.lc-box[data-as='tall'] :is(.cd12-a-top, .cd12-a-bar) { display: flex; }
+/* (a box taller still: two whole ads, one under the other) */
+@container (max-aspect-ratio: 0.42) { .lc-box[data-as='tall'] .cd12-a-ad:nth-child(2) { display: flex; } }
+/* the ideas in the room: one strip of three whole pictures (the user) */
+.lc-box .cd10-wall { grid-template-columns: 1fr; }
+.lc-box .cd10-col { height: 100%; animation: none; }
+.lc-box .cd10-col img { flex: 1; min-height: 0; aspect-ratio: auto; }
+.lc-box .cd10-col img:nth-child(n + 4) { display: none; }
+/* the laptop, all of it, in the middle of its room; its notes stay out */
+.lg .lc-box .cd10-room > .cd9-m { --mw: calc(var(--wide) * 0.92px); left: 50% !important; top: 50%; translate: -50% -50%; }
+.lc-box .cd10-room::after { content: none !important; }
+.lc-box :is(.cd9-m-side, .cd9-m-side-arrows) { display: none !important; }
+/* the FigJam board without the window round it, its left two sections whole: the ones beside them under blank canvas */
+.lc-box :is(.cd14-jam-menu, .cd14-jam-dock, .cd14-jam-tools, .cd14-jam-bar, .cd14-jam-title, .cd14-jam-count) { display: none; }
+.lc-box .cd14-jam-board::after { content: ''; position: absolute; left: calc(254 * var(--b)); top: calc(296 * var(--b)); width: calc(500 * var(--b)); height: calc(330 * var(--b)); background: radial-gradient(circle, #d4d4d4 0.7px, transparent 1px) 0 0 / calc(1.6 * var(--k)) calc(1.6 * var(--k)), #f5f5f5; }
+.lc-box .cd14-jam-win { background: #f5f5f5; }
+/* the timeline: the whole page, no camera, its foot there from the start */
+.lc-box :is(.lt-act, .lt-why) { opacity: 1 !important; }
+.lc-box .lt-page { transform: none !important; }
+/* the timeline down a tall box: every other beat, its picture and its line */
+.lc-box[data-as='tall'] .lt-page { display: flex; flex-direction: column; gap: 14px; padding: 18px 16px 18px 34px; }
+.lc-box[data-as='tall'] :is(.lt-stem, .lt-note, .lt-act, .lt-why, .lt-h) { display: none; }
+.lc-box[data-as='tall'] .lt-axis { left: 16px; right: auto; top: 18px; bottom: 18px; border: 0; border-left: 1.5px dashed #1a1a1a; }
+.lc-box[data-as='tall'] .lt-beat { position: relative; left: auto !important; top: auto; flex: 1; width: auto; height: auto; min-height: 0; display: flex; align-items: center; gap: 14px; }
+.lc-box[data-as='tall'] .lt-beat:nth-of-type(odd) { display: none; }
+.lc-box[data-as='tall'] .lt-beat img { position: static; flex: none; width: 140px; }
+.lc-box[data-as='tall'] .lt-say { position: static; font-size: 19px; }
+.lc-box[data-as='tall'] .lt-tick { left: -24px; top: 50%; }
+
+.lc-box .lg-aha { padding: 14px; }
+.lc-box .lg-aha p { font-size: clamp(12px, 1.35vw, 18px); }
+.lc-words { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 450 clamp(20px, 2vw, 30px)/1.2 var(--sans); letter-spacing: -0.02em; }
+.lc-words span { color: var(--soft); font-size: 15px; letter-spacing: -0.01em; }
+/* the name is over the film there */
+@media (min-width: 761px) { .lg-launch-h[data-inside] { display: none; } }
+
+/* a phone: as the other boards, two across, the film full width in the middle */
+@media (max-width: 760px) {
+  .lc { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; aspect-ratio: auto; min-height: 720px; align-content: start; }
+  .lc > .lg-tile:nth-of-type(7), .lc > .lg-tile:nth-of-type(12) { grid-column: 1 / -1; }
+}

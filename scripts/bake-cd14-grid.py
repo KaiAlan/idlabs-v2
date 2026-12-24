@@ -20,7 +20,7 @@ LAUNCH = {
         'title': 'LOVABLE AGENT - Master Edit', 'timeline': 'AGENT_v15_final_FINAL', 'clip': 'anton-wide.mp4',
         'crops': {'ref': (62.4, 180, 122, 896, 504), 'mark': (77, 110, 322, 76, 76)},  # name: seconds, then x, y, w, h in the film's 1280 x 720
         # launch: the launch; set: the set, if there is no behind-the-scenes clip of ours
-        'loops': {'launch': (0.6, 6.4), 'set': (78.8, 83.4)},
+        'loops': {'launch': (0.6, 8.4), 'set': (78.8, 83.4)},  # (the user: until a second after “Introducing Agent” is all there)
         'clips': ['anton-wide', 'raise-200m', 'title-agent', 'anton-close', 'docusign-site', 'prompt-type', 'agent-plan', 'agent-tree',
                   'stripe-docs', 'sign-app', 'cease-desist', 'quicktables', 'errors-chart', 'credits-card', 'heart-lamp'],
     },

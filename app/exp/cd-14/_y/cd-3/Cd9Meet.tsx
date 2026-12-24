@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { myTurn, onTurn, tileOf } from './turn';
 import './cd9-meet.css';
 
 /* /exp/cd-9 (2026-12-12, the user: a Google Meet in place of "the call with the founder", our creative
@@ -44,7 +45,8 @@ export default function Cd9Meet({ label, people, caption }: { label: string; peo
     const el = root.current;
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const spans = [...el.querySelectorAll<HTMLElement>('.cd9-g-word')];
-    let n = 0, timer = 0, seen = false;
+    const tile = tileOf(el);
+    let n = tile ? spans.length : 0, timer = 0, seen = false; // (in a tile, not its turn: the line said, whole)
     const show = () => spans.forEach((s, i) => s.toggleAttribute('data-off', i >= n));
     // a word, then the next; whole, held; empty, then from the start
     const step = () => {
@@ -54,15 +56,16 @@ export default function Cd9Meet({ label, people, caption }: { label: string; peo
       timer = window.setTimeout(step, n === 0 ? GAP : n === spans.length ? HOLD : WORD);
     };
     const set = () => {
-      const run = seen && !document.hidden;
+      const run = seen && !document.hidden && myTurn(el);
       if (run && !timer) timer = window.setTimeout(step, GAP);
-      if (!run && timer) { clearTimeout(timer); timer = 0; el.removeAttribute('data-talk'); }
+      if (!run && timer) { clearTimeout(timer); timer = 0; el.removeAttribute('data-talk'); if (tile) { n = spans.length; show(); } }
     };
     show();
+    const off = onTurn(el, set);
     const io = new IntersectionObserver(([e]) => { seen = e.intersectionRatio >= 0.35; set(); }, { threshold: [0, 0.35, 0.36] });
     io.observe(el);
     document.addEventListener('visibilitychange', set);
-    return () => { clearTimeout(timer); io.disconnect(); document.removeEventListener('visibilitychange', set); };
+    return () => { off(); clearTimeout(timer); io.disconnect(); document.removeEventListener('visibilitychange', set); };
   }, [caption]);
 
   const [cd, ...founders] = people;

@@ -57,3 +57,12 @@
 .lt-act::before { content: ''; position: absolute; left: 0; top: -6px; height: 10px; border-left: 1.5px solid #1a1a1a; }
 .lt-act::after { content: ''; position: absolute; right: 0; top: -6px; height: 10px; border-left: 1.5px solid #1a1a1a; }
 .lt-why { position: absolute; left: 34px; top: 402px; width: 640px; color: #5c5c58; font-size: 13px; line-height: 1.4; }
+
+/* (2026-12-24, lighter: the page lagged) the strips in the room move on their turn only; the laptop's room blurred in its picture
+   (scripts/bake-cd14-light.sh), not live behind the laptop; the laptop's panels cut from the smaller screenshot */
+.lg-tile[data-turn]:not([data-play]) .cd10-col { animation-play-state: paused; }
+.lg-stage .cd10-room > img { filter: none; }
+.lg-stage .cd9-m-panel { background-image: url(/assets/cd9/mac/figma-sm.webp); }
+/* (the call's three mic bars grow by scale, not by height: no layout every frame) */
+.lg-stage .cd9-g[data-talk] .cd9-g-mic i { animation-name: lg-mic; }
+@keyframes lg-mic { to { scale: 1 3.4; } }

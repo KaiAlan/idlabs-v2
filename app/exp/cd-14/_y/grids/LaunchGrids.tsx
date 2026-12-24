@@ -1,9 +1,12 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import { LAUNCHES, type Launch } from './data';
+import { startTransition, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { LAUNCHES, type Kind, type Launch } from './data';
 import { Aha, Clip, Tile } from './tiles';
+import Wireframes from './Wireframes';
+import { CENTRED, type Centred } from './centred';
+import './centred.css';
 import './launch-grids.css';
 
 /* /exp/cd-14-launch-grids (2026-12-22, the user): cd-14's 2-month board, the grid alone, once for each of our other
@@ -12,7 +15,8 @@ import './launch-grids.css';
    edit and the launch film. */
 
 // a launch's place, held while its tiles aren't there
-const EMPTY = Array.from({ length: 12 }, (_, k) => <figure key={k} className="lg-tile" style={{ '--k': k } as CSSProperties} />);
+const EMPTY = Array.from({ length: 12 }, (_, k) => <figure key={k} className="lg-tile" />);
+const CentredTiles = dynamic(() => import('./CentredTiles'), { ssr: false });
 const SceneTiles = dynamic(() => import('./SceneTiles'), { ssr: false, loading: () => <>{EMPTY}</> });
 
 /* (2026-12-23, the user: very light on a phone) there a tile is some 160px wide, too small to read what moves in a scene: each
@@ -20,36 +24,43 @@ const SceneTiles = dynamic(() => import('./SceneTiles'), { ssr: false, loading: 
    aren't downloaded. As launch-grids.css's phone width */
 const PHONE = '(max-width: 760px)';
 const onPhone = (f: () => void) => { const m = window.matchMedia(PHONE); m.addEventListener('change', f); return () => m.removeEventListener('change', f); };
-const STILLS: [k: number, alt: string][] = [
-  [0, 'Day one with the founder'], [1, 'On a video call with the founder'], [2, 'In the Meta Ads Library'], [4, 'Ideas flying around the room'],
-  [5, 'Rejecting 400+ ideas on a FigJam board'], [6, 'Finding inspiration in unexpected places'], [7, 'The idea becomes a timeline'],
-  [8, 'The second by second storyboard'], [10, 'Up at 2am briefing the editing team'],
-];
-function PhoneTiles({ l }: { l: Launch }) {
+const STILLS: Partial<Record<Kind, [k: number, alt: string]>> = {
+  day1: [0, 'Day one with the founder'], call: [1, 'On a video call with the founder'], ads: [2, 'In the Meta Ads Library'],
+  wall: [4, 'Ideas flying around the room'], jam: [5, 'Rejecting 400+ ideas on a FigJam board'], mac: [6, 'Finding inspiration in unexpected places'],
+  line: [7, 'The idea becomes a timeline'], board: [8, 'The second by second storyboard'], edit: [10, 'Up at 2am briefing the editing team'],
+};
+function PhoneTiles({ l, order = l.order }: { l: Launch; order?: Kind[] }) {
   const dir = `/assets/cd14-grids/sm/${l.slug}/m/`;
-  return (
-    <>
-      {STILLS.map(([k, alt]) => <Tile key={k} k={k}><img src={`${dir}${k}.webp`} alt={alt} width={480} height={270} loading="lazy" decoding="async" /></Tile>)}
-      <Aha brand={l.brand} />
-      <Tile k={9} cap="You’re on set working hands on with the production team"><Clip src={`${dir}onset`} /></Tile>
-      <Tile k={11} cap={`The ${l.brand} launch`}><Clip src={`${dir}launch`} /></Tile>
-    </>
-  );
+  return order.map((t) => {
+    const still = STILLS[t];
+    if (still) return <Tile key={t} k={still[0]}><img src={`${dir}${still[0]}.webp`} alt={still[1]} width={480} height={270} loading="lazy" decoding="async" /></Tile>;
+    if (t === 'aha') return <Aha key={t} brand={l.brand} />;
+    if (t === 'set') return <Tile key={t} k={9} cap="You’re on set working hands on with the production team"><Clip src={`${dir}onset`} /></Tile>;
+    return <Tile key={t} k={11} cap={`The ${l.brand} launch`}><Clip src={`${dir}launch`} /></Tile>;
+  });
 }
 
-function Grid({ l, n, phone }: { l: Launch; n: number; phone: boolean }) {
-  // (2026-12-23) built when it comes within half a screen, dropped when it is most of a screen away again (all six at once
-  // are some 8,000 elements); without it, twelve empty tiles hold its place
+function useNear() {
+  /* built when it comes within a screen and a half, and kept (2026-12-24: it was dropped and rebuilt as it went by, a hitch each
+     time); in a transition, so the browser scrolls on between the pieces. Off screen nothing in it runs (turns.ts), and half a
+     screen away its tiles are skipped (data-far, launch-grids.css). Not content-visibility on the board itself: it clips, and
+     clips on big blocks have blanked these long pages in desktop Chrome */
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const build = new IntersectionObserver(([e]) => { if (e.isIntersecting) setNear(true); }, { rootMargin: '50% 0px' });
-    const drop = new IntersectionObserver(([e]) => { if (!e.isIntersecting) setNear(false); }, { rootMargin: '80% 0px' });
-    build.observe(el); drop.observe(el);
-    return () => { build.disconnect(); drop.disconnect(); };
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); startTransition(() => setNear(true)); } }, { rootMargin: '150% 0px' });
+    io.observe(el);
+    const far = new IntersectionObserver(([e]) => el.toggleAttribute('data-far', !e.isIntersecting), { rootMargin: '50% 0px' });
+    far.observe(el);
+    return () => { io.disconnect(); far.disconnect(); };
   }, []);
+  return [ref, near] as const;
+}
+
+function Grid({ l, n, phone }: { l: Launch; n: number; phone: boolean }) {
+  const [ref, near] = useNear();
   return (
     <section className="lg-launch" aria-label={`${l.brand}: ${l.what}`}>
       <header className="lg-launch-h">
@@ -65,13 +76,33 @@ function Grid({ l, n, phone }: { l: Launch; n: number; phone: boolean }) {
   );
 }
 
-export default function LaunchGrids() {
+/* (2026-12-24, the user) a copy of a launch's board with its film in the centre and the other shots round it, in a wireframe's
+   layout (centred.ts); the six boards below stay as they are */
+function CentredGrid({ c, phone }: { c: Centred; phone: boolean }) {
+  const [ref, near] = useNear();
+  const l = LAUNCHES.find((x) => x.slug === c.slug)!;
+  return (
+    <section className="lg-launch" aria-label={`${l.brand}: ${l.what}, the ${c.name} layout`}>
+      <header className="lg-launch-h" data-inside={c.words ? '' : undefined}>
+        <h2>{l.brand} <span>{c.note ?? l.what}</span></h2>
+        <span className="lg-views">{l.views} views</span>
+      </header>
+      <div className="lc" ref={ref} style={{ '--h': c.h } as CSSProperties}>
+        {phone ? near && <PhoneTiles l={l} order={[...c.shots.slice(0, 6).map((s) => s.kind), 'launch', ...c.shots.slice(6).map((s) => s.kind)]} /> : near && <CentredTiles l={l} c={c} />}
+      </div>
+    </section>
+  );
+}
+
+/* bento: the six Bentos alone, on their own page (/exp/cd-14-launch-bento) */
+export default function LaunchGrids({ bento = false }: { bento?: boolean }) {
   const phone = useSyncExternalStore(onPhone, () => window.matchMedia(PHONE).matches, () => false);
   return (
     <main className="lg">
       <h1>This is what the first 2 months as a Creative Director at Identity Labs looks like.</h1>
       <p className="lg-sub">Six of our launches, each one’s two months on a board.</p>
-      {LAUNCHES.map((l, n) => <Grid key={l.slug} l={l} n={n} phone={phone} />)}
+      {CENTRED.filter((c) => !!c.own === bento).map((c) => <CentredGrid key={c.slug + c.name} c={c} phone={phone} />)}
+      {!bento && <><Wireframes />{LAUNCHES.map((l, n) => <Grid key={l.slug} l={l} n={n} phone={phone} />)}</>}
     </main>
   );
 }

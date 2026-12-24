@@ -23,13 +23,22 @@
 
 .lg-tile { position: relative; margin: 0; aspect-ratio: 16 / 9; container-type: inline-size; border-radius: 3px; background: var(--tile); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 20px 50px -20px rgb(0 0 0 / 0.8); }
 .lg-in { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+/* (a board half a screen away: not drawn, its layout kept. Each .lg-in has its tile's size and its clip already) */
+[data-far] .lg-in { content-visibility: hidden; }
 .lg-in > img, .lg-in > video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lg-tile > figcaption { position: absolute; inset: auto 0 0; padding: 22cqw 6cqw 4.6cqw; border-radius: 0 0 3px 3px; background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.38) 45%, transparent); color: rgb(255 255 255 / 0.78); font-size: 5.4cqw; line-height: 1.18; letter-spacing: -0.02em; pointer-events: none; text-wrap: balance; }
-/* the arrows along the snake */
-.lg-tile[data-arrow]::after { position: absolute; color: rgb(255 255 255 / 0.32); font-size: 14px; line-height: 1; }
-.lg-tile[data-arrow='r']::after { content: '→'; left: 100%; top: 50%; translate: calc(clamp(26px, 3.6vw, 50px) / 2 - 50%) -50%; }
-.lg-tile[data-arrow='l']::after { content: '←'; right: 100%; top: 50%; translate: calc(50% - clamp(26px, 3.6vw, 50px) / 2) -50%; }
-.lg-tile[data-arrow='d']::after { content: '↓'; top: 100%; left: 50%; translate: -50% calc(clamp(26px, 3.6vw, 50px) / 2 - 50%); }
+/* the tiles are in the order of the story (data.ts order); on a wide screen that order snakes: row 1 left to right, row 2 right
+   to left, row 3 left to right, an arrow from each to the next */
+@media (min-width: 761px) {
+  .lg-grid > .lg-tile:nth-of-type(5) { order: 4; }
+  .lg-grid > .lg-tile:nth-of-type(6) { order: 3; }
+  .lg-grid > .lg-tile:nth-of-type(7) { order: 2; }
+  .lg-grid > .lg-tile:nth-of-type(8) { order: 1; }
+  .lg-grid > .lg-tile:nth-of-type(n + 9) { order: 5; }
+  .lg-grid > .lg-tile:not(:last-of-type)::after { content: '→'; position: absolute; left: 100%; top: 50%; translate: calc(clamp(26px, 3.6vw, 50px) / 2 - 50%) -50%; color: rgb(255 255 255 / 0.32); font-size: 14px; line-height: 1; }
+  .lg-grid > .lg-tile:nth-of-type(n + 5):nth-of-type(-n + 7)::after { content: '←'; left: auto; right: 100%; translate: calc(50% - clamp(26px, 3.6vw, 50px) / 2) -50%; }
+  .lg-grid > .lg-tile:nth-of-type(4n):not(:last-of-type)::after { content: '↓'; top: 100%; left: 50%; right: auto; translate: -50% calc(clamp(26px, 3.6vw, 50px) / 2 - 50%); }
+}
 
 /* cd-14's scenes (LaunchGrids Scene): the deck's card at its own size (1056 x 594), scaled to the tile; the card's line,
    and the plain tiles' lines and the 'aha', in the board's face and band (cd10-stack.css .cd12-band) */
@@ -51,7 +60,5 @@
 /* a phone: two across, the snake's arrows dropped (the order reads down the page) */
 @media (max-width: 760px) {
   .lg-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
-  .lg-tile[data-arrow]::after { display: none; }
   .lg-tick { display: none; }
-  .lg-tile { order: var(--k); }
 }

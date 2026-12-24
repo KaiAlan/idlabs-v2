@@ -3,6 +3,7 @@
 // @refresh reset (in development: start over on an edit, or an open tab keeps the old motion on the new markup)
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { myTurn, onTurn, tileOf } from './turn';
 import './cd9-board.css';
 
 /* /exp/cd-9 (2026-12-12, the user, after a recording of "every : second"): the storyboard as a deck of
@@ -66,6 +67,8 @@ export default function Cd9Board({ label, children, shots = SHOTS, dir = '/asset
     let cur = still ? 2 : 0, to = cur, shown = -1, drawn = -1;
     let raf = 0, last = 0, due = 0, seen = false;
 
+    const tile = tileOf(el), was: string[] = [];
+
     const draw = () => {
       if (cur === drawn) return;
       drawn = cur;
@@ -74,7 +77,8 @@ export default function Cd9Board({ label, children, shots = SHOTS, dir = '/asset
         // its place at the end it's on: the first done and the last to come outermost
         const k = o < 0 ? i : N - 1 - i, f = Math.sign(o) * near;
         const x = `(var(--be) - ${k} * var(--bs)) * ${f.toFixed(4)}`;
-        n.style.transform = `translate(-50%, -50%) translate(calc(${x}), calc(${x} * ${-SLOPE})) skewY(${TILT}deg) scale(${(0.8 * (BIG - (BIG - 1) * near)).toFixed(4)}, ${(BIG - (BIG - 1) * near).toFixed(4)})`;
+        const at = `translate(-50%, -50%) translate(calc(${x}), calc(${x} * ${-SLOPE})) skewY(${TILT}deg) scale(${(0.8 * (BIG - (BIG - 1) * near)).toFixed(4)}, ${(BIG - (BIG - 1) * near).toFixed(4)})`;
+        if (at !== was[i]) n.style.transform = was[i] = at; // (only the two or three on the move, not the stacks)
       });
       const i = Math.floor(cur), k = cur - i;
       const s = Math.round(shots[i][0] + ((shots[i + 1]?.[0] ?? 0) - shots[i][0]) * k);
@@ -87,9 +91,11 @@ export default function Cd9Board({ label, children, shots = SHOTS, dir = '/asset
     };
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
+      if (tile && now - last < 30) return; // (30 a second is plenty at a tile's size)
       const dt = Math.min(250, now - last);
       last = now;
-      if (now >= due) {
+      // (its turn over: the sheet on its way comes to rest, and no other starts)
+      if (!myTurn(el)) { if (cur === to) { cancelAnimationFrame(raf); raf = 0; return; } } else if (now >= due) {
         to = to >= N - 1 ? 0 : Math.round(to) + 1;
         due = now + (to === N - 1 ? END : STEP) + (to === 0 ? 900 : 0);
       }
@@ -99,15 +105,16 @@ export default function Cd9Board({ label, children, shots = SHOTS, dir = '/asset
     };
     const set = () => {
       const run = seen && !document.hidden && !still;
-      if (run && !raf) { last = performance.now(); due = last + STEP; raf = requestAnimationFrame(frame); }
+      if (run && !raf && myTurn(el)) { last = performance.now(); due = last + STEP; raf = requestAnimationFrame(frame); }
       if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
     };
     draw();
+    const off = onTurn(el, set);
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; set(); }, { threshold: 0.25 });
     io.observe(el);
     document.addEventListener('visibilitychange', set);
     return () => {
-      cancelAnimationFrame(raf); io.disconnect();
+      off(); cancelAnimationFrame(raf); io.disconnect();
       document.removeEventListener('visibilitychange', set);
     };
   }, [shots, N]);

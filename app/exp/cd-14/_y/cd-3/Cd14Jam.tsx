@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { WISPR_JAM, type Jam } from './cd14-jam-data';
+import { myTurn, onTurn, tileOf } from './turn';
 import './cd14-jam.css';
 
 /* /exp/cd-14 (2026-12-22, the user: "this doesn't look a real Figma project, we want it like a real snippet from one";
@@ -145,6 +146,10 @@ export default function Cd14Jam({ jam = WISPR_JAM }: { jam?: Jam }) {
     const set = (b: string) => { if (el.dataset.beat !== b) el.dataset.beat = b; };
     // the canvas's pixels sized to the board's box (device pixels, at most 2x), its words wrapped once
     let s = 1, lines: string[][] = [], drawnAt = -1;
+    // (/exp/cd-14-launch-grids, 2026-12-24: in a tile the board is scaled far down, so its canvas is sized to what is seen; the
+    // deck's card on /exp/cd-14 is scaled as it is dealt, so there its own size)
+    const tile = tileOf(el);
+    const wide = () => (tile ? cv.getBoundingClientRect().width : cv.offsetWidth);
     const size = (w: number) => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.width = Math.round(w * dpr); cv.height = Math.round(w * 0.6 * dpr); s = cv.width / 1000;
@@ -152,9 +157,9 @@ export default function Cd14Jam({ jam = WISPR_JAM }: { jam?: Jam }) {
       lines = NOTES.map((n) => wrap(ctx, n.text, 38));
       drawnAt = -1;
     };
-    const ro = new ResizeObserver(([e]) => { if (e.contentRect.width) { size(e.contentRect.width); draw(true); } });
-    ro.observe(cv);
-    document.fonts.ready.then(() => { if (cv.width) { size(cv.width / Math.min(window.devicePixelRatio || 1, 2)); draw(true); } });
+    const ro = new ResizeObserver(() => { const w = wide(); if (w) { size(w); draw(true); } });
+    ro.observe(cv); if (tile) ro.observe(tile);
+    document.fonts.ready.then(() => { const w = wide(); if (w) { size(w); draw(true); } });
 
     let t = 0, last = 0, raf = 0, seg = PATHS.map(() => -1), shown = '';
     const draw = (force = false) => {
@@ -180,6 +185,7 @@ export default function Cd14Jam({ jam = WISPR_JAM }: { jam?: Jam }) {
     let wasMoving = true;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
+      if (tile && now - last < 30) return; // (30 a second is plenty at a tile's size)
       t += Math.max(0, Math.min(0.25, (now - last) / 1000)); last = now; // (never back: a frame's time can be a hair before the wake's performance.now())
       // (a slow or throttled frame does not hold the story back)
       if (t >= LOOP) { restart(); return; }
@@ -204,6 +210,15 @@ export default function Cd14Jam({ jam = WISPR_JAM }: { jam?: Jam }) {
       if (chat !== shown) { shown = chat; chats.forEach((ch) => ch.toggleAttribute('data-on', chat.includes(ch.dataset.k!))); }
     };
 
+    // not its turn: the board finished, four kept
+    const rest = () => {
+      t = LOOP - 1.5; el.setAttribute('data-snap', ''); el.removeAttribute('data-fade'); set('keep'); num.textContent = String(KEPT.length);
+      PATHS.forEach((p, i) => place(cursors[i], p[p.length - 1][1], p[p.length - 1][2], 0)); chats.forEach((ch) => ch.removeAttribute('data-on')); shown = '';
+      draw(true);
+      void el.offsetWidth;
+      el.removeAttribute('data-snap');
+    };
+
     // asleep while it can't be seen (as Cd12Ideas): off screen, or two or more of the deck's cards over it
     const card = el.closest('.cd10-card'), deck = el.closest('.cd10');
     const cards = deck ? [...deck.querySelectorAll('.cd10-card')] : [];
@@ -213,15 +228,19 @@ export default function Cd14Jam({ jam = WISPR_JAM }: { jam?: Jam }) {
       const now = cards.findIndex((c) => c.hasAttribute('data-now'));
       const asleep = !near || (mine >= 0 && now - mine >= 2) || document.hidden;
       el.toggleAttribute('data-asleep', asleep);
-      if (asleep && raf) { cancelAnimationFrame(raf); raf = 0; }
-      if (!asleep && !raf) { restart(); last = performance.now(); raf = requestAnimationFrame(tick); }
+      const run = !asleep && myTurn(el);
+      if (!run && raf) { cancelAnimationFrame(raf); raf = 0; if (tile) rest(); }
+      // (its turn: from the finished board, faded out, then from the start)
+      if (run && !raf) { if (tile) t = LOOP - 0.45; else restart(); last = performance.now(); raf = requestAnimationFrame(tick); }
     };
+    if (tile) rest();
+    const off = onTurn(el, gate);
     const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; gate(); }, { rootMargin: '10% 0px' });
     io.observe(el);
     const mo = deck ? new MutationObserver(gate) : null;
     mo?.observe(deck!, { subtree: true, attributes: true, attributeFilter: ['data-now'] });
     document.addEventListener('visibilitychange', gate);
-    return () => { ro.disconnect(); io.disconnect(); mo?.disconnect(); document.removeEventListener('visibilitychange', gate); cancelAnimationFrame(raf); };
+    return () => { off(); ro.disconnect(); io.disconnect(); mo?.disconnect(); document.removeEventListener('visibilitychange', gate); cancelAnimationFrame(raf); };
   }, [jam]);
 
   return (
