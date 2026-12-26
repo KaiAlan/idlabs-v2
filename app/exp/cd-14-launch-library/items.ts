@@ -62,6 +62,7 @@ export function shelves(): Shelf[] {
     const drafts: Draft[] = [
       ...list(`${G}library/${slug}/`).flatMap((s) => pic('figjam', s, words(s), (slug === 'playerzero' && s.includes('/scenes.')) || (['lovable', 'akai', 'fishaudio'].includes(slug) && s.includes('whole-board')) || (slug === 'matic' && s.includes('living-room')) ? now : undefined)),
       ...list(`${d}storyboard/`).flatMap((s, i) => pic('story', s, `Pencil page ${i + 1}`)),
+      // (2026-12-26, the user: these traced ones don't look good, only the pencil pages they gave) numbered still, so the other ids stay, then left out
       ...list(`${d}board/`).flatMap((s, i) => pic('story', s, `Drawn over the frame ${i + 1}`)),
       ...list(`${d}line/`).flatMap((s, i) => pic('story', s, `Black and white frame ${i + 1}`)),
       ...pic('work', `${d}day1.webp`, 'Day one meeting', slug === 'lovable' ? undefined : now),
@@ -73,7 +74,7 @@ export function shelves(): Shelf[] {
       ...MORE[slug](),
       ...list(d, /^f-[\d.]+\.webp$/).flatMap((s) => pic('film', s, `Frame at ${time(s)}`)),
     ];
-    return { slug, brand, what, code: CODE[slug], items: number(CODE[slug], drafts) };
+    return { slug, brand, what, code: CODE[slug], items: number(CODE[slug], drafts).filter((x) => !x.src.includes('/board/')) };
   });
 
   // for any of them: where each of our studio pictures is now, by the strip of three each Bento shows
