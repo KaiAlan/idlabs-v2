@@ -13,14 +13,14 @@ export type Centred = { name: string; slug: string; h: number; video: Box; words
 export const CENTRED: Centred[] = [
   // (the user: this for every launch, a Bento of its own) each launch's own five tiles, the boxes arranged differently in each
   {
-    name: 'Bento, its own tiles', slug: 'lovable', own: true, h: 760, video: [320, 200, 640, 360], top: '/assets/cd14-grids/sm/lovable/day1.webp', // (2026-12-26, the user: the founder was in the grid too many times)
+    name: 'Bento, its own tiles', slug: 'lovable', own: true, h: 760, video: [320, 200, 640, 360], top: '/assets/cd14-grids/sm/lovable/own/x-board.webp', // (2026-12-26, the user: its idea map; the founder was in the grid too many times)
     shots: [
       { kind: 'line', box: [0, 0, 304, 376], wide: 608 },
       { kind: 'set', box: [320, 0, 304, 184] },
       { kind: 'call', box: [640, 0, 448, 184], wide: 1056, pick: 'figma', phone: ['call', 'mac'] }, // (2026-12-26, the user: the Figma file for the chart and the post)
       { kind: 'aha', box: [1104, 0, 176, 184], wide: 352 },
       { kind: 'jam', box: [976, 200, 304, 360], wide: 608 },
-      { kind: 'day1', box: [1120, 576, 160, 184], wide: 320 },
+      { kind: 'day1', box: [1120, 576, 160, 184], pick: 'photo', photo: ['cd14-grids/sm/lovable/own/x-dinner', 'The Lovable team at dinner round one table'] }, // (2026-12-26, the user: for the $100 card)
       { kind: 'edit', box: [800, 576, 304, 184], wide: 520, from: [264, 233] },
       { kind: 'board', box: [320, 576, 464, 184], wide: 928 },
       { kind: 'wall', box: [160, 392, 144, 368], wide: 300 },

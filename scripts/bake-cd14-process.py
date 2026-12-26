@@ -16,16 +16,21 @@ PICS = {
         'prints': (C / 'shot-09.webp', None, 552), 'cut': (C / 'shot-11.webp', None, 552),
         **{f's{i + 1}': (BOARDS / '09-playerzero.png', (x, 1873, w, 222), 400) for i, (x, w) in enumerate([(121, 333), (474, 333), (826, 333), (1179, 297), (1496, 324), (1840, 333)])},
     },
+    'lovable': {'board': (BOARDS / '05-lovable.png', (95, -49, 2240, 1882), 560), 'dinner': (PUB / 'launches/hd/lovable-fundraise.webp', (318, 110, 882, 1014), 420)},
     'fishaudio': {'board': (BOARDS / '06-fish-audio.png', (48, 60, 2304, 1599), 720)},
     'matic': {'room': (BOARDS / '04-matic.png', (798, 144, 928, 762), 640)},
 }
 # x0, y0, x1, y1 filled with the board's own grey first
-PAINT = {('matic', 'room'): [(700, 100, 857, 1100), (700, 452, 890, 498), (700, 452, 874, 556), (1655, 100, 1800, 1100)]}
+PAINT = {('lovable', 'board'): [(0, 0, 2400, 45), (0, 1738, 2400, 1784), (0, 0, 45, 1784), (2312, 0, 2400, 1784)],
+         ('matic', 'room'): [(700, 100, 857, 1100), (700, 452, 890, 498), (700, 452, 874, 556), (1655, 100, 1800, 1100)]}
 for slug, pics in PICS.items():
     out = G / 'sm' / slug / 'own'
     for name, (src, box, w) in pics.items():
         im = Image.open(src).convert('RGB')
         for area in PAINT.get((slug, name), []): im.paste(im.getpixel((1300, 110)), area)
-        if box: im = im.crop((box[0], box[1], box[0] + box[2], box[1] + box[3]))
+        if box:  # (past the board's edges: more of its own grey or white)
+            out_im = Image.new('RGB', box[2:], im.getpixel((1300, 110)))
+            out_im.paste(im, (-box[0], -box[1]))
+            im = out_im
         if im.width > w: im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
         im.save(out / f'x-{name}.webp', quality=86, method=6)

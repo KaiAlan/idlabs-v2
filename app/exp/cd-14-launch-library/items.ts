@@ -33,7 +33,7 @@ const number = (code: string, drafts: Draft[]): Item[] => {
 
 // what else each launch has outside its own folder
 const MORE: Record<string, () => Draft[]> = {
-  lovable: () => [...clip('film', `${A}cd/lovable-200m`, 'The $200M opening'), ...pic('refs', `${A}launches/hd/lovable-fundraise.webp`, 'The team at dinner')],
+  lovable: () => [...clip('film', `${A}cd/lovable-200m`, 'The $200M opening'), ...pic('refs', `${A}launches/hd/lovable-fundraise.webp`, 'The team at dinner', 'In Lovable')],
   akai: () => [
     ...pic('story', `${A}careers/cd/akai-hook.webp`, 'Script page, the hook'), ...pic('story', `${A}careers/cd/akai-explainer.webp`, 'Script page, the explainer'),
     ...clip('work', `${A}cd/akai-bts`, 'On the real set'), ...pic('work', `${G}sm/akai/own/rehearse.webp`, 'Rehearsing the camera move', 'In Akai'),
@@ -60,7 +60,7 @@ export function shelves(): Shelf[] {
   const own = LAUNCHES.map(({ slug, brand, what }): Shelf => {
     const d = `${G}${slug}/`, now = `In ${brand === 'Deel' ? 'Akai' : brand}`;
     const drafts: Draft[] = [
-      ...list(`${G}library/${slug}/`).flatMap((s) => pic('figjam', s, words(s), (slug === 'playerzero' && s.includes('/scenes.')) || ((slug === 'akai' || slug === 'fishaudio') && s.includes('whole-board')) || (slug === 'matic' && s.includes('living-room')) ? now : undefined)),
+      ...list(`${G}library/${slug}/`).flatMap((s) => pic('figjam', s, words(s), (slug === 'playerzero' && s.includes('/scenes.')) || (['lovable', 'akai', 'fishaudio'].includes(slug) && s.includes('whole-board')) || (slug === 'matic' && s.includes('living-room')) ? now : undefined)),
       ...list(`${d}storyboard/`).flatMap((s, i) => pic('story', s, `Pencil page ${i + 1}`)),
       ...list(`${d}board/`).flatMap((s, i) => pic('story', s, `Drawn over the frame ${i + 1}`)),
       ...list(`${d}line/`).flatMap((s, i) => pic('story', s, `Black and white frame ${i + 1}`)),

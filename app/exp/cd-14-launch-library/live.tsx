@@ -15,7 +15,7 @@ const box = (node: ReactNode, wide: number, tall: number) => (
 );
 
 // own tiles no longer in their Bento, at the size they had there
-const OUT: Record<string, [number, number]> = { 'lovable:call': [416, 368], 'lovable:mac': [448, 368], 'akai:call': [1056, 368], 'matic:call': [448, 368], 'matic:mac': [288, 464], 'matic:aha': [288, 736], 'fishaudio:mac': [576, 368], 'matic:jam': [608, 624], 'fishaudio:aha': [288, 720], 'playerzero:line': [1120, 368], 'playerzero:aha': [608, 352], 'pocketfm:line': [608, 752], 'pocketfm:aha': [512, 368], 'pocketfm:mac': [576, 368] };
+const OUT: Record<string, [number, number]> = { 'lovable:day1': [320, 368], 'lovable:call': [416, 368], 'lovable:mac': [448, 368], 'akai:call': [1056, 368], 'matic:call': [448, 368], 'matic:mac': [288, 464], 'matic:aha': [288, 736], 'fishaudio:mac': [576, 368], 'matic:jam': [608, 624], 'fishaudio:aha': [288, 720], 'playerzero:line': [1120, 368], 'playerzero:aha': [608, 352], 'pocketfm:line': [608, 752], 'pocketfm:aha': [512, 368], 'pocketfm:mac': [576, 368] };
 export default function Live({ slug, what }: { slug: string; what: string }) {
   const [kind, key] = what.split(':');
   if (kind === 'idea') { const [node, wide, tall] = IDEAS[key](slug); return <>{box(node, wide, tall)}</>; }

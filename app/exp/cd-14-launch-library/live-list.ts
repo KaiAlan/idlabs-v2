@@ -15,7 +15,7 @@ const BOARD: Record<string, string> = { lovable: 'Figma file, shots and versions
 const SCENES: [kind: string, name: string][] = [['jam', 'FigJam session, 400+ ideas'], ['board', 'Storyboard on the green table'], ['line', 'Storyboard on a timeline'], ['mac', 'FigJam on the laptop, 2am'], ['wall', 'Wall of pictures'], ['call', 'Video call'], ['ads', 'Ads Library'], ['edit', 'Edit timeline']];
 
 // (centred.ts `pick`) the own tiles that gave up their place, and the scenes that took one
-const OUT = new Set(['lovable:call', 'lovable:mac', 'akai:call', 'matic:call', 'matic:mac', 'matic:aha', 'matic:jam', 'fishaudio:mac', 'fishaudio:aha', 'fishaudio:wall', 'playerzero:line', 'playerzero:aha', 'pocketfm:line', 'pocketfm:aha', 'pocketfm:mac']);
+const OUT = new Set(['lovable:day1', 'lovable:call', 'lovable:mac', 'akai:call', 'matic:call', 'matic:mac', 'matic:aha', 'matic:jam', 'fishaudio:mac', 'fishaudio:aha', 'fishaudio:wall', 'playerzero:line', 'playerzero:aha', 'pocketfm:line', 'pocketfm:aha', 'pocketfm:mac']);
 const PICKED = new Set(['lovable:jam', 'playerzero:jam', 'pocketfm:jam', 'fishaudio:mac']);
 
 export function liveItems(slug: string, code: string): Item[] {
