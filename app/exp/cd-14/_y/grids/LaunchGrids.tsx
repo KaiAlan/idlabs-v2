@@ -78,6 +78,8 @@ function Grid({ l, n, phone }: { l: Launch; n: number; phone: boolean }) {
 
 /* (2026-12-24, the user) a copy of a launch's board with its film in the centre and the other shots round it, in a wireframe's
    layout (centred.ts); the six boards below stay as they are */
+// a phone's twelve: the shots' own, the film seventh
+const phoneOrder = (c: Centred): Kind[] => { const k = c.shots.flatMap((s) => s.phone ?? [s.kind]); return [...k.slice(0, 6), 'launch', ...k.slice(6)]; };
 function CentredGrid({ c, phone }: { c: Centred; phone: boolean }) {
   const [ref, near] = useNear();
   const l = LAUNCHES.find((x) => x.slug === c.slug)!;
@@ -88,7 +90,7 @@ function CentredGrid({ c, phone }: { c: Centred; phone: boolean }) {
         <span className="lg-views">{l.views} views</span>
       </header>
       <div className="lc" ref={ref} style={{ '--h': c.h } as CSSProperties}>
-        {phone ? near && <PhoneTiles l={l} order={[...c.shots.slice(0, 6).map((s) => s.kind), 'launch', ...c.shots.slice(6).map((s) => s.kind)]} /> : near && <CentredTiles l={l} c={c} />}
+        {phone ? near && <PhoneTiles l={l} order={phoneOrder(c)} /> : near && <CentredTiles l={l} c={c} />}
       </div>
     </section>
   );

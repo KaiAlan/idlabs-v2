@@ -28,6 +28,11 @@ export function Sheet({ k, name, label, turn, children, style }: { k: number; na
   return <Tile k={k} turn={turn}><div ref={ref} className={`ow ${name}`} role="img" aria-label={label} style={style}>{children}</div></Tile>;
 }
 
+/** one picture filling the tile (scripts/bake-cd14-process.py); `at`: what stays in view when it is cropped, 0 (left, top) to 1 */
+export function Pic({ k, slug, name, label, at: [x, y] = [0.5, 0.5] }: { k: number; slug: string; name: string; label: string; at?: [number, number] }) {
+  return <Sheet k={k} name="ow-photo" label={label}><img src={`${own(slug)}x-${name}.webp`} alt="" loading="lazy" decoding="async" style={{ objectPosition: `${x * 100}% ${y * 100}%` }} /></Sheet>;
+}
+
 // seconds after the tile is seen
 export const at = (d: number, style?: CSSProperties) => ({ 'data-in': '', style: { ...style, '--d': d } as CSSProperties });
 export const draw = (d: number, s = 1.2) => ({ 'data-draw': '', pathLength: 1, style: { '--d': d, '--s': s } as CSSProperties });

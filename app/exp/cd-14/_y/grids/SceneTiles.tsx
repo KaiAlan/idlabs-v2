@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import type { Kind, Launch } from './data';
+import type { Centred } from './centred';
 import { SCENES } from './scenes';
 import { BOARDS } from './boards';
 import { Aha, Clip, Tile } from './tiles';
@@ -30,7 +31,7 @@ const LIVE = typeof window !== 'undefined' && new URLSearchParams(window.locatio
 // seconds a scene's turn lasts (turns.ts): once through, to its finished state
 const TURN = { call: 9, wall: 10, jam: 13.2, line: 14.6, board: 11, set: 8, edit: 8 };
 
-function Scene({ k, band, turn, children }: { k: number; band?: string; turn?: number; children: ReactNode }) {
+export function Scene({ k, band, turn, children }: { k: number; band?: string; turn?: number; children: ReactNode }) {
   const card = useRef<HTMLDivElement>(null), tile = useRef<HTMLElement>(null);
   useTurn(tile, turn);
   useEffect(() => {
@@ -62,9 +63,10 @@ function Scene({ k, band, turn, children }: { k: number; band?: string; turn?: n
 
 // a launch's twelve tiles, by scene. `big`: for the centred layouts (centred.ts), the Ads Library built out and the room's
 // pictures one strip
-export function tilesOf(l: Launch, big = false): Record<Kind, ReactNode> {
+// `c`: its layout, for the strip's first picture and the first ads, where they are not the scene's
+export function tilesOf(l: Launch, big = false, { top, ads: lead = [] }: Pick<Centred, 'top' | 'ads'> = {}): Record<Kind, ReactNode> {
   const s = SCENES[l.slug];
-  const [cd, producer] = s.team;
+  const [cd, producer] = s.team, strip = s.wall[l.slug === 'fishaudio' ? 0 : 1];
   return {
     day1: s.day1 ? <Tile k={0}><img src={s.day1.src} alt={s.day1.alt} loading="lazy" decoding="async" /></Tile>
       : <Scene k={0} band="Day one: the *founder* calls"><Kickoff brand={l.brand} who={s.founder.name} photo={s.founder.photo} mark={s.ads.logo} brief={s.brief} /></Scene>,
@@ -72,13 +74,13 @@ export function tilesOf(l: Launch, big = false): Record<Kind, ReactNode> {
       <Cd9Meet label={`A video call: the creative director and ${s.founder.name}, ${l.brand}’s ${s.founder.role}`}
         people={[{ name: cd, role: 'CD', initial: cd[0], tone: '#b3541e', photo: `${s.dir}meet-cd.webp` }, { ...s.founder, tone: '#00796b' }, { name: producer, role: 'Producer', initial: producer[0], tone: '#5e35b1', photo: `${s.dir}meet-producer.webp` }]} />
     </Scene>,
-    ads: <Scene k={2} band="You’re in the Meta *Ads Library*"><Cd12Ads lib={LIVE || big ? s.ads : { ...s.ads, feed: `${s.dir}ads.webp` }} /></Scene>,
+    ads: <Scene k={2} band="You’re in the Meta *Ads Library*"><Cd12Ads lib={LIVE || big ? { ...s.ads, ads: [...lead, ...s.ads.ads.slice(lead.length)] } : { ...s.ads, feed: `${s.dir}ads.webp` }} /></Scene>,
     aha: <Aha brand={l.brand} />,
     line: <Scene k={7} turn={TURN.line} band="The idea becomes a *timeline*"><Timeline brand={l.brand} line={s.line} shots={s.shots} dir={s.dir} /></Scene>,
     // (2026-12-23, the user: each laptop in a room of its own, where that launch was filmed)
     mac: <Scene k={6} turn={MAC_TURN} band="You find inspiration in *unexpected* places."><LaptopRoom src={`${s.dir}room-soft.webp`}><Cd9Mac shot="/assets/cd9/mac/figma-sm.webp" label={s.mac.label} lines={s.mac.lines} story={s.mac.story} /></LaptopRoom></Scene>,
     jam: <Scene k={5} turn={TURN.jam} band="You’re rejecting *400+* ideas"><Cd14Jam jam={s.jam} /></Scene>,
-    wall: <Scene k={4} turn={big ? undefined : TURN.wall} band="Ideas are flying around the *room*"><Wall cols={big ? [s.wall[l.slug === 'fishaudio' ? 0 : 1]] : s.wall} /></Scene>,
+    wall: <Scene k={4} turn={big ? undefined : TURN.wall} band="Ideas are flying around the *room*"><Wall cols={big ? [top ? [top, ...strip.slice(1)] : strip] : s.wall} /></Scene>,
     board: <Scene k={8} turn={TURN.board} band="You build the second by second *storyboard*"><Table><Cd9Board label={`The ${l.brand} launch’s storyboard, ${BOARDS[l.slug].length} pencil pages`} shots={BOARDS[l.slug]} dir={`${s.dir}storyboard`}>{null}</Cd9Board></Table></Scene>,
     set: <Tile k={9} turn={TURN.set} cap={<>You’re on set working <b>hands on</b> with the production team</>}><Clip src={l.set} zoom={s.zoom?.set} /></Tile>,
     edit: <Scene k={10} turn={TURN.edit} band="You’re up at *2am* briefing the editing team"><EditCut film={s.edit.film} cues={s.edit.cues} /></Scene>,

@@ -1,10 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { at, beats, draw, kept, Page, rnd, Sheet, type Own } from './kit';
+import { useEffect, useRef, useState } from 'react';
+import { at, kept, Page, Pic, rnd, Sheet, type Own } from './kit';
 
 const Z = 'playerzero';
-const BENCH = [['Accuracy', 65.8, 73.8, 92.6], ['Recall', 72.6, 80.4, 87.1], ['Precision', 35, 43.4, 79.5]] as const; // Codex, Claude Code, Sim-1
-const HITS = [[70, 250], [250, 96], [420, 262], [640, 110], [800, 268], [1010, 120]] as const;
-const RALLY = `M${HITS.map((p, i) => (i ? `Q${(p[0] + HITS[i - 1][0]) / 2} ${Math.min(p[1], HITS[i - 1][1]) - 34} ${p[0]} ${p[1]}` : `${p[0]} ${p[1]}`)).join('')}`;
 // the graph: ideas scattered evenly, each joined to its nearest; the four kept among them
 const KEPT_AT = [[176, 150], [420, 218], [190, 408], [398, 492]];
 const DOTS = [...KEPT_AT, ...Array.from({ length: 64 }, (_, i) => { const a = i * 2.39996, r = 262 * Math.sqrt((i + 0.6) / 64); return [304 + r * Math.cos(a) + 14 * rnd(i), 312 + r * Math.sin(a) + 14 * rnd(i + 70)]; })];
@@ -27,42 +24,28 @@ function Viewer() {
   return <div ref={ref}>{FLIP.map((p, i) => <Page key={p} slug={Z} n={p} style={{ opacity: i === n ? 1 : 0 }} />)}<ol>{FLIP.map((p, i) => <li key={p} data-now={i === n || undefined} />)}</ol></div>;
 }
 
+// the film in six scenes, as on its FigJam board (the board's own pictures and words), laid out for a tile
+const SIX = [
+  '3:02am. The phone lights a dark room. Open here, before anyone says a word.', 'The laptop under a lamp. The question goes round the channel: who broke prod?',
+  'Morning. The war room, the dashboard red on the wall. Everyone guessing.', 'The customer’s phone, where it still doesn’t work. The stakes in one shot.',
+  'The fix: the exact line, found. Keep the screen readable and hold it a beat.', 'Friday evening, nothing paging. End on the calm, then the name.',
+];
+export const PZ_SCENES = (
+  <Sheet k={7} name="ze-six" label="The film planned in six scenes, a picture and a line for each, from a phone at 3am to a calm Friday evening">
+    {SIX.map((t, i) => <figure key={t} {...at(0.15 + i * 0.15)}><img src={`/assets/cd14-grids/sm/playerzero/own/x-s${i + 1}.webp`} alt="" loading="lazy" decoding="async" /><i>{i + 1}</i><figcaption>{t}</figcaption></figure>)}
+  </Sheet>
+);
+
 export const ZERO_OWN: Own = {
   aha: (
     <Sheet k={3} name="ze-ball" turn={8.8} label="The aha: engineering is ping-pong. You write, you test, you write, you test">
       <h3 {...at(0.2)}>Engineering is ping-pong</h3><p><span>Write</span><span>Test</span></p><i /><b />
     </Sheet>
   ),
-  line: (
-    <Sheet k={7} name="ze-table" label="The film’s beats as a rally over the table, from write to test and back">
-      <svg viewBox="0 0 1120 368" preserveAspectRatio="xMidYMid slice">
-        <rect x="24" y="24" width="1072" height="320" fill="none" stroke="#fff" strokeOpacity="0.75" strokeWidth="4" /><path d="M24 184H1096" stroke="#fff" strokeOpacity="0.3" strokeWidth="2" /><path d="M560 8V360" stroke="#fff" strokeWidth="5" />
-        <text className="ze-half" x="292" y="222" textAnchor="middle">WRITE</text><text className="ze-half" x="828" y="222" textAnchor="middle">TEST</text>
-        <path {...draw(0.3, 2.4)} d={RALLY} fill="none" stroke="#f58a4b" strokeWidth="3" />
-        {beats(Z, [1, 2, 3, 9, 12, 18]).map((b, i) => { const [x, y] = HITS[i], low = i % 2 === 0, end = i === 5, tx = end ? x : x + 18, ty = end ? y + 42 : low ? y + 34 : y + 6; return <g key={b.t} {...at(0.4 + i * 0.38)}><circle cx={x} cy={y} r="9" fill="#f2702a" /><text x={tx} y={ty} textAnchor={end ? 'middle' : 'start'}>{b.title}</text><text className="dim" x={tx} y={ty + 23} textAnchor={end ? 'middle' : 'start'}>{b.t}</text></g>; })}
-      </svg>
-    </Sheet>
-  ),
-  // (two facts of the film, drawn: 1:41 and 2:13)
-  mac: (
-    <Sheet k={6} name="ze-qa" label="From the film: PlayerZero does in minutes what a 100-person QA team does in weeks">
-      <svg viewBox="0 0 384 62"><rect width="384" height="22" rx="11" fill="#3a3f42" /><rect {...at(0.3)} width="40" height="22" rx="11" fill="#f2702a" /><text x="0" y="56">Minutes</text><text x="384" y="56" textAnchor="end">Weeks</text></svg>
-      <h3>PlayerZero does <em>in&nbsp;minutes</em> what a 100&#8209;person QA team does in&nbsp;weeks.</h3>
-    </Sheet>
-  ),
-  call: (
-    <Sheet k={1} name="ze-bench" label="The film’s benchmark. Accuracy: Codex 65.8%, Claude Code 73.8%, Sim-1 92.6%. Recall: 72.6%, 80.4%, 87.1%. Precision: 35.0%, 43.4%, 79.5%">
-      <svg viewBox="0 0 448 368">
-        {BENCH.map(([what, ...v], i) => (
-          <g key={what} transform={`translate(${30 + i * 134} 0)`}>
-            {v.map((n, j) => <rect key={j} className="ze-bar" x={j * 41} y={270 - n * 2} width="36" height={n * 2} rx="4" fill={j === 2 ? '#f2702a' : j ? '#8d9296' : '#c3c8cb'} style={{ '--d': 0.2 + i * 0.25 + j * 0.12 } as CSSProperties} />)}
-            <text x="118" y={258 - v[2] * 2} textAnchor="end">{v[2]}%</text><text x="0" y="298">{what}</text>
-          </g>
-        ))}
-        {([['Codex', '#c3c8cb', 30], ['Claude Code', '#8d9296', 128], ['Sim-1', '#f2702a', 278]] as const).map(([t, c, x]) => <g key={t}><circle cx={x + 6} cy="339" r="6" fill={c} /><text className="dim" x={x + 19} y="345">{t}</text></g>)}
-      </svg>
-    </Sheet>
-  ),
+  // (2026-12-26, the user: these three as the creative process, not the product) pictures from scripts/bake-cd14-process.py
+  line: <Pic k={7} slug="playerzero" name="jam" label="The people board: seven people a launch about broken software is for, each with a sign" />,
+  mac: <Pic k={6} slug="playerzero" name="prints" label="The creative director marking prints on a table" />,
+  call: <Pic k={1} slug="playerzero" name="cut" label="The creative director at the screen, moving clips by hand" />,
   jam: (
     <Sheet k={5} name="ze-graph" label={`The launch ideas as a graph, four of them kept: ${kept(Z).join(', ')}`}>
       <svg viewBox="0 0 608 624" preserveAspectRatio="xMidYMid slice">

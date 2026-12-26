@@ -37,6 +37,16 @@
 /* the laptop, all of it, in the middle of its room; its notes stay out */
 .lg .lc-box .cd10-room > .cd9-m { --mw: calc(var(--wide) * 0.92px); left: 50% !important; top: 50%; translate: -50% -50%; }
 .lc-box .cd10-room::after { content: none !important; }
+/* a pencil page, all of it, its paper on to the box's edges */
+.lc-box .lg-in > img.lc-page { object-fit: contain; background: #f5f5f5; }
+/* three pictures in one: a board, two of ours under it */
+.lc-trio { display: grid; grid-template: 211fr 143fr / 1fr 1fr; gap: 6px; width: 100%; height: 100%; background: #0f1011; }
+.lc-trio img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.lc-trio img:first-child { grid-column: 1 / -1; }
+/* (the user: only the laptop) no room behind it */
+.lc-box[data-pick='laptop'] .cd10-room { background: #26272a; }
+.lg .lc-box[data-pick='laptop'] .cd10-room > .cd9-m { --mw: calc(var(--wide) * 0.9px); }
+.lc-box[data-pick='laptop'] .cd10-room > img { display: none; }
 .lc-box :is(.cd9-m-side, .cd9-m-side-arrows) { display: none !important; }
 /* the FigJam board without the window round it, its left two sections whole: the ones beside them under blank canvas */
 .lc-box :is(.cd14-jam-menu, .cd14-jam-dock, .cd14-jam-tools, .cd14-jam-bar, .cd14-jam-title, .cd14-jam-count) { display: none; }

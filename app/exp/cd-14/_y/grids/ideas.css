@@ -1,0 +1,23 @@
+/* the idea formats (Ideas.tsx) */
+.lf { --s: tan(atan2(100cqw, calc(var(--wide) * 1px))); position: absolute; left: 0; top: 0; box-sizing: border-box; width: calc(var(--wide) * 1px); height: calc(var(--tall) * 1px); transform-origin: 0 0; scale: var(--s); overflow: hidden; font: 450 21px/1.25 var(--sans); letter-spacing: -0.015em; color: #77756d; }
+.lf *, .lf.lf ul { box-sizing: border-box; list-style: none; }
+.lf :is(h4, ul) { margin: 0; padding: 0; font: inherit; }
+.lf [data-keep] { color: #1a1a1a; }
+.lf.lf-cards { display: flex; flex-direction: column; justify-content: space-between; padding: 22px 20px; background: #35483f; }
+.lf-cards li { height: 106px; padding: 14px 16px 0; background: linear-gradient(#c8695b, #c8695b) 0 46px / 100% 1.5px no-repeat, #fbf9f2; line-height: 32px; }
+.lf-cards li[data-keep] { background-color: #f3cf57; }
+.lf-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 24px; background: #e9ebec; }
+.lf-cols[data-one] { grid-template-columns: 1fr; }
+.lf-cols > div { display: flex; flex-direction: column; min-width: 0; }
+.lf-cols h4 { padding-bottom: 14px; font-size: 22px; color: #1a1a1a; white-space: nowrap; }
+.lf-cols ul { flex: 1; display: grid; grid-template-rows: repeat(5, 1fr); gap: 10px; }
+.lf-cols li { padding: 12px 13px; background: #fff; font-size: 20px; }
+.lf-cols li[data-keep] { background: #1c1f21; color: #fff; }
+.lf.lf-notes { display: grid; grid-template: repeat(3, 1fr) / repeat(4, 1fr); gap: 16px; padding: 26px; background: #f4f4f2; }
+.lf-notes li { padding: 16px; background: #fdeeb0; font-size: 22px; color: #5c5535; }
+.lf-notes li:nth-child(3n) { background: #d9ecfb; color: #3f5565; } .lf-notes li:nth-child(4n) { background: #f9dcd6; color: #6b4a43; } .lf-notes li:nth-child(5n) { background: #dcf1e2; color: #40584a; }
+.lf.lf-notes li[data-keep] { background: #2f9e5f; color: #fff; }
+.lf.lf-list { display: flex; flex-direction: column; justify-content: space-between; margin: 0; padding: 34px 38px; background: #fdfcfa; counter-reset: n; font-size: 27px; }
+.lf-list li { counter-increment: n; padding-bottom: 12px; border-bottom: 1.5px solid #e6e3da; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.lf-list li::before { content: counter(n); display: inline-block; width: 44px; }
+.lf-list li[data-keep] { text-decoration: none; }
