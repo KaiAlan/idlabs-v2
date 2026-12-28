@@ -1,0 +1,36 @@
+/* /exp/hg-2: /exp/hg, big */
+.hg.hg-big { --type: min(7.9vw, 54px, calc((100svh - 150px) / 13)); --col: calc(var(--type) * 10.9); }
+@media (min-width: 700px), (min-width: 540px) and (orientation: landscape) {
+  .hg.hg-big { --type: min(4.55vw, calc((100svh - 210px) / 7)); --col: calc(var(--type) * 18.4); }
+}
+.hg-big .hg-line { line-height: 1.15; letter-spacing: -0.022em; }
+
+/* the pictures a little smaller against the letters: the lines are close */
+.hg-big .hg-slot { font-size: 0.88em; }
+/* the lines are close: the next logo comes up in its place, not over the line above */
+.hg-big .hg-tile[data-at='in'] { animation: hg-swap 700ms cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes hg-swap { from { opacity: 0; transform: rotate(calc(var(--tilt) * -1)) scale(0.82); } to { opacity: 1; transform: rotate(var(--tilt)); } }
+
+/* it starts low, --lines of it showing at the foot of the screen, and rises at about half the page's speed as it is read (HgIntro big):
+   the further the section, the longer each phrase has */
+.hg-big .hg-intro { --lines: 5; height: 230vh; height: 230svh; }
+.hg-big .hg-stage { place-items: start center; padding-top: calc(100svh - var(--type) * (1.15 * var(--lines) + 0.12)); }
+/* what isn't being read: nearly white, so what is stands out */
+.hg-big .hg-w:not([data-p='0']) { color: #e7e7e7; }
+.hg-big .hg-line[data-open] .hg-w { color: #efefef !important; }
+
+/* ── The clients ── after venice.inc: a small line close over the large names, from the left and high on a screen of their own */
+.hg-big .hg-clients { visibility: visible; pointer-events: auto; position: relative; z-index: 1; box-sizing: border-box; --top: clamp(92px, 7.6vw, 146px); /* where it comes to rest: just under the wordmark, never centred (the user) */
+  margin-top: -38svh; padding: 24svh 0 60px; min-height: calc(124svh - var(--top)); }
+.hg-big .hg-clients li { pointer-events: auto; }
+.hg-big .hg-clients h2 { font-size: clamp(min(15px, 3.8vw), calc(var(--type) * 0.25), 24px); color: #1a1a1a; }
+.hg-big .hg-clients ul { margin-top: calc(var(--type) * 0.16); }
+.hg-big .hg-comma { padding-left: 0.1em; }
+.hg-big .hg-logo { left: 0; translate: 0 -50%; }
+.hg-big .hg-logo span { -webkit-mask-position: left center; mask-position: left center; }
+@media (min-width: 700px), (min-width: 540px) and (orientation: landscape) {
+  .hg.hg-big { --edge: 5vw; }
+  .hg-big .hg-line { justify-self: start; margin-left: var(--edge); }
+  .hg-big .hg-clients > :is(h2, ul) { margin-left: var(--edge); }
+  .hg-big .hg-clients ul { width: 17.6em; font-size: var(--type); line-height: 1.32; }
+}

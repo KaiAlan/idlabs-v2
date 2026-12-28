@@ -1,0 +1,156 @@
+/* /exp/hg: the Head of Growth page */
+@font-face { font-family: 'Season Mix'; src: url('/experiment/fonts/season-mix-regular.otf') format('opentype'); font-weight: 400; font-style: normal; font-display: swap; }
+
+html:has(.hg) { background: #fff; color-scheme: light; }
+
+/* --type, the size of the reading: every fold is set from it, in one column, --col.
+   44px on a 1440 window, 30px on a 390 phone, never taller than the window allows. */
+.hg {
+  --type: min(7.6vw, 44px, calc((100svh - 130px) / 17.5)); --col: calc(var(--type) * 11.4); --lead: 1.44; --n: 11;
+  min-height: 100svh; background: #fff; color: #1a1a1a;
+}
+@media (min-width: 700px), (min-width: 540px) and (orientation: landscape) {
+  .hg { --type: min(max(3.05vw, min(42px, 3.8vw)), calc((100svh - 130px) / 10.2)); --col: calc(var(--type) * 17.6); --lead: 1.48; --n: 6; }
+}
+
+/* ── The first fold ── the sentence stays while the scroll reads it out: two screens of scrolling, or one scroll to a phrase (HgIntro STEPPED); then one more, to the clients */
+.hg-intro { position: relative; height: 460vh; height: 460svh; }
+.hg-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; overflow: clip; display: grid; place-items: center; }
+
+/* the wordmark, always there; what scrolls up under it fades into the white */
+.hg-nav { position: fixed; z-index: 50; top: 0; left: 0; right: 0; height: clamp(84px, 7vw, 130px); pointer-events: none; background: linear-gradient(#fff 58%, rgb(255 255 255 / 0)); }
+.hg-nav a { pointer-events: auto; }
+.hg .hg-mark {
+  --s: clamp(20px, 1.6vw, 32px);
+  position: absolute; top: clamp(20px, 1.95vw, 40px); left: 50%; translate: -50% 0; margin: 0;
+  font-size: var(--s); letter-spacing: -0.08em; color: #4a4a4a; animation: none;
+}
+.hg .hg-mark .wm-space { letter-spacing: -0.178em; }
+
+/* the line breaks are set in HgIntro: eleven lines on phones, six on anything wider or turned on its side. The width in em: every
+   phone breaks its lines alike */
+.hg-line {
+  position: relative; width: var(--col);
+  font: 400 var(--type)/var(--lead) 'Season Mix', var(--serif); letter-spacing: -0.01em; text-align: left; white-space: nowrap;
+}
+.hg-l { display: none; }
+@media (min-width: 700px), (min-width: 540px) and (orientation: landscape) {
+  .hg-p { display: none; } .hg-l { display: inline; }
+}
+.hg-line { will-change: transform; }
+/* low on the screen from the first paint; HgIntro (`low`, the same sum) carries it on from there */
+@media (prefers-reduced-motion: no-preference) {
+  .hg:not(.hg-big) .hg-line { transform: translate3d(0, max(0px, (100svh - var(--type) * var(--lead) * var(--n)) / 2 - max(18px, 5.5svh)), 0); }
+}
+/* the colours are set by the scroll (HgIntro) */
+.hg-w { display: inline-block; color: #e7e7e7; }
+.hg-w[data-p='0'] { color: #1a1a1a; }
+.hg-line[data-open] .hg-w { color: #efefef !important; transition: color 350ms ease; }
+
+/* pictures in the line: they take no room as laid out; data-room gives one its room, only while HgIntro measures. --o, how open, is
+   the scroll's. Only as tall as the letters, so the lines never spread */
+.hg-slot { --o: 0; position: relative; display: inline-block; width: 0; height: 1em; vertical-align: middle; pointer-events: none; }
+.hg-line[data-room='1'] [data-slot='1'], .hg-line[data-room='2'] [data-slot='2'], .hg-line[data-room='3'] [data-slot='3'] { width: calc(var(--ml) + var(--w) + var(--mr, 0em)); }
+.hg-room { position: absolute; left: var(--ml); top: 0; width: var(--w); height: 1em; }
+.hg-slot[data-on] { pointer-events: auto; z-index: 5; }
+
+.hg-pill {
+  position: absolute; left: 50%; top: calc(100% + 8px); z-index: 30; translate: -50% 0; padding: 6px 11px; border-radius: 99px;
+  background: #1a1a1a; color: #fff; font: 400 12px/1.2 var(--sans); letter-spacing: 0; white-space: nowrap;
+  opacity: 0; transform: translateY(-4px); transition: opacity 180ms ease, transform 180ms ease; pointer-events: none;
+}
+
+/* the companies */
+.hg-logos { --w: 1.3em; --ml: 0.17em; }
+.hg-pop { position: absolute; left: 0; top: 50%; width: 1.3em; height: 1.3em; margin-top: -0.65em; opacity: var(--o); transform: scale(calc(0.8 + 0.2 * var(--o))); }
+.hg-tile {
+  position: absolute; inset: 0.06em; display: grid; place-items: center; border-radius: 24%; opacity: 0; transform: rotate(var(--tilt));
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 0.08em 0.2em rgb(0 0 0 / 0.14);
+}
+.hg-tile[data-at] { opacity: 1; }
+.hg-tile[data-at='back'] { z-index: 2; }
+.hg-tile[data-at='front'] { z-index: 3; }
+/* the next one comes up from behind the stack, then down in front of it */
+.hg-tile[data-at='in'] { z-index: 3; animation: hg-over 1700ms both; }
+@keyframes hg-over {
+  0% { z-index: 1; transform: translateY(0) rotate(var(--tilt)) scale(0.94); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  48% { z-index: 1; transform: translateY(-88%) rotate(calc(var(--tilt) * -0.4)) scale(1); }
+  49% { z-index: 3; transform: translateY(-88%) rotate(calc(var(--tilt) * -0.4)) scale(1); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  100% { z-index: 3; transform: translateY(0) rotate(var(--tilt)) scale(1); }
+}
+.hg-mark-cut { display: block; overflow: hidden; }
+.hg-mark-cut img { height: 100%; width: auto; }
+
+/* the founders */
+.hg-faces { --w: 3.97em; --ml: 0.22em; --mr: 0.06em; }
+.hg-face {
+  --f: clamp(0, var(--o) * 2.4 - var(--n) * 0.35, 1); /* one after another */
+  position: absolute; left: calc(var(--n) * 0.68em); top: 50%; width: 1.25em; height: 1.25em; margin-top: -0.625em; opacity: var(--f); transform: scale(calc(0.8 + 0.2 * var(--f)));
+}
+.hg-face img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 0.045em #fff; background: #ddd; transition: transform 300ms cubic-bezier(.2, .8, .2, 1); }
+
+@media (hover: hover) {
+  .hg-face:hover { z-index: 2; }
+  .hg-face:hover img { transform: translateY(-6%) scale(1.06); }
+  .hg-face:hover .hg-pill, .hg-logos[data-on]:hover .hg-pill { opacity: 1; transform: none; }
+}
+
+/* the launch films: laid out large, scaled down into the line (HgDeck) */
+.hg-films { --w: 1.85em; --ml: 0.18em; }
+.hg-films[data-on] { z-index: 10; }
+.hg-deck {
+  --dw: min(clamp(230px, 20vw, 400px), (100svh - 190px) * 16 / 9); /* (the user: 600px was too big) about two fifths of the text's width */
+  position: absolute; left: 50%; top: 50%; width: var(--dw); height: calc(var(--dw) * 9 / 16); margin: calc(var(--dw) * -9 / 32) 0 0 calc(var(--dw) / -2);
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; opacity: var(--o); touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  transform: scale(calc(var(--k) * (0.8 + 0.2 * var(--o)))); transition: transform 500ms cubic-bezier(.22, 1, .36, 1);
+}
+.hg-films[data-on] .hg-deck[data-open] { cursor: grab; transform: translate(var(--x), var(--y)) scale(1); transition: transform 650ms cubic-bezier(.3, .8, .3, 1); }
+.hg-deck[data-open]:active { cursor: grabbing; }
+.hg-deck:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 6px; border-radius: 10% / 17.8%; }
+/* small, a little more to press than what shows */
+.hg-deck:not([data-open])::before { content: ''; position: absolute; inset: -22% -10%; }
+.hg-card {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 10% / 17.8%; background: #cfcfcf center / cover; /* the film's still, behind it while it loads */ pointer-events: none; backface-visibility: hidden;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.05); transition: transform 750ms cubic-bezier(.3, .9, .3, 1), opacity 400ms ease, border-radius 700ms ease, box-shadow 700ms ease;
+}
+.hg-deck[data-open] .hg-card { border-radius: 2.8% / 5%; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.05), 0 18px 40px -12px rgb(0 0 0 / 0.28); }
+.hg-card video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hg-deck .hg-pill { top: calc(100% + 18px); }
+.hg-deck[data-open] .hg-pill { opacity: 1; transform: none; transition-delay: 200ms; }
+
+/* ── The second fold ── the clients, as on /exp/cd-15 (HgClients): on the first one's held screen, in its place once it has gone (HgIntro) */
+.hg-stage > * { grid-area: 1 / 1; }
+.hg-clients { width: 100%; visibility: hidden; pointer-events: none; }
+.hg-clients[data-here] li { pointer-events: auto; }
+.hg-clients > :is(h2, ul) { width: var(--col); margin-inline: calc((100% - var(--col)) / 2) 0; }
+.hg-clients > ul { width: calc(var(--col) + var(--type)); } /* room for the space after a row's last comma */
+.hg-clients h2 { margin-block: 0; font: 400 clamp(min(15px, 3.8vw), calc(var(--type) * 0.4), 26px)/1.4 var(--sans); letter-spacing: -0.005em; white-space: nowrap; color: #6f6f6f; }
+.hg-clients ul { list-style: none; margin-block: calc(var(--type) * 0.4) 0; padding: 0; display: flex; flex-wrap: wrap; font: 400 calc(var(--type) * 1.1)/1.37 'Season Mix', var(--serif); letter-spacing: 0; }
+/* the rows are set (HgClients): seven on phones, three wider, each about as long as the column */
+.hg-clients li { order: var(--p); }
+@media (min-width: 700px), (min-width: 540px) and (orientation: landscape) {
+  .hg-clients ul { font-size: calc(var(--type) * 0.97); } .hg-clients li { order: 0; }
+}
+/* /exp/hg: centred, cd-15's own width and order (the user) */
+.hg:not(.hg-big) .hg-clients { text-align: center; }
+.hg:not(.hg-big) .hg-clients h2 { font: 400 clamp(min(11px, 2.8vw), calc(var(--type) * 0.24), 14px)/1.4 var(--mono); font-feature-settings: 'ss01', 'ss02'; letter-spacing: 0.04em; text-transform: uppercase; }
+.hg:not(.hg-big) .hg-clients > :is(h2, ul) { width: 100%; margin-inline: auto; }
+.hg:not(.hg-big) .hg-clients > ul { box-sizing: border-box; justify-content: center; padding-left: 0.3em; }
+@media (min-width: 700px), (min-width: 540px) and (orientation: landscape) { .hg:not(.hg-big) .hg-clients > ul { width: min(13.94em, 100%); line-height: 1.5; } }
+/* a name's box runs up to the next, so the pointer is always over one */
+.hg-clients li { position: relative; white-space: nowrap; padding-right: 0.3em; }
+.hg-clients li[data-on] { z-index: 1; }
+.hg-name, .hg-comma { cursor: default; transition: color 260ms ease, filter 320ms ease, opacity 160ms ease; }
+.hg-comma { color: #d2d2d2; }
+.hg-logo { position: absolute; left: calc(50% - 0.15em); top: 50%; translate: -50% -50%; opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+@media (hover: none) { .hg-logo { max-width: calc(100% - 0.3em); } } /* nothing is blurred round it there: within its name's place */
+.hg-logo span { position: absolute; inset: 0; background: #1a1a1a; -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
+.hg-clients ul[data-active] :is(.hg-name, .hg-comma) { color: #e6e6e6; filter: blur(5px); }
+.hg-clients ul li[data-on] :is(.hg-name, .hg-comma) { opacity: 0; filter: none; }
+.hg-clients li[data-on] .hg-logo { opacity: 1; animation: hg-boil 480ms steps(1, end) infinite; }
+.hg-boil { position: absolute; }
+@keyframes hg-boil { 0% { filter: url(#hg-boil-0); } 25% { filter: url(#hg-boil-1); } 50% { filter: url(#hg-boil-2); } 75% { filter: url(#hg-boil-3); } }
+@media (prefers-reduced-motion: reduce) {
+  .hg-clients li[data-on] .hg-logo { animation: none; }
+  .hg *, .hg *::before { transition-duration: 1ms !important; transition-delay: 0s !important; animation-duration: 1ms !important; }
+}
