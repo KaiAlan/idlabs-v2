@@ -1,0 +1,39 @@
+/* /exp/cd-9: the two years (Cd9Timeline), a plain screen: the words and the graph.
+   Micro type: mono for the names and the labels, the sans for the figures; one accent, the turning point. */
+.cd9-t {
+  --micro: clamp(9px, calc(7.4 * var(--u)), 12px); --fig: min(100vw - 64px, max(52vw, 800px)); --warm: #c2661c;
+  grid-column: 1 / -1; margin-inline: calc(-1 * var(--m)); box-sizing: border-box;
+  margin-top: 16svh; min-height: 100vh; min-height: 100svh; padding: 10svh 0 8svh; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.cd9-t-say { width: min(640px, 100% - 48px); margin: 0 auto; text-align: center; font: 400 clamp(20px, calc(24 * var(--u)), 30px)/1.35 var(--cd-serif); letter-spacing: 0; color: var(--ink); text-wrap: balance; }
+.cd9-t-fig { position: relative; width: var(--fig); height: clamp(200px, 29svh, 360px); margin: 15svh auto 0; font: 400 var(--micro)/1.35 var(--mono); letter-spacing: 0.02em; text-transform: uppercase; color: #767676; }
+.cd9-t-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cd9-t-line { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.cd9-t[data-drawn] .cd9-t-line { opacity: 1; }
+.cd9-t-rule line { stroke: #9b9b9b; stroke-width: 1; shape-rendering: crispEdges; }
+.cd9-t-drop { stroke: #b4b4b4; stroke-width: 1; stroke-dasharray: 1 4; opacity: 0; transition: opacity 0.5s; }
+.cd9-t-drop[data-on] { opacity: 1; }
+.cd9-t-stops { list-style: none; margin: 0; padding: 0; }
+.cd9-t-stop, .cd9-t-month { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.cd9-t-stop i { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); scale: 0; transition: scale 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.cd9-t-stop[data-on] i { scale: 1; }
+/* the label starts on its dot, over it on a rise, under it on a fall */
+.cd9-t-stop p { position: absolute; left: -3px; margin: 0; width: max-content; max-width: 190px; opacity: 0; translate: 0 6px; transition: opacity 0.45s ease-out, translate 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.cd9-t-stop[data-side='up'] p { bottom: 10px; }
+.cd9-t-stop[data-side='down'] p { top: 10px; left: 7px; }
+.cd9-t-stop[data-on] p { opacity: 1; translate: 0 0; }
+.cd9-t-stop b { font: 400 1.16em/1 var(--sans); letter-spacing: 0; color: #262626; }
+.cd9-t-stop p span { display: block; color: #9a9a9a; }
+.cd9-t-stop.is-turn i { background: var(--warm); }
+.cd9-t-stop.is-turn :is(p, p span, b) { color: var(--warm); }
+.cd9-t-month { opacity: 0; transition: opacity 0.4s; }
+.cd9-t-month[data-on] { opacity: 1; }
+/* phones: the line down the left, the labels beside it */
+@media (max-width: 760px) {
+  .cd9-t { --micro: 10px; }
+  .cd9-t-fig { height: 105svh; margin-top: 12svh; }
+  .cd9-t-drop, .cd9-t-rule, .cd9-t-month { display: none; }
+  .cd9-t-stop[data-side='right'] p { top: -0.6em; left: 16px; max-width: 52vw; }
+}
+@media (prefers-reduced-motion: reduce) { .cd9-t-stop i, .cd9-t-stop p, .cd9-t-drop, .cd9-t-month { transition: none; } }
