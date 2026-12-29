@@ -17,6 +17,19 @@ html:has(.hg) { background: #fff; color-scheme: light; }
 .hg-intro { position: relative; height: 460vh; height: 460svh; }
 .hg-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; overflow: clip; display: grid; place-items: center; }
 
+/* the folds after the clients (HgMore): from the clients on, a second held screen over the first, one --turn of scroll to a change */
+.hg { --turn: 120vh; --turn: 120svh; }
+.hg:has(.hg3) { --turn: 80vh; --turn: 80svh; }
+.hg-bit { display: inline-block; }
+@media (min-width: 1000px) and (min-height: 620px) {
+  .hg-intro:has(+ .hg-more) { height: calc(460svh + var(--turn)); }
+  .hg .hg-intro:has(.hg3):has(+ .hg-more) { height: calc(340svh + var(--turn)); }
+  .hg-more { position: relative; margin-top: calc(-100svh - var(--turn)); height: calc(100svh + var(--folds) * var(--turn)); pointer-events: none; }
+  .hg-more-stage { position: sticky; top: 0; height: 100svh; display: grid; overflow: hidden; overflow: clip; }
+  .hg-more-stage > * { grid-area: 1 / 1; min-width: 0; height: 100svh; min-height: 0 !important; background: none !important; visibility: hidden; pointer-events: auto; }
+  .hg-more [data-rise] { transition: none; } /* the change brings them, not late.css */
+}
+
 /* the wordmark, always there; what scrolls up under it fades into the white */
 .hg-nav { position: fixed; z-index: 50; top: 0; left: 0; right: 0; height: clamp(84px, 7vw, 130px); pointer-events: none; background: linear-gradient(#fff 58%, rgb(255 255 255 / 0)); }
 .hg-nav a { pointer-events: auto; }
@@ -59,6 +72,8 @@ html:has(.hg) { background: #fff; color-scheme: light; }
   background: #1a1a1a; color: #fff; font: 400 12px/1.2 var(--sans); letter-spacing: 0; white-space: nowrap;
   opacity: 0; transform: translateY(-4px); transition: opacity 180ms ease, transform 180ms ease; pointer-events: none;
 }
+
+.hg:not(.hg-big) .hg-pill { font: 400 11px/1.2 var(--mono); font-feature-settings: 'ss01', 'ss02'; text-transform: uppercase; }
 
 /* the companies */
 .hg-logos { --w: 1.3em; --ml: 0.17em; }

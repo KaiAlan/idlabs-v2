@@ -1,0 +1,18 @@
+/* /exp/hg-track: /exp/hg's opening and a last fold, inside a running track (Track.tsx) */
+.hg-run { position: relative; }
+.hg-track { position: fixed; z-index: 0; left: 0; top: 0; width: 100vw; height: 100vh; height: 100svh; pointer-events: none; }
+.hg-run > :is(.hg-intro, .hg-end) { z-index: 1; }
+
+/* ── The last fold ── the line in the infield; the foot of the screen is the track's last straight, --foot tall with the dog on it (Track sets it) */
+.hg-end {
+  position: relative; box-sizing: border-box; height: 100vh; height: 100svh; min-height: 480px; padding: clamp(84px, 7vw, 130px) 24px var(--foot, 380px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+}
+.hg-end h2 { margin: 0; font: 400 calc(var(--type) * 1.35)/1.15 'Season Mix', var(--serif); letter-spacing: -0.015em; text-wrap: balance; }
+.hg-end-go {
+  margin-top: clamp(18px, 3svh, 34px); padding: 13px 26px 14px; border-radius: 99px; background: #1a1a1a; color: #fff;
+  font: 400 17px/1.2 var(--sans); text-decoration: none; transition: background 200ms ease, transform 200ms ease; -webkit-tap-highlight-color: transparent;
+}
+.hg-end-go:active { transform: scale(0.97); }
+.hg-end-go:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 4px; }
+@media (hover: hover) { .hg-end-go:hover { background: #000; } }

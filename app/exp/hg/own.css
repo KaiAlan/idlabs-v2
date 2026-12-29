@@ -1,0 +1,94 @@
+/* /exp/hg's map of the six parts (HgOwn) */
+.hgo { position: relative; background: #fff; font-family: var(--mono); font-feature-settings: 'ss01', 'ss02'; text-transform: uppercase; } /* the body in small Plex Mono capitals (2026-12-29, the user) */
+.hgo :is(.hgo-head, .hgo-card h3) { text-transform: none; font-feature-settings: normal; }
+.hgo i { font-style: normal; }
+.hgo button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hgo-head { margin: 0; font: 400 var(--type)/1.22 'Season Mix', var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
+.hgo-card { position: relative; background: #fff; border: 1px solid #e4e4e4; border-radius: 0.5em; padding: 1.7em 1.8em 1.8em; line-height: 1.5; color: #4a4a4a; }
+.hgo-card h3 { margin: 0 0 0.75em; font: 400 1.5em/1.24 'Season Mix', var(--serif); letter-spacing: -0.005em; color: #1a1a1a; text-wrap: pretty; }
+.hgo-card h3 i { margin-right: 0.5em; color: #9a9a9a; }
+.hgo-card :is(p, ul) { font-size: 0.8em; line-height: 1.5; }
+.hgo-card p { margin: 0; }
+.hgo-card :is(p, ul) + :is(p, ul) { margin-top: 0.8em; }
+.hgo-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5em; }
+.hgo-card li { position: relative; padding-left: 1.15em; }
+.hgo-card li::before { content: ''; position: absolute; left: 0.1em; top: 0.62em; width: 0.3em; height: 0.3em; border-radius: 50%; background: #b4b4b4; }
+.hgo-pic { display: block; aspect-ratio: var(--r); object-fit: cover; border-radius: 0.4em; background: #f1f1f1; outline: 1px solid rgb(0 0 0 / 0.07); outline-offset: -1px; }
+.hgo :is(.hgo-node, .hgo-rail button):focus-visible { outline: 2px solid #1a1a1a; outline-offset: 5px; border-radius: 6px; }
+
+/* ── phones, small windows ── one part under another, below a slim numbered line */
+.hgo-map { display: none; }
+.hgo-stage { padding: 14svh max(20px, 6vw) 16svh; max-width: 680px; margin-inline: auto; }
+.hgo-rail { position: sticky; z-index: 20; top: clamp(56px, 5.2vw, 84px); display: flex; justify-content: space-between; margin: 32px -8px 0; padding: 12px 8px; background: #fff; }
+.hgo-rail::before { content: ''; position: absolute; left: 24px; right: 24px; top: 50%; border-top: 1px solid #dcdcdc; }
+.hgo-rail button { position: relative; width: 32px; height: 40px; display: grid; place-items: center; }
+.hgo-rail i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid #cfcfcf; background: #fff; font-size: 12px; color: #8a8a8a; transition: background 300ms ease, color 300ms ease, border-color 300ms ease; }
+.hgo-rail [data-past] i { border-color: #1a1a1a; color: #1a1a1a; }
+.hgo-rail [aria-current] i { background: #1a1a1a; color: #fff; }
+.hgo-parts { font-size: 15px; }
+.hgo-part { margin-top: 44px; }
+.hgo-box { display: grid; grid-template-columns: repeat(12, 1fr); }
+/* the pictures in one overlapping row, the card up over their foot */
+.hgo-pic { grid-row: 1; width: 100%; align-self: end; }
+.hgo-pic[data-at='tl'] { grid-column: 1 / 8; z-index: 1; margin-bottom: 44px; }
+.hgo-pic[data-at='tr'] { grid-column: 6 / 13; margin-bottom: 74px; }
+.hgo-pic[data-at='br'] { grid-column: 7 / 13; z-index: 2; }
+.hgo-pic[data-at='bl'] { grid-column: 2 / 7; z-index: 2; margin-bottom: 8px; }
+.hgo-pic[data-at='r'] { display: none; }
+.hgo-card { grid-column: 1 / -1; grid-row: 2; z-index: 3; margin-top: -22px; }
+
+/* ── the map ── (HgOwn HELD) */
+@media (min-width: 1000px) and (min-height: 620px) {
+  .hgo-stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; overflow: clip; padding: 0; max-width: none; --f: clamp(11.5px, min(0.91vw, 1.55svh), 18px); --axis: 53svh; /* the graph's middle and the card, both on it; 26vw and 74vw across */ --g: max(10.5px, calc(var(--f) * 0.74)); }
+  .hgo-rail { display: none; }
+  .hgo-map { display: block; position: absolute; --w: max(400px, min(32vw, 60svh)); left: calc(26vw - var(--w) / 2); width: var(--w); height: 48svh; top: calc(var(--axis) - 24svh); }
+  .hgo-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .hgo-map path { fill: none; stroke: #1a1a1a; stroke-width: 1; }
+  .hgo-map .hgo-next { stroke: #a8a8a8; stroke-dasharray: 2 5; }
+  /* a point: its dot on the spot, its words under it; no white behind them (it flickered), HgOwn leaves the lines out there */
+  .hgo .hgo-node { --near: 0; --pop: 1; position: absolute; left: -1.1em; top: -1.1em; width: 2.2em; height: 2.2em; font-size: var(--g); will-change: transform; line-height: 1.34; }
+  .hgo .hgo-node span { font-size: 0.86em; text-transform: uppercase; }
+  .hgo .hgo-node[data-shape='4'] span { width: 17em; left: -7.2em; } /* the longest: wider, so not so deep */
+  .hgo-node i { position: absolute; inset: 0; display: grid; place-items: center; scale: calc(var(--pop) * (1 + var(--near) * 0.5)); }
+  .hgo-map .hgo-node svg { inset: -4%; width: 108%; height: 108%; stroke: #1a1a1a; stroke-width: 1; stroke-linejoin: round; fill: color-mix(in srgb, var(--c) calc(clamp(0, var(--near), 1) * 100%), #fff); }
+  .hgo-node svg { transition: scale 350ms cubic-bezier(.3, 1.8, .5, 1); }
+  .hgo-node svg * { vector-effect: non-scaling-stroke; }
+  .hgo-node b { position: relative; font-weight: 400; color: color-mix(in srgb, var(--ink) calc(clamp(0, var(--near), 1) * 100%), #1a1a1a); }
+  .hgo-node[data-shape='3'] b { top: 0.16em; }
+  .hgo-map .hgo-you svg { fill: #ff5a2c; stroke: #ff5a2c; }
+  .hgo-node span { position: absolute; left: -5.5em; top: 2.6em; width: 13.2em; padding: 0.2em 0.3em; text-align: center; text-wrap: balance;
+    color: #767676; opacity: calc(1 - var(--near) * 5); transition: color 200ms ease; } /* gone as soon as it sets off */
+  .hgo .hgo-you { z-index: 1; } .hgo .hgo-node[data-mid] { z-index: 2; }
+  .hgo-you span { left: -3.4em; width: 9em; top: 2.8em; color: #1a1a1a; opacity: 1; }
+  @media (hover: hover) { .hgo-node:hover span { color: #1a1a1a; } .hgo-node:hover svg { scale: 1.16; } }
+
+  /* the section's heading, over the graph at the opening */
+  .hgo-head { position: absolute; left: 0; right: 0; max-width: 15em; margin-inline: auto; font-size: calc(var(--type) * 0.72); /* two lines, the user */ top: max(calc(clamp(84px, 7vw, 130px) + 8px), 14svh); text-align: center; opacity: 0; transform: translateY(-26px); transition: opacity 350ms ease, transform 450ms ease; }
+  .hgo-head[data-on] { opacity: 1; transform: none; transition: opacity 700ms ease 250ms, transform 1000ms cubic-bezier(.2, .8, .2, 1) 250ms; }
+  .hgo-parts { position: absolute; left: 48vw; right: 0; top: calc(2 * var(--axis) - 100svh); bottom: 0; margin: 0; font-size: var(--f); pointer-events: none; }
+  .hgo-part { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; }
+  .hgo-part[data-on] .hgo-card { pointer-events: auto; }
+  .hgo-box { position: relative; display: block; width: 29em; }
+  .hgo-card { margin: 0; }
+  /* out quickly, then the next in slowly, the card and after it each picture; the pictures float a little, never in step */
+  .hgo-box > * { opacity: 0; transition: opacity 320ms ease, transform 420ms ease; }
+  .hgo-part[data-on] .hgo-box > * { opacity: 1; transform: none; transition: opacity 700ms ease var(--in), transform 1200ms cubic-bezier(.2, .8, .2, 1) var(--in); }
+  .hgo-part[data-on] .hgo-card { --in: 300ms; }
+  .hgo-part[data-on] .hgo-pic { --in: calc(420ms + var(--i) * 110ms); animation-play-state: running; }
+  .hgo-part:not([data-on]) .hgo-box > * { transform: translateY(22px); }
+  .hgo-pic { position: absolute; margin: 0 !important; width: 19em; animation: hgo-float calc(9s + var(--i) * 1.7s) ease-in-out calc(var(--i) * -3.1s) infinite alternate paused; }
+  .hgo-pic[data-at='tl'] { left: -6.6em; top: -5.2em; }
+  .hgo-pic[data-at='tr'] { right: -6em; top: -6.4em; width: 17em; }
+  .hgo-pic[data-at='bl'] { left: -5.6em; bottom: -5.4em; width: 17em; }
+  .hgo-pic[data-at='br'] { right: -6.4em; bottom: -5.8em; }
+  .hgo-pic[data-at='r'] { display: block; right: -6.8em; top: 34%; width: 12em; }
+}
+/* short laptops: the card wider and lower, its pictures out to the sides more than up, clear of the wordmark */
+@media (min-width: 1000px) and (min-height: 620px) and (max-height: 740px) {
+  .hgo-box { width: 32em; }
+  .hgo-card { padding: 1.4em 1.6em 1.5em; line-height: 1.44; }
+  .hgo-pic[data-at='tl'] { top: -2.6em; } .hgo-pic[data-at='tr'] { top: -3.2em; }
+  .hgo-pic[data-at='bl'] { bottom: -2.6em; } .hgo-pic[data-at='br'] { bottom: -2.8em; }
+}
+@keyframes hgo-float { 0% { translate: -5px 6px; } 35% { translate: 6px 2px; } 70% { translate: 2px -7px; } 100% { translate: -6px -3px; } }
+@media (prefers-reduced-motion: reduce) { .hgo .hgo-pic { animation: none; } }

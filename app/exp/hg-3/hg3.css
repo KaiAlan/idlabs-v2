@@ -1,0 +1,26 @@
+/* /exp/hg-3: the hero beside the compass (HgCompass). The text in the middle of the screen, both ways; the compass on its left, not counted (2026-12-29, the user) */
+.hg .hg-intro:has(.hg3) { height: 340vh; height: 340svh; } /* under the finger a shorter way from phrase to phrase (the user: too slow) */
+.hg3 { --t: min(7vw, 40px, 5.2svh); --lead: 1.3; --mid: 0; --c: calc(var(--t) * 1.75); --left: max(6.5vw, calc(50vw - var(--t) * 6.4)); --axis: 42svh; position: relative; width: 100%; height: 100vh; height: 100svh; color: #1a1a1a; }
+.hg3-list { position: absolute; left: var(--left); top: var(--axis); margin: 0; font: 400 var(--t)/var(--lead) 'Season Mix', var(--serif); letter-spacing: -0.01em; white-space: nowrap; }
+/* every phrase's first line on --axis. The place before the scroll starts; then HgCompass moves it */
+.hg3-p { position: absolute; left: 0; top: 0; width: max-content; transform-origin: 0 50%; will-change: transform; transform: translateY(calc(var(--over-m) * var(--lead) * 1em + var(--gaps) * 1.9em)); }
+.hg3-w, .hg3-after { display: inline-block; }
+.hg3:not([data-live]) .hg3-w { opacity: var(--pale); } /* until HgCompass has it */
+.hg3[data-open] .hg3-w { color: #efefef; } .hg3-w { transition: color 350ms ease; }
+.hg3-b { display: none; }
+.hg3-rose { position: absolute; left: calc(var(--left) - var(--c) * 0.04); top: calc(var(--axis) - var(--c) * 1.12); width: var(--c); height: var(--c); will-change: transform; }
+.hg3-rose svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hg3-letters { font: italic 400 84px var(--serif); text-anchor: middle; }
+@media (min-width: 900px), (min-width: 540px) and (orientation: landscape) {
+  /* the first phrase in the middle of the screen, one line, 15.45em; HgCompass centres it to the pixel, and each of the others */
+  .hg3 { --t: min(2.5vw, 5svh); --lead: 1.36; --mid: 1; --c: calc(var(--t) * 1.75); --axis: calc(50svh - var(--t) * var(--lead) / 2); --left: calc(50vw - var(--t) * 15.45 / 2); }
+  .hg3-p { transform: translateY(calc(var(--over) * var(--lead) * 1em + var(--gaps) * 1.9em)); }
+  .hg3-b { display: inline; } .hg3-m { display: none; }
+  .hg3-rose { left: calc(var(--left) - var(--t) * 0.6 - var(--c)); top: calc(var(--axis) + var(--t) * 0.26); /* its N as high as the first line's capitals */ }
+}
+/* the pictures. No room as laid out, as in hg.css: what follows the logos is moved along */
+.hg3 .hg-logos { --w: 1.5em; --ml: 0.22em; }
+.hg3 .hg-pop { width: 1.5em; height: 1.5em; margin-top: -0.75em; }
+.hg3 .hg-faces { --w: 5.1em; --ml: 0.35em; }
+.hg3 .hg-face { left: calc(var(--n) * 0.9em); width: 1.42em; height: 1.42em; margin-top: -0.71em; }
+.hg3 .hg-films { --w: 2.3em; --ml: 0.35em; }

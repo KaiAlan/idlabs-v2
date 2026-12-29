@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import HgDeck from './HgDeck';
+import { DECK } from './HgMore';
+import HgCompass, { compassPaint } from '../hg-3/HgCompass';
 
 /* The first fold (2026-12-28, the user's four frames): one sentence that the scroll reads out, a word at a time. Each phrase
    opens its own pictures inside the line and the next one closes them: the companies' logos (after reboot.studio), the
@@ -30,6 +32,7 @@ const REST = 120;      // ms of quiet that end one scroll (a trackpad's glide is
 const AGAIN = 300;     // ms before a new push inside that glide counts as another scroll
 const LOCK = 1200;     // ms: one scroll, one phrase, however hard (2026-12-28, the user: one scroll passed two): until it has all but played, the rest of the scroll does nothing
 const BIG = 500;       // px of steady scrolling after that, never letting go, before the next phrase plays. A glide dying away doesn't count
+const QUICK = 0.95, QUICK_LOCK = 780; // /exp/hg-3 (2026-12-29, the user: 1.5 was too slow there): every change, the one to the clients too
 const glide = (t: number) => 1 - (1 - t ** 1.25) ** 2.1; // starts softly but at once, and settles long
 
 type Lenis = { scrollTo: (y: number, o: { duration?: number; easing?: (t: number) => number; immediate?: boolean; force?: boolean }) => void };
@@ -53,7 +56,7 @@ const FACES: [file: string, company: string][] = [['lovable', 'Lovable'], ['wisp
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function Logos({ on }: { on: boolean }) {
+export function Logos({ on }: { on: boolean }) {
   const [n, setN] = useState(0);
   useEffect(() => {
     if (!on || still()) return;
@@ -80,7 +83,7 @@ function Logos({ on }: { on: boolean }) {
   );
 }
 
-function Faces({ on }: { on: boolean }) {
+export function Faces({ on }: { on: boolean }) {
   return (
     <span className="hg-slot hg-faces" data-slot="2" data-on={on || undefined} aria-hidden="true"><span className="hg-room">
       {FACES.map(([file, company], i) => (
@@ -125,11 +128,12 @@ const FOLD = 0.5;                                // its length in scroll, agains
 const FOLD_TURN = 1.3;                            // seconds, stepped
 const foldEase = (t: number) => 1 - (1 - t) ** 2;
 const OUT = 0.45, IN0 = 0.38, IN1 = 0.95;        // shares of it: gone by OUT, coming from IN0 to IN1
-const STAGGER = 0.55, RISE = 46, LIFT = 34, BLUR = 10, DRIFT = 70;
-const easeOut = (t: number) => 1 - (1 - t) ** 3, easeIn = (t: number) => t ** 3;
-const piece = (t: number, i: number, n: number) => clamp01(t * (1 + STAGGER) - (n > 1 ? (i / (n - 1)) * STAGGER : 0));
+const STAGGER = 0.55, LIFT = 34;
+export const RISE = 46, BLUR = 10, DRIFT = 70;
+export const easeOut = (t: number) => 1 - (1 - t) ** 3, easeIn = (t: number) => t ** 3;
+export const piece = (t: number, i: number, n: number) => clamp01(t * (1 + STAGGER) - (n > 1 ? (i / (n - 1)) * STAGGER : 0));
 // the pieces, one after another. come, go: 0 to 1
-const wave = (parts: HTMLElement[], come: number, go: number) => parts.forEach((e, i) => {
+export const wave = (parts: HTMLElement[], come: number, go: number) => parts.forEach((e, i) => {
   const a = easeOut(piece(come, i, parts.length)), b = easeIn(piece(go, i, parts.length)), rest = come >= 1 && go <= 0;
   put(e, 'opacity', rest ? '' : (a * (1 - b)).toFixed(3));
   put(e, 'translate', rest ? '' : `0 ${(RISE * (1 - a) - LIFT * b).toFixed(1)}px`);
@@ -144,10 +148,11 @@ const block = (e: HTMLElement, come: number, go: number, y: number) => {
 
 // children: the next fold, changed to on the held screen (HgClients); without one the page just scrolls on after the last phrase. big: /exp/hg-2, its own
 // line breaks, and no steps (2026-12-28, the user): the page scrolls as usual, the sentence starts low and rises at about half the
-// page's speed while it is read, so every phrase has time and nothing ever stands still
-export default function HgIntro({ children, big = false }: { children?: ReactNode; big?: boolean }) {
+// page's speed while it is read, so every phrase has time and nothing ever stands still. compass: /exp/hg-3, a phrase at a time beside the
+// compass (HgCompass draws it); the scroll, its steps and the change to the clients are this one's
+export default function HgIntro({ children, big = false, compass = false }: { children?: ReactNode; big?: boolean; compass?: boolean }) {
   const section = useRef<HTMLElement>(null);
-  const title = useRef<HTMLHeadingElement>(null);
+  const title = useRef<HTMLDivElement & HTMLHeadingElement>(null);
   const [step, setStep] = useState(0);
   const [open, setOpen] = useState(false);
 
@@ -161,16 +166,31 @@ export default function HgIntro({ children, big = false }: { children?: ReactNod
     const { OPEN, CLOSE, HOLD, LAST, SPREAD, OVER, DIM } = big ? BIG_READ : READ;
     let ride = 0; // big: px the sentence rises while it is read
     let low = 0;  // or, held: px below the middle it starts, all of it showing at the foot of the screen (the user); it is up by the last phrase
-    const clients = sec.querySelector<HTMLElement>('.hg-clients'), fold = clients ? FOLD : 0;
+    const clients = sec.querySelector<HTMLElement>('.hg-clients');
     let names: HTMLElement[] = [];
+    // the folds after the clients (HgMore), while the window can hold them; each a change like the one to the clients
+    const more = sec.nextElementSibling?.classList.contains('hg-more') ? (sec.nextElementSibling as HTMLElement) : null, holds = window.matchMedia(DECK);
+    const rest = more ? ([...more.firstElementChild!.children] as HTMLElement[]) : [];
+    const deck = () => !!clients && !!more && holds.matches;
+    const turns = () => (clients ? 1 : 0) + (deck() ? rest.length : 0), far = () => 1 + FOLD * turns();
+    const bits = rest.map((e) => [...e.querySelectorAll<HTMLElement>('[data-bit]')]);
+    let wasDeck = false;
 
+    let hero: ReturnType<typeof compassPaint> | null = null;
     const inOrder = () => {
       // in the order they are read: phones have their own (hg.css)
       if (clients) names = [...clients.querySelectorAll<HTMLElement>('h2, li')].sort((a, b) => a.offsetTop - b.offsetTop || a.offsetLeft - b.offsetLeft);
     };
 
+    const after = () => Array.from({ length: turns() }, (_, i) => 1 + FOLD * (i + 1));
     // the four layouts, measured once (and again on a resize): offsets, so the transforms in play don't count
     const measure = () => {
+      if (compass) {
+        hero = compassPaint(h, stepping(), put);
+        stops = [...hero.stops, ...after()];
+        inOrder();
+        return;
+      }
       const els = [...h.querySelectorAll<HTMLElement>('.hg-w')], slots = [...h.querySelectorAll<HTMLElement>('.hg-slot')];
       const spots: Spot[][] = [];
       for (let s = 0; s < 4; s++) {
@@ -190,7 +210,7 @@ export default function HgIntro({ children, big = false }: { children?: ReactNod
         ends[p] = Math.max(t + mine.length + SPREAD - 1, opens[p] + OPEN);
         t = ends[p] + (stepping() ? 0 : p === 3 ? LAST : HOLD); // stepped, it rests at each phrase anyway
       }
-      stops = [...ends.map((e) => e / t), ...(clients ? [1 + FOLD] : [])];
+      stops = [...ends.map((e) => e / t), ...after()];
       inOrder();
       if (big) { const H = (h.parentElement as HTMLElement).offsetHeight; ride = Math.max(0, h.offsetTop + h.offsetHeight - H * BIG_END); }
       low = big || still() ? 0 : Math.max(0, (window.innerHeight - h.offsetHeight) / 2 - Math.max(18, window.innerHeight * 0.055));
@@ -202,19 +222,34 @@ export default function HgIntro({ children, big = false }: { children?: ReactNod
 
     // v: 0 to 1 the reading, then FOLD more to the clients
     const leaves = (v: number, y: number, parts: HTMLElement[]) => {
-      let turn = clamp01((v - 1) / FOLD);
-      if (turn > 0.998) turn = 1;
-      if (still()) turn = Math.round(turn);
-      const go = clamp01(turn / OUT), come = clamp01((turn - IN0) / (IN1 - IN0));
+      const part = (i: number) => { const t = clamp01((v - 1) / FOLD - i); return still() ? Math.round(t) : t > 0.998 ? 1 : t; }; // how far the i-th change is
+      const going = (t: number) => clamp01(t / OUT), coming = (t: number) => clamp01((t - IN0) / (IN1 - IN0));
+      const turn = part(0), go = going(turn), come = coming(turn);
       block(h, 1, go, y - DRIFT * turn);
       wave(parts, 1, go);
       if (!clients) return turn;
-      block(clients, come, 0, 0.5 * DRIFT * (1 - turn));
-      if (come > 0) wave(names, come, 0);
-      clients.toggleAttribute('data-here', come > 0.85);
+      const on = deck(), next = on ? part(1) : 0, away = going(next);
+      block(clients, come, away, 0.5 * DRIFT * (1 - turn) - DRIFT * next);
+      if (come > 0) wave(names, come, away);
+      clients.toggleAttribute('data-here', come > 0.85 && away < 0.15);
+      if (on) rest.forEach((e, i) => {
+        const a = part(i + 1), b = i < rest.length - 1 ? part(i + 2) : 0, c = coming(a), d = going(b);
+        block(e, c, d, 0.5 * DRIFT * (1 - a) - DRIFT * b);
+        if (c > 0 && d < 1) wave(bits[i], c, d);
+        e.toggleAttribute('data-here', c > 0.1 && d < 1);
+      });
+      else if (wasDeck) { // the window made too small for them: they follow each other again, nothing left on them
+        rest.forEach((e, i) => { for (const n of ['visibility', 'filter', 'transform']) put(e, n, ''); wave(bits[i], 1, 0); e.setAttribute('data-here', ''); });
+      }
+      wasDeck = on;
       return turn;
     };
     const paint = (v: number) => {
+      if (hero) {
+        const at = hero.paint(Math.min(1, v), clamp01((v - 1) / FOLD), still());
+        setStep(leaves(v, 0, v > 1 ? hero.parts : []) > 0.01 ? 0 : at);
+        return;
+      }
       if (!plan) return;
       const progress = Math.min(1, v);
       const { words: els, slots, phrase, at, starts, opens, total, spots, drift } = plan;
@@ -236,8 +271,8 @@ export default function HgIntro({ children, big = false }: { children?: ReactNod
     };
 
     // the scroll says where to be; the reading eases there, on its own frames, and stops when it has arrived
-    const reading = () => Math.max(1, (sec.offsetHeight - window.innerHeight) / (1 + fold)); // px
-    const target = () => { const r = sec.getBoundingClientRect(); return Math.min(1 + fold, Math.max(0, -r.top / reading())); };
+    const reading = () => Math.max(1, (sec.offsetHeight - window.innerHeight) / (1 + FOLD * ((clients ? 1 : 0) + (deck() ? 1 : 0)))); // px
+    const target = () => { const r = sec.getBoundingClientRect(); return Math.min(far(), Math.max(0, -r.top / reading())); };
     const tick = (time: number) => {
       raf = 0;
       const to = target(), dt = Math.min(50, time - last), turning = time < until, k = still() ? 1 : 1 - Math.exp(-dt / (turning ? 35 : ease));
@@ -258,9 +293,9 @@ export default function HgIntro({ children, big = false }: { children?: ReactNod
       const { y, len } = range(), to = Math.round(y + stops[i] * len), lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
       going = i;
       // to the clients, or back from them: cd-15's pace
-      const folding = !!clients && (i === stops.length - 1 || target() > 1.004), turn = folding ? FOLD_TURN : TURN;
+      const folding = !!clients && (stops[i] > 1.004 || target() > 1.004), turn = compass ? QUICK : folding ? FOLD_TURN : TURN;
       until = performance.now() + (turn + 0.2) * 1000;
-      if (lenis && !still()) lenis.scrollTo(to, { duration: turn, easing: folding ? foldEase : glide, force: true });
+      if (lenis && !still()) lenis.scrollTo(to, { duration: turn, easing: folding || compass ? foldEase : glide, force: true });
       else window.scrollTo({ top: to, behavior: 'instant' });
     };
     // the phrase before or after this one; null at either end, where the page scrolls on as usual
@@ -270,7 +305,7 @@ export default function HgIntro({ children, big = false }: { children?: ReactNod
       const at = target(), i = dir > 0 ? stops.findIndex((v) => v > at + 0.004) : stops.findLastIndex((v) => v < at - 0.004);
       return i < 0 ? null : i;
     };
-    const held = () => { const r = sec.getBoundingClientRect(); return stepping() && r.top <= 1 && r.bottom >= window.innerHeight - 1; };
+    const held = () => { const r = sec.getBoundingClientRect(); return stepping() && r.top <= 1 && (deck() ? more!.getBoundingClientRect() : r).bottom >= window.innerHeight - 1; };
 
     // left part way between the folds (touch, the scrollbar): it finishes, the way it was going
     let idle = 0, was = window.scrollY, dirY = 1, touching = false;
@@ -284,8 +319,9 @@ export default function HgIntro({ children, big = false }: { children?: ReactNod
           if (next !== null) go(next);
           return;
         }
-        if (!clients || touching || performance.now() < until || v < 1.01 || v > 1 + FOLD - 0.01) return;
-        go(stops.length - (dirY > 0 ? 1 : 2));
+        const t = (v - 1) / FOLD, k = Math.floor(t);
+        if (!clients || touching || performance.now() < until || t < 0.02 || t > turns() - 0.02 || t - k < 0.02 || t - k > 0.98) return;
+        go(stops.length - 1 - turns() + k + (dirY > 0 ? 1 : 0));
       }, 180);
     };
     const onScroll = () => { const y = window.scrollY; if (y !== was) dirY = Math.sign(y - was); was = y; settle(); follow(); };
@@ -302,7 +338,7 @@ export default function HgIntro({ children, big = false }: { children?: ReactNod
       const fresh = rested || dir !== way || push;
       const steady = fresh || size >= pace * 0.97;
       seen = now; pace = fresh ? size : pace * 0.7 + size * 0.3; way = dir;
-      const play = (i: number) => { go(i); lock = performance.now() + LOCK; sum = 0; began = now; };
+      const play = (i: number) => { go(i); lock = performance.now() + (compass ? QUICK_LOCK : LOCK); sum = 0; began = now; };
       if (performance.now() < lock && (dir === heading || !fresh)) mine = true; // the phrase is playing: nothing more until it has (a turn back is let through)
       else if (fresh) {
         const next = held() ? beside(dir) : null;
@@ -332,14 +368,14 @@ export default function HgIntro({ children, big = false }: { children?: ReactNod
     window.addEventListener('resize', again);
     // the words changing size for any other reason (their font arriving, the browser's text size): their places are measured again
     const sizes = new ResizeObserver(again);
-    h.querySelectorAll('.hg-w').forEach((e) => sizes.observe(e));
+    h.querySelectorAll('.hg-w, .hg3-p').forEach((e) => sizes.observe(e));
     return () => { cancelAnimationFrame(raf); sizes.disconnect(); window.removeEventListener('wheel', onWheel, { capture: true }); window.removeEventListener('keydown', onKey); window.removeEventListener('scroll', onScroll); window.clearTimeout(idle); for (const t of ['touchstart', 'touchend', 'touchcancel'] as const) window.removeEventListener(t, onTouch); window.removeEventListener('resize', again); };
-  }, [big]);
+  }, [big, compass]);
 
   return (
     <section className="hg-intro" ref={section}>
       <div className="hg-stage">
-        <h1 className="hg-line" ref={title} data-open={open || undefined}>
+        {compass ? <HgCompass ref={title} step={step} open={open} setOpen={setOpen} /> : <h1 className="hg-line" ref={title} data-open={open || undefined}>
           {/* the line breaks are set, never left to wrap (2026-12-28, the user: the way the text shifts; the ups and downs of the
               right edge; the founders sticking out on their own at a line's end). Chosen by measuring every way to break the
               sentence: an even edge, and words after the founders on their line, so the faces sit inside the text; those words
@@ -369,7 +405,7 @@ export default function HgIntro({ children, big = false }: { children?: ReactNod
             {words('drive 10M+ views and', 3)} <br className="hg-p" />{words('$5M+ in', 3)}{' '}
             <span>{words('sales.', 3, true)}<HgDeck on={step === 3} open={open} setOpen={setOpen} /></span>
           </>}
-        </h1>
+        </h1>}
         {children}
       </div>
     </section>

@@ -1,0 +1,30 @@
+/* /exp/hg-track-2: a running track fixed behind /exp/hg, the same behind every fold */
+.hg-on-track { position: relative; }
+.hg-on-track > section { position: relative; z-index: 1; background: none; }
+.hg-on-track .hgn-chat { background: #fff; } /* a card: nothing shows through it */
+.hg-on-track .hgl-fig canvas { background: #fff; box-shadow: 0 0 0 10px #fff; } /* and a chart is read on white */
+
+/* --lane: a lane's width. The lines are paler than the page's own unread words, so they stay behind anything written over them */
+.hgt { --lane: clamp(20px, 2.5vw, 48px); --line: #ececec; position: fixed; z-index: 0; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; overflow: hidden; overflow: clip; pointer-events: none; }
+.hgt-lane { position: absolute; box-sizing: border-box; border: 1px solid var(--line); }
+
+/* from beside it (Stand): clay so pale that the page is still white; strongest at the right, going to nothing under the text */
+.hgt-stand {
+  --fade: linear-gradient(to right, transparent 14%, rgb(0 0 0 / 0.3) 46%, #000 82%), linear-gradient(to bottom, transparent 10%, #000 38%);
+  position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: var(--fade); -webkit-mask-composite: source-in; mask-image: var(--fade); mask-composite: intersect;
+}
+/* phones: the text is over all of it, so the lanes alone, lighter */
+@media (max-width: 699px) { .hgt-stand { opacity: 0.6; } .hgt-box { display: none; } }
+.hgt-clay { fill: #f8e3db; }
+.hgt-paint path { fill: none; stroke: #fff; stroke-width: 2.5; }
+.hgt-paint .hgt-broken { stroke-width: 2; stroke-dasharray: 9 7; }
+.hgt-face { fill: #fff; } .hgt-top { fill: #fbf6f4; } .hgt-side { fill: #ecdcd5; } .hgt-shade { fill: #e9c9bd; opacity: 0.55; }
+.hgt-stand text { font-family: var(--sans); font-weight: 400; fill: #e2694a; }
+
+/* the whole loop, round the edge */
+.hgt[data-look='frame'] { --lane: clamp(9px, 1.45vw, 28px); --out: calc(var(--lane) * 0.8); }
+.hgt[data-look='frame'] .hgt-lane { inset: calc(var(--out) + var(--i) * var(--lane)); border-radius: calc(min(38vh, 30vw) - var(--i) * var(--lane)); }
+
+.hgt-looks { position: fixed; z-index: 60; right: 16px; bottom: 16px; display: flex; gap: 2px; padding: 3px; border-radius: 99px; background: #f1f1f1; font: 400 13px/1 var(--sans); }
+.hgt-looks a { padding: 8px 13px; border-radius: 99px; color: #6f6f6f; text-decoration: none; }
+.hgt-looks a[aria-current] { background: #fff; color: #1a1a1a; }

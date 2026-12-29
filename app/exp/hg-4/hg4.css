@@ -1,0 +1,30 @@
+/* /exp/hg-4: the folder, alone in the dark (Folder.tsx). Season Mix is declared in hg.css */
+html:has(.hg4) { background: #040302; color-scheme: dark; }
+.hg4 {
+  --f-season: 'Season Mix', 'Times New Roman', serif;
+  position: relative; height: 100vh; height: 100svh; overflow: hidden; overflow: clip; background: #040302;
+}
+.hg4-folder { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; touch-action: pinch-zoom; -webkit-tap-highlight-color: transparent; }
+.hg4-folder:focus-visible { outline: 1px solid rgb(150 220 225 / 0.6); outline-offset: -12px; }
+.hg4 canvas { display: block; width: 100%; height: 100%; }
+.hg4 h1, .hg4-read { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; font-weight: 400; }
+.hg4-folder[data-flat] { background: #040302 url('/assets/hg-4/folder.webp') center / contain no-repeat; }
+.hg4-folder[data-flat] canvas { visibility: hidden; }
+
+/* while it is made ready (Folder.tsx Loading): in after a moment, so that a quick start never flashes it; out as the folder's edges light */
+.hg4-load { position: absolute; top: 50%; left: 50%; width: 34ch; translate: -50% -50%; font: 400 clamp(11px, 3.2vw, 14px)/1.55 var(--mono); font-feature-settings: 'ss01', 'ss02'; letter-spacing: 0; text-align: left; white-space: pre; color: #f1f4f8; pointer-events: none; --glow: #3d6bff; transition: opacity 600ms cubic-bezier(.45, 0, .25, 1); animation: hg4-in 500ms cubic-bezier(.33, 0, .2, 1) 120ms both; }
+.hg4-load > span, .hg4-parts > span { display: block; }
+.hg4-parts { margin: 1.1em 0 .9em; }
+.hg4-parts > span { height: 1.55em; }
+.hg4-bar { height: 1.25em; margin-bottom: .7em; padding: 2px; border: 1px solid var(--glow); box-shadow: 0 0 10px rgb(61 107 255 / .55), inset 0 0 6px rgb(61 107 255 / .35); }
+.hg4-bar i { display: block; height: 100%; background: #fff; box-shadow: 0 0 14px rgb(61 107 255 / .9); transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }
+.hg4-count { font-variant-numeric: tabular-nums; }
+.hg4-load .hg4-hand { display: flex; justify-content: flex-end; align-items: flex-end; gap: .15em; margin-top: .5em; line-height: 1; color: #a9bfff; filter: drop-shadow(0 0 5px var(--glow)); }
+.hg4-hand svg { width: .72em; height: 1.08em; fill: #040302; stroke: currentColor; stroke-width: 1.4; overflow: visible; }
+.hg4-hand b { font-weight: 400; animation: hg4-blink 1.06s steps(1) infinite; }
+.hg4-folder[data-ready] .hg4-load { opacity: 0; }
+.hg4-folder[data-flat] .hg4-load { display: none; }
+@keyframes hg4-in { from { opacity: 0; } }
+@keyframes hg4-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hg4-hand b { animation: none; } .hg4-load { transition-duration: 200ms; } }
+@media (scripting: none) { .hg4-load { display: none; } .hg4-folder { background: url('/assets/hg-4/folder.webp') center / contain no-repeat; } }

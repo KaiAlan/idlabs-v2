@@ -1,0 +1,19 @@
+/* /exp/hg-grains: /exp/hg's opening and a last fold, with the grains behind both (Grains.tsx) */
+.hg-sand { position: relative; }
+.hg-grains { position: fixed; z-index: 0; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; pointer-events: none; }
+.hg-sand > :is(.hg-intro, .hg-join) { z-index: 1; }
+
+/* ── The last fold ── the dog over its line. The grains draw it in .hg-dog's box */
+.hg-join {
+  position: relative; box-sizing: border-box; min-height: 100vh; min-height: 100svh; padding: clamp(84px, 7vw, 130px) 24px clamp(40px, 7svh, 90px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+}
+.hg-dog { width: min(100%, 1040px, (100svh - 330px) * 2); aspect-ratio: 2; }
+.hg-join h2 { margin: clamp(18px, 3.4svh, 44px) 0 0; font: 400 calc(var(--type) * 1.25)/1.2 'Season Mix', var(--serif); letter-spacing: -0.015em; text-wrap: balance; }
+.hg-join-go {
+  margin-top: clamp(20px, 3svh, 34px); padding: 13px 26px 14px; border-radius: 99px; background: #1a1a1a; color: #fff;
+  font: 400 17px/1.2 var(--sans); text-decoration: none; transition: background 200ms ease, transform 200ms ease; -webkit-tap-highlight-color: transparent;
+}
+.hg-join-go:active { transform: scale(0.97); }
+.hg-join-go:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 4px; }
+@media (hover: hover) { .hg-join-go:hover { background: #000; } }

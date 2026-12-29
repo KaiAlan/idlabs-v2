@@ -3,7 +3,16 @@ import { NOINDEX } from '../../../components/seo';
 import { preload } from 'react-dom';
 import HgIntro from './HgIntro';
 import HgClients from './HgClients';
+import HgMore from './HgMore';
+import HgImpact from './HgImpact';
+import HgOwn from './HgOwn';
+import HgLearned from './HgLearned';
+import HgNotFor from './HgNotFor';
+import HgReturn from './HgReturn';
+import HgJoin from './HgJoin';
 import './hg.css';
+import './own.css';
+import './late.css';
 
 /* /exp/hg (2026-12-28, the user): the Head of Growth page, started fresh, nothing carried over from the
    creative director pages. White, the wordmark at the top centre, built up a fold at a time (the copy: the client's Notion page).
@@ -25,6 +34,14 @@ export default function HeadOfGrowthPage() {
         </a>
       </header>
       <HgIntro><HgClients /></HgIntro>
+      <HgMore>
+        <HgImpact />
+        <HgOwn />
+        <HgLearned />
+        <HgNotFor />
+        <HgReturn />
+        <HgJoin />
+      </HgMore>
     </main>
   );
 }
